@@ -67,7 +67,7 @@ const SLIDES = [
   },
   {
     key: 'overall_kw', label: 'Primary Keywords', color: '#7c3aed',
-    subtitle: 'Full keyword database — Cyberglossary & Articles with 48-week ranking history',
+    subtitle: 'Full keyword database — Cyberglossary & Articles with 49-week ranking history',
     pages: [
       { title: 'Primary Keywords Explorer', short: 'Primary Keywords', source: 'Semrush' },
     ],
@@ -96,37 +96,13 @@ const SLIDES = [
     key: 'llm_sources', label: 'LLM Metrics', color: '#0f766e',
     subtitle: 'Brand mentions, citations, share of voice and sentiment from Brightedge, Airops and Profound',
     pages: [
-      { title: 'LLM Source — Brightedge', short: 'Brightedge', source: 'Brightedge' },
-      { title: 'LLM Source — Airops',     short: 'Airops',     source: 'Airops' },
-      { title: 'LLM Source — Profound',   short: 'Profound',   source: 'Profound' },
-    ],
-  },
-  {
-    key: 'focused_cat', label: 'Focused Category', color: '#059669',
-    subtitle: 'Brand AI Visibility % within key cybersecurity product categories',
-    pages: [
-      { title: 'SASE',             short: 'SASE',             source: 'Profound' },
-      { title: 'OT Security',      short: 'OT Security',      source: 'Profound' },
-      { title: 'ZTNA',             short: 'ZTNA',             source: 'Profound' },
-      { title: 'Cloud Security',   short: 'Cloud Security',   source: 'Profound' },
-      { title: 'SecOps',           short: 'SecOps',           source: 'Profound' },
-      { title: 'Firewall',         short: 'Firewall',         source: 'Profound' },
-      { title: 'Quantum Security', short: 'Quantum Security', source: 'Profound' },
-      { title: 'AI Cybersecurity', short: 'AI Cybersecurity', source: 'Profound' },
+      { title: 'LLM Source Comparison',   short: 'LLM Metrics', source: 'Profound' },
     ],
   },
   {
     key: 'operational', label: 'Operational Metrics', color: '#ea580c',
     subtitle: 'Content, linking and backlink delivery against plan — submitted vs live',
     pages: OPS_PAGES,
-  },
-  {
-    key: 'performance', label: 'Website Score', color: '#f5a524',
-    subtitle: 'Technical health, PageSpeed scores, and Core Web Vitals pass/fail history',
-    pages: [
-      { title: 'Website Performance Score', short: 'Performance Score', source: 'Google PageSpeed' },
-      { title: 'Core Web Vitals',           short: 'Core Web Vitals',   source: 'Google Search Console' },
-    ],
   },
 ] as const
 
@@ -407,8 +383,8 @@ function SectionChart({ metrics, startIdx = 0, endIdx }: { metrics: Metric[], st
   )
 }
 
-// ─── KEYWORD DRAWER — DYNAMIC Wk48 FILTERING ───────────────────────────────
-// Derives VIEW LIST content from CG_KW_DATA/ART_KW_DATA filtered by wk48 position.
+// ─── KEYWORD DRAWER — DYNAMIC Wk49 FILTERING ───────────────────────────────
+// Derives VIEW LIST content from CG_KW_DATA/ART_KW_DATA filtered by wk49 position.
 // No static per-bucket lists — position data is always current-week.
 function toCgKw(kws: OKKw[]): CgKw[] {
   return kws.map(k => ({
@@ -416,7 +392,7 @@ function toCgKw(kws: OKKw[]): CgKw[] {
     url: k.url,
     sv: k.sv,
     kd: k.kd,
-    pos: k.wk48 !== null ? String(k.wk48) : '—',
+    pos: k.wk49 !== null ? String(k.wk49) : '—',
   }))
 }
 
@@ -425,17 +401,17 @@ function toCgKw(kws: OKKw[]): CgKw[] {
 
 // ─── GENERIC CYBERGLOSSARY DRAWER ────────────────────────────────────────────
 function NrWeekCompare({ data, weekLabel }: { data: OKKw[]; weekLabel: string }) {
-  const lastNr = data.filter(k => k.wk47 === 101)
-  const stillNr = lastNr.filter(k => k.wk48 === 101)
-  const nowRanked = lastNr.filter(k => k.wk48 !== null && k.wk48 !== 101)
+  const lastNr = data.filter(k => k.wk48 === 101)
+  const stillNr = lastNr.filter(k => k.wk49 === 101)
+  const nowRanked = lastNr.filter(k => k.wk49 !== null && k.wk49 !== 101)
   // Newly not ranking = not at 101 last week (ranked, or not yet tracked) and at 101 this week
-  const newNr = data.filter(k => k.wk47 !== 101 && k.wk48 === 101)
-  const thisNr = data.filter(k => k.wk48 === 101)
+  const newNr = data.filter(k => k.wk48 !== 101 && k.wk49 === 101)
+  const thisNr = data.filter(k => k.wk49 === 101)
   const groups: { key: string; title: string; note: string; color: string; rows: OKKw[]; prevLabel: (k: OKKw) => string; nowLabel: (k: OKKw) => string }[] = [
     { key: 'ranked', title: 'Now ranking', note: 'Not ranking last week, ranked this week', color: '#16a34a', rows: nowRanked,
-      prevLabel: () => '101', nowLabel: k => `#${k.wk48}` },
+      prevLabel: () => '101', nowLabel: k => `#${k.wk49}` },
     { key: 'new', title: 'Newly not ranking', note: 'Ranked last week, dropped out this week', color: '#dc2626', rows: newNr,
-      prevLabel: k => k.wk47 === null ? '—' : `#${k.wk47}`, nowLabel: () => '101' },
+      prevLabel: k => k.wk48 === null ? '—' : `#${k.wk48}`, nowLabel: () => '101' },
     { key: 'still', title: 'Still not ranking', note: 'Not ranking in either week', color: '#475569', rows: stillNr,
       prevLabel: () => '101', nowLabel: () => '101' },
   ]
@@ -552,7 +528,7 @@ function CyberglossaryDrawer({ title, color, keywords, onClose, sectionLabel, so
             </div>
           </div>
         </div>
-        {weekCompare && showCompare ? <NrWeekCompare data={weekCompare} weekLabel="Nov 23 → Nov 30" /> : (
+        {weekCompare && showCompare ? <NrWeekCompare data={weekCompare} weekLabel="Nov 30 → Dec 07" /> : (
         <div style={{ overflowY: 'auto', flex: 1 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
@@ -917,38 +893,34 @@ function GLStatPill({ label, before, after, change, changePct, color, bgColor, b
 // ── CYBERGLOSSARY CATEGORY SLIDE ──────────────────────────────────────────────
 // CatMover, CatData, CG_CATS imported from ./dashboardData
 
-// ── Previous week vs current week comparison for one category ──────────────
-function CGCatCompare({ chartIdx, accent, cats, selCat, onSelect }: { chartIdx: number; accent: string; cats: CatData[]; selCat: string; onSelect: (cat: string) => void }) {
+// ── Combined previous-vs-current comparison for one category (all four metrics in one chart) ──
+function CGCatCompare({ cats, selCat, onSelect }: { cats: CatData[]; selCat: string; onSelect: (cat: string) => void }) {
   const cur = cats.find(c => c.cat === selCat)!
   const prev = CG_CATS_PREV[selCat]
   if (!prev) return null
+  const green = '#047857', red = '#dc2626'
   const pct = (a: number, t: number) => (t > 0 ? (a / t) * 100 : 0)
   const maxAvg = Math.max(...cats.map(c => Math.max(c.avgRank, CG_CATS_PREV[c.cat]?.avgRank ?? 0)), 1)
-  type Row = { title: string; prev: number; curr: number; max: number; fmt: (n: number) => string; lowerBetter?: boolean; color: string; digits?: number }
-  const int = (n: number) => String(n)
-  const rows: Row[] =
-    chartIdx === 0 ? [
-      { title: 'Page 1 %', prev: pct(prev.page1, prev.total), curr: pct(cur.page1, cur.total), max: 100, fmt: n => `${Math.round(n * 10) / 10}%`, color: '#d97706', digits: 1 },
-      { title: 'Page 1 Keywords', prev: prev.page1, curr: cur.page1, max: Math.max(cur.total, prev.total), fmt: int, color: '#047857' },
-    ] : chartIdx === 1 ? [
-      { title: 'Average Position', prev: prev.avgRank, curr: cur.avgRank, max: maxAvg, fmt: n => String(Math.round(n * 10) / 10), lowerBetter: true, color: accent, digits: 1 },
-    ] : chartIdx === 2 ? [
-      { title: 'AIO Keywords', prev: prev.aio, curr: cur.aio, max: Math.max(cur.total, prev.total), fmt: int, color: accent },
-    ] : [
-      { title: 'Not Ranking (NR)', prev: prev.notRanking, curr: cur.notRanking, max: Math.max(cur.total, prev.total), fmt: int, lowerBetter: true, color: accent },
-    ]
-  const green = '#047857', red = '#dc2626'
+  const maxCount = Math.max(cur.total, prev.total, 1)
+  type Col = { title: string; prev: number; curr: number; max: number; prevLabel: string; currLabel: string; lowerBetter?: boolean; color: string; digits?: number; foot?: string }
+  const r1 = (n: number) => Math.round(n * 10) / 10
+  const cols: Col[] = [
+    { title: 'Avg. Position', prev: prev.avgRank, curr: cur.avgRank, max: maxAvg, prevLabel: String(r1(prev.avgRank)), currLabel: String(r1(cur.avgRank)), lowerBetter: true, color: '#7c3aed', digits: 1, foot: 'Lower = better' },
+    { title: 'Page 1', prev: prev.page1, curr: cur.page1, max: maxCount, prevLabel: `${prev.page1} · ${r1(pct(prev.page1, prev.total))}%`, currLabel: `${cur.page1} · ${r1(pct(cur.page1, cur.total))}%`, color: '#047857', foot: 'Keywords on Page 1 · % of total' },
+    { title: 'AIO Keywords', prev: prev.aio, curr: cur.aio, max: maxCount, prevLabel: String(prev.aio), currLabel: String(cur.aio), color: '#4338ca' },
+    { title: 'Not Ranking (NR)', prev: prev.notRanking, curr: cur.notRanking, max: maxCount, prevLabel: String(prev.notRanking), currLabel: String(cur.notRanking), lowerBetter: true, color: '#dc2626' },
+  ]
   return (
     <div>
       <div style={{ fontFamily: C.mono, fontSize: 10.5, color: C.textDim, fontWeight: 700, marginBottom: 8 }}>
-        Select a category to compare previous week vs current week
+        Select a category to compare previous week (Wk48) vs current week (Wk49)
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6, marginBottom: 14 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 6, marginBottom: 16 }}>
         {cats.map(c => {
           const active = c.cat === selCat
           return (
             <button key={c.cat} onClick={() => onSelect(c.cat)}
-              style={{ fontFamily: C.sans, fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 16, cursor: 'pointer',
+              style={{ fontFamily: C.sans, fontSize: 11.5, fontWeight: 700, padding: '5px 12px', borderRadius: 16, cursor: 'pointer',
                 border: `1px solid ${active ? '#1d4ed8' : C.line}`, background: active ? '#1d4ed8' : C.surface, color: active ? '#fff' : C.textMid }}>
               {c.cat}
             </button>
@@ -956,64 +928,58 @@ function CGCatCompare({ chartIdx, accent, cats, selCat, onSelect }: { chartIdx: 
         })}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-        <div style={{ fontFamily: C.sans, fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: '-0.02em' }}>{selCat}</div>
-        <div style={{ fontFamily: C.mono, fontSize: 10.5, color: C.textDim }}>PREV Nov 23 (wk47) → CURR Nov 30 (wk48)</div>
+        <div style={{ fontFamily: C.sans, fontSize: 22, fontWeight: 800, color: C.text, letterSpacing: '-0.02em' }}>{selCat}</div>
+        <div style={{ fontFamily: C.mono, fontSize: 10.5, color: C.textDim }}>PREV Nov 30 (wk48) → CURR Dec 07 (wk49)</div>
       </div>
-      <div style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 800, color: '#1d4ed8', marginBottom: 4 }}>Total Keywords</div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-        <div style={{ width: 44, fontFamily: C.mono, fontSize: 10.5, color: C.textMid, fontWeight: 700 }}>TOTAL</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#f3f6ff', border: '1px solid #dbe4ff', borderRadius: 12, padding: '12px 16px', marginBottom: 18 }}>
+        <div style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 800, color: '#1d4ed8', whiteSpace: 'nowrap' as const }}>Total Keywords</div>
         <div style={{ flex: 1, height: 22, borderRadius: 6, background: '#1d4ed8' }} />
-        <div style={{ fontFamily: C.mono, fontSize: 16, fontWeight: 800, color: C.text, width: 44, textAlign: 'right' as const }}>{cur.total}</div>
+        <div style={{ fontFamily: C.mono, fontSize: 20, fontWeight: 800, color: C.text }}>{cur.total}</div>
       </div>
-      {rows.map(r => {
-        const diff = Math.round((r.curr - r.prev) * 10) / 10
-        const good = diff === 0 ? null : r.lowerBetter ? diff < 0 : diff > 0
-        const bg = good === null ? '#f1f5f9' : good ? '#dcfce7' : '#fee2e2'
-        const fg = good === null ? C.textMid : good ? green : red
-        const label = diff === 0 ? '0' : `${diff > 0 ? '▲ +' : '▼ '}${r.digits ? diff.toFixed(1).replace(/\.0$/, '') : diff}`
-        return (
-          <div key={r.title} style={{ marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <div style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 800, color: r.color }}>{r.title}</div>
-              <div style={{ fontFamily: C.mono, fontSize: 11, fontWeight: 800, color: fg, background: bg, borderRadius: 12, padding: '3px 10px' }}>{label}</div>
-            </div>
-            {([['PREV', r.prev, '#cbd5e1', C.textMid], ['CURR', r.curr, good === null ? '#64748b' : good ? green : red, C.text]] as const).map(([lbl, v, col, tc]) => (
-              <div key={lbl} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                <div style={{ width: 44, fontFamily: C.mono, fontSize: 10.5, color: lbl === 'CURR' ? C.text : C.textMid, fontWeight: 700 }}>{lbl}</div>
-                <div style={{ flex: 1, display: 'flex', alignItems: 'center', minWidth: 0 }}>
-                  <div style={{ height: 20, width: `calc(${Math.max(r.max > 0 ? (v / r.max) * 100 : 0, 0)}% )`, minWidth: 14, maxWidth: 'calc(100% - 58px)', borderRadius: 6, background: col }} />
-                  <div style={{ fontFamily: C.mono, fontSize: lbl === 'CURR' ? 16 : 14, fontWeight: lbl === 'CURR' ? 800 : 600, color: tc, marginLeft: 8, whiteSpace: 'nowrap' as const }}>{r.fmt(v)}</div>
-                </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 22 }}>
+        {cols.map(r => {
+          const diff = Math.round((r.curr - r.prev) * 10) / 10
+          const good = diff === 0 ? null : r.lowerBetter ? diff < 0 : diff > 0
+          const bg = good === null ? '#f1f5f9' : good ? '#dcfce7' : '#fee2e2'
+          const fg = good === null ? C.textMid : good ? green : red
+          const label = diff === 0 ? '0' : `${diff > 0 ? '▲ +' : '▼ '}${r.digits ? diff.toFixed(1) : diff}`
+          return (
+            <div key={r.title} style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <div style={{ fontFamily: C.sans, fontSize: 14, fontWeight: 800, color: r.color }}>{r.title}</div>
+                <div style={{ fontFamily: C.mono, fontSize: 11, fontWeight: 800, color: fg, background: bg, borderRadius: 12, padding: '3px 10px' }}>{label}</div>
               </div>
-            ))}
-          </div>
-        )
-      })}
+              {([['PREV', r.prev, r.prevLabel, '#cbd5e1'], ['CURR', r.curr, r.currLabel, good === null ? '#64748b' : r.color]] as const).map(([lbl, v, text, col]) => (
+                <div key={lbl} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <div style={{ width: 34, fontFamily: C.mono, fontSize: 10, color: lbl === 'CURR' ? C.text : C.textMid, fontWeight: 700 }}>{lbl}</div>
+                  <div style={{ flex: 1, display: 'flex', alignItems: 'center', minWidth: 0, gap: 8 }}>
+                    <div style={{ height: lbl === 'CURR' ? 24 : 20, width: `${Math.min(Math.max(r.max > 0 ? (v / r.max) * 100 : 0, 0), 100)}%`, minWidth: 8, maxWidth: 'calc(100% - 64px)', borderRadius: 6, background: col }} />
+                    <div style={{ fontFamily: C.mono, fontSize: lbl === 'CURR' ? 15 : 13, fontWeight: lbl === 'CURR' ? 800 : 600, color: lbl === 'CURR' ? C.text : C.textMid, whiteSpace: 'nowrap' as const }}>{text}</div>
+                  </div>
+                </div>
+              ))}
+              {r.foot && <div style={{ fontFamily: C.mono, fontSize: 10, color: C.textDim, marginTop: 4 }}>{r.foot}</div>}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
 
 function CGCatBarCharts({ cats }: { cats: CatData[] }) {
-  const [selected, setSelected] = useState<Record<number, string>>({})
-  const defs: { title: string; sub: string; axis: string; accent: string; value: (c: CatData) => number; fmt: (n: number) => string; asc?: boolean }[] = [
-    { title: 'Page 1 % by Category', sub: 'Page 1 keywords ÷ total KWs — Highest to Lowest', axis: 'Page 1 %', accent: '#1d4ed8', value: c => (c.total > 0 ? (c.page1 / c.total) * 100 : 0), fmt: n => `${Math.round(n)}%` },
-    { title: 'Average Position by Category', sub: 'Lower = better — Best to Weakest', axis: 'Avg Position', accent: '#16a34a', value: c => c.avgRank, fmt: n => String(Math.round(n * 10) / 10), asc: true },
-    { title: 'AIO Keywords by Category', sub: 'Keywords in AI Overview — Highest to Lowest', axis: 'AIO Keywords', accent: '#7c3aed', value: c => c.aio, fmt: n => String(n) },
-    { title: 'Not Ranking by Category', sub: 'Keywords without ranking — Highest to Lowest', axis: 'Not Ranking', accent: '#dc2626', value: c => c.notRanking, fmt: n => String(n) },
-  ]
+  const [selected, setSelected] = useState<string>('')
+  const data = [...cats].sort((a, b) => b.total - a.total || a.cat.localeCompare(b.cat))
+  const selCat = data.some(c => c.cat === selected) ? selected : data[0].cat
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 18, marginBottom: 24 }}>
-      {defs.map((d, di) => {
-        const data = [...cats].sort((a, b) => b.total - a.total || a.cat.localeCompare(b.cat)).map(c => ({ c, v: d.value(c) }))
-        const selCat = selected[di] && data.some(x => x.c.cat === selected[di]) ? selected[di] : data[0].c.cat
-        return (
-          <div key={d.title} style={{ background: C.surface, border: `1px solid ${C.line}`, borderTop: `4px solid ${d.accent}`, borderRadius: 16, padding: '18px 20px 14px', boxShadow: '0 1px 2px rgba(15,42,36,0.04), 0 10px 28px rgba(15,42,36,0.06)' }}>
-            <div style={{ fontFamily: C.sans, fontSize: 16, fontWeight: 800, color: C.text, letterSpacing: '-0.01em' }}>{d.title}</div>
-            <div style={{ fontFamily: C.mono, fontSize: 11, color: C.textDim, margin: '4px 0 10px', paddingBottom: 10, borderBottom: `1px solid ${C.lineSoft}` }}>{d.sub}</div>
-            <CGCatCompare chartIdx={di} accent={d.accent} cats={data.map(x => x.c)} selCat={selCat} onSelect={cat => setSelected(s => ({ ...s, [di]: cat }))} />
-          </div>
-        )
-      })}
+    <div style={{ marginBottom: 24 }}>
+      <div style={{ background: C.surface, border: `1px solid ${C.line}`, borderTop: '4px solid #0f172a', borderRadius: 16, padding: '18px 22px 18px', marginBottom: 24, boxShadow: '0 1px 2px rgba(15,42,36,0.04), 0 10px 28px rgba(15,42,36,0.06)' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' as const, paddingBottom: 12, marginBottom: 14, borderBottom: `1px solid ${C.lineSoft}` }}>
+          <div style={{ fontFamily: C.sans, fontSize: 18, fontWeight: 800, color: C.text, letterSpacing: '-0.01em' }}>Category Comparison · Avg. Position · Page 1 · AIO Keywords · Not Ranking (NR)</div>
+          <div style={{ fontFamily: C.mono, fontSize: 11, color: C.textDim, fontWeight: 600 }}>Wk48 · Nov 30 vs Wk49 · Dec 07</div>
+        </div>
+        <CGCatCompare cats={data} selCat={selCat} onSelect={setSelected} />
+      </div>
     </div>
   )
 }
@@ -1039,7 +1005,7 @@ function CGCatSlide() {
         <div style={{ width: 4, height: 40, borderRadius: 2, background: '#ee3124', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: C.mono, fontSize: 12, textTransform: 'uppercase' as const, letterSpacing: '0.12em', color: '#ee3124', marginBottom: 3, fontWeight: 700 }}>Cyberglossary — 18 Categories</div>
-          <div style={{ fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>Category Performance — Nov 23 → Nov 30</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>Category Performance — Nov 30 → Dec 07</div>
         </div>
         <div style={{ fontFamily: C.mono, fontSize: 12, color: '#ee3124', background: '#ee312412', border: '1px solid #ee312430', borderRadius: 5, padding: '4px 10px', fontWeight: 600, letterSpacing: '0.04em' }}>
           Source: GSC, Semrush (AIO)
@@ -1119,7 +1085,7 @@ function CGCatSlide() {
               {/* Top Movers */}
               <div style={{ padding: '10px 14px 14px' }}>
                 <div style={{ fontFamily: C.mono, fontSize: 9.5, textTransform: 'uppercase' as const, letterSpacing: '0.1em', color: C.textDim, fontWeight: 700, marginBottom: 8 }}>
-                  Top Movers — Nov 23 → Nov 30
+                  Top Movers — Nov 30 → Dec 07
 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
@@ -1235,215 +1201,219 @@ function PTSlide() {
 
   // ── Section 1: Rock-Solid Rank #1 ──────────────────────────────────────────
 const rockSolid = [
-    { kw: "What Is An Ip Address", sv: "135K", weeks: "38/48", wkData: [4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,1,1,1,2,2] },
-    { kw: "Machine Learning", sv: "60.5K", weeks: "22/48", wkData: [6,2,1,1,1,1,1,1,5,10,1,1,2,7,3,1,1,1,1,1,1,1,1,101,101,101,101,101,101,101,101,101,1,1,1,1,1,1,101,101,101,9,101,101,101,101,101,101] },
-    { kw: "Hacking", sv: "18.1K", weeks: "40/48", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,4,3] },
-    { kw: "SASE", sv: "14.8K", weeks: "25/48", wkData: [1,1,1,1,1,1,2,2,3,4,3,4,6,4,4,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2] },
-    { kw: "CIA Triad", sv: "9.9K", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "What Is Firmware", sv: "9.9K", weeks: "18/48", wkData: [1,3,2,2,3,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,13,13,13,14,14,12,15,2,2,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Vulnerability Assessment", sv: "9.9K", weeks: "25/48", wkData: [2,2,2,2,3,3,2,3,4,5,6,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,3,4,2,2,2,2,2] },
-    { kw: "Firewall Configuration", sv: "5.4K", weeks: "39/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,6,8,8,9,6,6,5,7] },
-    { kw: "How Does A VPN Work", sv: "5.4K", weeks: "31/48", wkData: [2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,2,2,2,2,2,2,2,2,2] },
-    { kw: "Unified Threat Management", sv: "4.4K", weeks: "46/48", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "P2P VPN", sv: "3.6K", weeks: "15/48", wkData: [1,1,1,1,1,1,1,1,1,2,4,6,7,4,4,5,3,3,3,4,4,3,3,3,3,5,5,4,11,2,1,1,1,1,1,1,7,8,11,14,14,6,7,11,7,7,8,9] },
-    { kw: "Colocation Data Center", sv: "3.6K", weeks: "38/48", wkData: [2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,3,3,2,2,1,2,1] },
-    { kw: "Recent Cyber Attacks", sv: "3.6K", weeks: "16/48", wkData: [8,8,4,6,3,4,3,2,3,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,29,28,31,27,2,2,2,2,2,2,3,2,2,2,5,4] },
-    { kw: "Shor's Algorithm", sv: "3.6K", weeks: "26/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,6,6,8,6,10,8,9,6,2,2,3,5,1,2,4,5,2,1,2,10,10,7,10] },
-    { kw: "End Of Life Firewall", sv: "2.9K", weeks: "24/48", wkData: [101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,1,1,1,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,101] },
-    { kw: "Types Of Cyber Attacks", sv: "2.9K", weeks: "46/48", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Trojan Horse Virus", sv: "2.9K", weeks: "40/48", wkData: [1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,1,1,2,2] },
-    { kw: "What Is Internet Security", sv: "2.9K", weeks: "41/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2,4,5,2,1,1,1,1,1,1,1,1,2,1,1] },
-    { kw: "Content Filtering", sv: "2.4K", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2] },
-    { kw: "What Is A Pst File", sv: "2.4K", weeks: "21/48", wkData: [6,3,2,3,2,3,3,3,5,5,4,2,2,2,2,5,5,2,2,3,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,1,2,3,1] },
-    { kw: "Data Center Security", sv: "2.4K", weeks: "24/48", wkData: [11,16,13,13,12,13,9,8,7,5,7,4,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,2,2] },
-    { kw: "Kerberos Authentication", sv: "1.9K", weeks: "19/48", wkData: [2,2,3,2,2,1,1,1,1,2,2,3,2,1,1,1,2,3,1,1,3,4,3,1,2,1,1,1,2,14,5,14,14,10,7,13,3,2,1,1,1,2,2,1,1,1,2,2] },
-    { kw: "Sandboxing", sv: "1.9K", weeks: "20/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,5,6,5,5,7,6,6,2,6,6,6,5,4,5,4,4,4,4,4,4,3,3,2,2,3,3] },
-    { kw: "Http Proxy", sv: "1.9K", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Nist Compliance", sv: "1.9K", weeks: "34/48", wkData: [1,1,1,1,1,1,1,1,1,1,3,2,2,2,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,2,2,1,2,2] },
-    { kw: "Radius Protocol", sv: "1.9K", weeks: "23/48", wkData: [3,2,1,2,3,2,2,2,4,2,3,2,2,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,1,1,2,1,1,1,1,1,2] },
-    { kw: "Keyloggers", sv: "1.9K", weeks: "39/48", wkData: [3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,2] },
-    { kw: "What Does A Firewall Do", sv: "1.6K", weeks: "26/48", wkData: [8,8,6,6,7,6,7,5,3,3,3,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,3,4,4,4] },
-    { kw: "Tailgating Attack", sv: "1.6K", weeks: "19/48", wkData: [1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,3,2,2,2,3,2,2,3,2,2,3,2,2,3,2,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1] },
-    { kw: "Advanced Threat Protection", sv: "1.6K", weeks: "41/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,3,2,2,2,2,1,1,1] },
-    { kw: "Deep Packet Inspection", sv: "1.6K", weeks: "15/48", wkData: [6,5,5,4,4,6,3,3,3,2,3,4,3,2,2,2,2,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,2,3] },
-    { kw: "Service Set Identifier", sv: "1.3K", weeks: "46/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1] },
-    { kw: "802.1X Authentication", sv: "1.3K", weeks: "34/48", wkData: [2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,1] },
-    { kw: "Login Credentials", sv: "1.3K", weeks: "43/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,1,1] },
-    { kw: "Static Vs Dynamic Ip Address", sv: "1.3K", weeks: "34/48", wkData: [3,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,2,1] },
-    { kw: "Firewall As A Service", sv: "1K", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,2,3] },
-    { kw: "Stateful Vs Stateless Firewall", sv: "1K", weeks: "41/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,3,3,2,2] },
-    { kw: "ZTNA Vs VPN", sv: "1K", weeks: "26/48", wkData: [9,3,12,8,5,5,2,2,2,4,3,5,2,4,5,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,6,5,4] },
-    { kw: "SAML Vs OAUTH", sv: "1K", weeks: "31/48", wkData: [2,5,9,9,5,5,4,3,2,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,2,2,1] },
-    { kw: "Compliance Automation", sv: "1K", weeks: "44/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,1,1,1,1] },
-    { kw: "Digital Certificates", sv: "1K", weeks: "35/48", wkData: [1,1,1,1,1,1,2,2,2,4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,2,1,2,2] },
-    { kw: "Types Of Phishing Attacks", sv: "1K", weeks: "38/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,null,3,4,3,3,2,2,1,1,1,1,2,1,1,1,1,1,2] },
-    { kw: "LDAP Authentication", sv: "880", weeks: "19/48", wkData: [6,6,9,11,7,7,4,5,5,3,2,4,3,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,3,2,2,2,4,4,3,3,2,2,3] },
-    { kw: "Tcp Ip Model Vs Osi Model", sv: "880", weeks: "40/48", wkData: [1,1,1,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,1,2] },
-    { kw: "DOS Vs DDOS", sv: "880", weeks: "43/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,2,2,1,1,1] },
-    { kw: "Ransomware Removal", sv: "880", weeks: "19/48", wkData: [2,3,3,3,6,2,2,3,3,3,2,2,2,1,2,4,5,4,2,7,6,12,6,12,4,6,5,3,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2] },
-    { kw: "Shift Left Security", sv: "880", weeks: "41/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,3,2,2] },
-    { kw: "Network Security Threats", sv: "720", weeks: "45/48", wkData: [5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3] },
-    { kw: "Network Traffic", sv: "720", weeks: "44/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,4] },
-    { kw: "It Security Policy", sv: "720", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Compensating Controls", sv: "720", weeks: "19/48", wkData: [2,3,2,3,4,5,4,3,1,3,2,2,2,3,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,2,4,5,4,5,2,2,2,1,1,1,2,2,2,1,1,1] },
-    { kw: "DNS Protection", sv: "590", weeks: "19/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,2,5,11,10,10,9,12,4,4,4,7,9,7,13,9,4,5,13,13,10,12,8,9,9,6,8] },
-    { kw: "How Does A Firewall Work", sv: "590", weeks: "44/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,5,3,3] },
-    { kw: "Proxy Firewall", sv: "590", weeks: "38/48", wkData: [1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,3,3,2,1,3] },
-    { kw: "SD WAN As A Service", sv: "590", weeks: "39/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,2,34,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,5,4,7] },
-    { kw: "Authentication Token", sv: "590", weeks: "32/48", wkData: [3,3,4,4,3,3,4,4,3,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,9,9,2,2,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Healthcare Data Security", sv: "590", weeks: "46/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,3] },
-    { kw: "Cyber Extortion", sv: "590", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1] },
-    { kw: "SPAM Filtering", sv: "590", weeks: "46/48", wkData: [1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Emailsecurity Best Practices", sv: "590", weeks: "32/48", wkData: [10,9,6,9,10,10,2,3,3,2,2,2,3,2,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5] },
-    { kw: "Soc 1 Compliance", sv: "590", weeks: "44/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,3,2,1] },
-    { kw: "Pos Security", sv: "480", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Network Access Control List", sv: "480", weeks: "39/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,2,2,8,5,4,6,4,4] },
-    { kw: "Transparent Proxy", sv: "480", weeks: "46/48", wkData: [1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1] },
-    { kw: "Network EDGE", sv: "480", weeks: "37/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,3,3,2,2,4,3,5,5,1,4,2] },
-    { kw: "Vulnerability Scanning Vs Penetration Testing", sv: "390", weeks: "22/48", wkData: [4,3,3,3,3,3,3,3,3,5,2,3,3,2,5,2,1,1,1,1,1,1,1,2,2,1,1,1,2,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,2,3,3,1] },
-    { kw: "SD WAN Benefits", sv: "390", weeks: "41/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,2,3,8,6,6] },
-    { kw: "What Is Traceroute", sv: "390", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,1,1,1,1,1,1,1] },
-    { kw: "Solarwinds Cyber Attack", sv: "390", weeks: "39/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2] },
-    { kw: "Deception Technology", sv: "390", weeks: "28/48", wkData: [2,3,3,3,3,4,3,4,4,4,3,4,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1] },
-    { kw: "Enterprise VPN Solutions", sv: "390", weeks: "17/48", wkData: [8,5,4,4,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,3,20,25,29,23,10,6,8,4,3,3,2,2,6,4,6,5,6,2,2] },
-    { kw: "AI In Cybersecurity", sv: "320", weeks: "15/48", wkData: [2,6,9,9,8,2,5,7,2,1,1,2,9,1,1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,2,2,5,6,5,5,2,2,2,2,2,1,2,1,2,2,3,4] },
-    { kw: "Waf Vs Firewall", sv: "320", weeks: "43/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,9,6,2,1,1,2,1] },
-    { kw: "Data Egress", sv: "320", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Honey Tokens", sv: "320", weeks: "36/48", wkData: [2,2,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1] },
-    { kw: "Network DLP", sv: "320", weeks: "45/48", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "WAN Aggregation", sv: "260", weeks: "15/48", wkData: [2,3,3,2,2,1,1,1,1,1,1,1,1,2,1,1,2,6,4,6,7,11,8,8,10,8,5,8,1,1,1,2,4,5,5,5,5,5,3,1,1,3,11,7,4,5,2,3] },
-    { kw: "Signs Of Malware", sv: "260", weeks: "33/48", wkData: [3,2,5,3,3,6,6,2,4,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,6,5,2,1,2,1,1,1,1] },
-    { kw: "SDN Vs SD WAN", sv: "210", weeks: "42/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,5,3,3,7] },
-    { kw: "IOT Security Best Practices", sv: "210", weeks: "23/48", wkData: [5,5,15,16,16,22,16,18,22,22,3,2,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,2,2,3,2,1,2] },
-    { kw: "Cybersecurity Mesh", sv: "210", weeks: "46/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1] },
-    { kw: "URL Phishing", sv: "210", weeks: "39/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,28,1,1,1,1,1,1,1,1,1,1,4,4,4,7,1,14,6,14,3,1] },
-    { kw: "What Is Remote Access", sv: "210", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Perimeter Firewall", sv: "170", weeks: "45/48", wkData: [1,1,1,1,1,1,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Active Defense", sv: "170", weeks: "24/48", wkData: [4,2,2,4,3,2,3,3,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,2,4,3,1,1,1,1,1,2,7,7,9,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Rise Of Cybersecurity Mesh", sv: "170", weeks: "24/48", wkData: [101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,27,29,29,24,20,19,56,56,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "NGFW Vs UTM", sv: "170", weeks: "31/48", wkData: [101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Network Security Vulnerability", sv: "110", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,10,1,1,1] },
-    { kw: "SD WAN Vs VPN", sv: "110", weeks: "17/48", wkData: [3,3,3,3,3,2,2,2,1,1,1,1,2,5,4,2,1,2,2,2,2,1,1,1,5,3,2,5,5,4,5,4,5,5,4,4,5,2,1,1,1,1,1,1,2,1,1,1] },
-    { kw: "Universal ZTNA", sv: "110", weeks: "34/48", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,41,19,17,28,25,8,12,5,7,5,13,10] },
-    { kw: "Web Security Threats", sv: "110", weeks: "32/48", wkData: [3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,5,3,5,4,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,18,1,1] },
-    { kw: "Types Of Endpoint Security", sv: "110", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,3,1,1,1,1] },
-    { kw: "What Is An Open Proxy", sv: "110", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "DLP Monitoring", sv: "110", weeks: "39/48", wkData: [101,null,null,2,2,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1] },
-    { kw: "ICS SCADA", sv: "90", weeks: "19/48", wkData: [4,5,1,1,1,1,1,1,1,1,1,1,2,7,7,7,3,5,4,2,4,4,4,5,3,3,3,3,5,9,19,21,25,24,25,23,1,1,1,2,2,1,1,2,1,1,1,1] },
-    { kw: "Network Security Vs Cybersecurity", sv: "90", weeks: "45/48", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "DDOS Mitigation", sv: "90", weeks: "24/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,11,11,11,9,8,9,9,13,11,10,6,4,11,9,5,9,9,8,8,11,5,8,9,9] },
-    { kw: "IT Vs OT Security", sv: "70", weeks: "39/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,3,3,2,2,1,1,1,1,1,1,7,8,5,1] },
-    { kw: "Quantum Safe Security", sv: "70", weeks: "34/48", wkData: [3,3,1,1,1,1,3,2,2,2,2,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,20,1,1,1,1,4,1] },
-    { kw: "SD WAN Vs SASE", sv: "70", weeks: "33/48", wkData: [2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Eavesdropping Attack", sv: "70", weeks: "47/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1] },
-    { kw: "Diy Vs Managed SD WAN", sv: "70", weeks: "43/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,10,35] },
-    { kw: "IOT Device Vulnerabilities", sv: "70", weeks: "47/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,1] },
-    { kw: "Transparent Firewall", sv: "50", weeks: "45/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,1,1,1,1,1,1,1] },
-    { kw: "Firewall Benefits", sv: "50", weeks: "43/48", wkData: [2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,1] },
-    { kw: "Security-As-A-Service", sv: "50", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Phishing Email Analysis", sv: "50", weeks: "40/48", wkData: [1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,1,23,3,3] },
-    { kw: "Branch Networking", sv: "50", weeks: "15/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,3,2,2,2,2,3,3,3,3,3,2,2,2,3,2,2,5,4,5,5,5,4,4,4,4,4,4,8] },
-    { kw: "DLP As A Service", sv: "50", weeks: "38/48", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,2,2,1,2,2] },
-    { kw: "Sovereign SASE", sv: "40", weeks: "31/48", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,4,2,2,3,2,2,1,1,15,11,1,1,1,1,5,1,2,9,5,3] },
-    { kw: "Canary In Cybersecurity", sv: "40", weeks: "48/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
-    { kw: "Ransomware Settlement", sv: "40", weeks: "27/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,2,2,2,2,2,2,2,2,2,12,12,16,13,10,10,10,1,2,1,1,1,1,7,1,1,1,1,1] },
-    { kw: "Remote Work Cyber Security Risks", sv: "40", weeks: "23/48", wkData: [5,7,2,7,8,8,8,8,3,3,3,5,5,4,5,4,4,4,4,4,101,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1] },
-    { kw: "Fabric Of Security", sv: "40", weeks: "25/48", wkData: [1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,14,1,7,7,6,5,5,5,2,5] },
-    { kw: "File Sharing Security", sv: "40", weeks: "38/48", wkData: [101,null,null,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,2] },
-    { kw: "Secops Metrics", sv: "30", weeks: "43/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,8,3,8] },
-    { kw: "Does Firewall Slow Down Internet Speed", sv: "20", weeks: "41/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,20] },
-    { kw: "Hybrid Firewall", sv: "20", weeks: "37/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,2,2,2,2,1,1,1,1,1,1,2,2,2,2,2,1] },
-    { kw: "Endpoint Security For Mobile Devices", sv: "20", weeks: "43/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,17,17,1,1,1,1,1,2,1,1,17,2] },
-    { kw: "Malware Vs Virus Vs Worm", sv: "20", weeks: "42/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,1] },
-    { kw: "Proxy Server Vs Packet Filtering Firewall", sv: "10", weeks: "47/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,22] },
-    { kw: "Cybersecurity Tools For Small Business", sv: "10", weeks: "37/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,3,3,3,1,1,1,2,2,1,2,2,1,1,2,1] },
-    { kw: "Ransomware Jargon", sv: "10", weeks: "47/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1] },
-    { kw: "Cyber Attacks On Small Business", sv: "0", weeks: "24/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,7,3,3,4,25,27,19,17,28,40,22,2,4,5,5,5,5,5,4,4,4,4,4] },
-    { kw: "Web Application Firewall For Enterprise", sv: "0", weeks: "16/48", wkData: [2,2,1,2,2,2,1,1,1,1,1,2,3,2,4,1,2,2,1,1,1,2,3,3,39,1,1,1,1,1,3,6,3,6,7,5,21,2,2,18,18,19,17,3,101,3,1,84] },
-    { kw: "Virtual Firewall For Zero Trust", sv: "0", weeks: "47/48", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1] },
-    { kw: "Private 5G Warehousing", sv: "0", weeks: "35/48", wkData: [101,null,null,3,3,3,2,2,1,3,2,1,1,2,3,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "What Is An Ip Address", sv: "135K", weeks: "39/49", wkData: [4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,1,1,1,2,2,1] },
+    { kw: "Machine Learning", sv: "60.5K", weeks: "22/49", wkData: [6,2,1,1,1,1,1,1,5,10,1,1,2,7,3,1,1,1,1,1,1,1,1,101,101,101,101,101,101,101,101,101,1,1,1,1,1,1,101,101,101,9,101,101,101,101,101,101,101] },
+    { kw: "Hacking", sv: "18.1K", weeks: "41/49", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,4,3,1] },
+    { kw: "SASE", sv: "14.8K", weeks: "26/49", wkData: [1,1,1,1,1,1,2,2,3,4,3,4,6,4,4,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,1] },
+    { kw: "CIA Triad", sv: "9.9K", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "What Is Firmware", sv: "9.9K", weeks: "19/49", wkData: [1,3,2,2,3,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,13,13,13,14,14,12,15,2,2,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Vulnerability Assessment", sv: "9.9K", weeks: "26/49", wkData: [2,2,2,2,3,3,2,3,4,5,6,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,3,4,2,2,2,2,2,1] },
+    { kw: "Firewall Configuration", sv: "5.4K", weeks: "39/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,6,8,8,9,6,6,5,7,27] },
+    { kw: "Zerotrust Security Model", sv: "5.4K", weeks: "15/49", wkData: [5,7,3,6,6,5,4,4,3,3,2,2,4,2,2,3,3,2,2,3,5,6,6,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,26,1] },
+    { kw: "How Does A VPN Work", sv: "5.4K", weeks: "32/49", wkData: [2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,2,2,2,2,2,2,2,2,2,1] },
+    { kw: "Unified Threat Management", sv: "4.4K", weeks: "47/49", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "P2P VPN", sv: "3.6K", weeks: "15/49", wkData: [1,1,1,1,1,1,1,1,1,2,4,6,7,4,4,5,3,3,3,4,4,3,3,3,3,5,5,4,11,2,1,1,1,1,1,1,7,8,11,14,14,6,7,11,7,7,8,9,9] },
+    { kw: "Colocation Data Center", sv: "3.6K", weeks: "38/49", wkData: [2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,3,3,2,2,1,2,1,11] },
+    { kw: "Recent Cyber Attacks", sv: "3.6K", weeks: "16/49", wkData: [8,8,4,6,3,4,3,2,3,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,29,28,31,27,2,2,2,2,2,2,3,2,2,2,5,4,4] },
+    { kw: "Shor's Algorithm", sv: "3.6K", weeks: "26/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,6,6,8,6,10,8,9,6,2,2,3,5,1,2,4,5,2,1,2,10,10,7,10,10] },
+    { kw: "End Of Life Firewall", sv: "2.9K", weeks: "24/49", wkData: [101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,1,1,1,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,101,101] },
+    { kw: "Types Of Cyber Attacks", sv: "2.9K", weeks: "47/49", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Trojan Horse Virus", sv: "2.9K", weeks: "41/49", wkData: [1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,1,1,2,2,1] },
+    { kw: "What Is Internet Security", sv: "2.9K", weeks: "42/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2,4,5,2,1,1,1,1,1,1,1,1,2,1,1,1] },
+    { kw: "Content Filtering", sv: "2.4K", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2,1] },
+    { kw: "What Is A Pst File", sv: "2.4K", weeks: "22/49", wkData: [6,3,2,3,2,3,3,3,5,5,4,2,2,2,2,5,5,2,2,3,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,1,2,3,1,1] },
+    { kw: "Data Center Security", sv: "2.4K", weeks: "25/49", wkData: [11,16,13,13,12,13,9,8,7,5,7,4,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,2,2,1] },
+    { kw: "Kerberos Authentication", sv: "1.9K", weeks: "20/49", wkData: [2,2,3,2,2,1,1,1,1,2,2,3,2,1,1,1,2,3,1,1,3,4,3,1,2,1,1,1,2,14,5,14,14,10,7,13,3,2,1,1,1,2,2,1,1,1,2,2,1] },
+    { kw: "Sandboxing", sv: "1.9K", weeks: "21/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,5,6,5,5,7,6,6,2,6,6,6,5,4,5,4,4,4,4,4,4,3,3,2,2,3,3,1] },
+    { kw: "Http Proxy", sv: "1.9K", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Nist Compliance", sv: "1.9K", weeks: "35/49", wkData: [1,1,1,1,1,1,1,1,1,1,3,2,2,2,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,2,2,1,2,2,1] },
+    { kw: "Radius Protocol", sv: "1.9K", weeks: "24/49", wkData: [3,2,1,2,3,2,2,2,4,2,3,2,2,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,1,1,2,1,1,1,1,1,2,1] },
+    { kw: "Keyloggers", sv: "1.9K", weeks: "40/49", wkData: [3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,2,1] },
+    { kw: "What Does A Firewall Do", sv: "1.6K", weeks: "27/49", wkData: [8,8,6,6,7,6,7,5,3,3,3,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,3,4,4,4,1] },
+    { kw: "Tailgating Attack", sv: "1.6K", weeks: "20/49", wkData: [1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,3,2,2,2,3,2,2,3,2,2,3,2,2,3,2,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1] },
+    { kw: "Advanced Threat Protection", sv: "1.6K", weeks: "42/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,3,2,2,2,2,1,1,1,1] },
+    { kw: "Deep Packet Inspection", sv: "1.6K", weeks: "16/49", wkData: [6,5,5,4,4,6,3,3,3,2,3,4,3,2,2,2,2,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,2,3,1] },
+    { kw: "Service Set Identifier", sv: "1.3K", weeks: "47/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1] },
+    { kw: "802.1X Authentication", sv: "1.3K", weeks: "35/49", wkData: [2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,1,1] },
+    { kw: "Login Credentials", sv: "1.3K", weeks: "44/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,1,1,1] },
+    { kw: "Static Vs Dynamic Ip Address", sv: "1.3K", weeks: "34/49", wkData: [3,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,2,1,2] },
+    { kw: "Firewall As A Service", sv: "1K", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,2,3,1] },
+    { kw: "Stateful Vs Stateless Firewall", sv: "1K", weeks: "42/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,3,3,2,2,1] },
+    { kw: "ZTNA Vs VPN", sv: "1K", weeks: "27/49", wkData: [9,3,12,8,5,5,2,2,2,4,3,5,2,4,5,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,6,5,4,1] },
+    { kw: "SAML Vs OAUTH", sv: "1K", weeks: "32/49", wkData: [2,5,9,9,5,5,4,3,2,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,2,2,1,1] },
+    { kw: "Compliance Automation", sv: "1K", weeks: "45/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,1,1,1,1,1] },
+    { kw: "Digital Certificates", sv: "1K", weeks: "36/49", wkData: [1,1,1,1,1,1,2,2,2,4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,2,1,2,2,1] },
+    { kw: "Types Of Phishing Attacks", sv: "1K", weeks: "39/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,null,3,4,3,3,2,2,1,1,1,1,2,1,1,1,1,1,2,1] },
+    { kw: "LDAP Authentication", sv: "880", weeks: "20/49", wkData: [6,6,9,11,7,7,4,5,5,3,2,4,3,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,3,2,2,2,4,4,3,3,2,2,3,1] },
+    { kw: "Tcp Ip Model Vs Osi Model", sv: "880", weeks: "41/49", wkData: [1,1,1,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,1,2,1] },
+    { kw: "DOS Vs DDOS", sv: "880", weeks: "44/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,2,2,1,1,1,1] },
+    { kw: "Ransomware Removal", sv: "880", weeks: "19/49", wkData: [2,3,3,3,6,2,2,3,3,3,2,2,2,1,2,4,5,4,2,7,6,12,6,12,4,6,5,3,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,2] },
+    { kw: "Shift Left Security", sv: "880", weeks: "41/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,3,2,2,2] },
+    { kw: "Network Security Threats", sv: "720", weeks: "45/49", wkData: [5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,11] },
+    { kw: "Network Traffic", sv: "720", weeks: "45/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,4,1] },
+    { kw: "It Security Policy", sv: "720", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Compensating Controls", sv: "720", weeks: "19/49", wkData: [2,3,2,3,4,5,4,3,1,3,2,2,2,3,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,2,4,5,4,5,2,2,2,1,1,1,2,2,2,1,1,1,2] },
+    { kw: "DNS Protection", sv: "590", weeks: "19/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,2,5,11,10,10,9,12,4,4,4,7,9,7,13,9,4,5,13,13,10,12,8,9,9,6,8,5] },
+    { kw: "How Does A Firewall Work", sv: "590", weeks: "45/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,5,3,3,1] },
+    { kw: "Proxy Firewall", sv: "590", weeks: "39/49", wkData: [1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,3,3,2,1,3,1] },
+    { kw: "SD WAN As A Service", sv: "590", weeks: "39/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,2,34,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,5,4,7,4] },
+    { kw: "UEBA", sv: "590", weeks: "15/49", wkData: [1,1,1,1,1,1,1,1,1,1,3,3,3,1,2,4,4,2,2,2,2,1,1,1,2,3,5,3,3,7,7,3,3,5,4,5,4,3,3,5,5,3,3,2,3,3,3,3,1] },
+    { kw: "Authentication Token", sv: "590", weeks: "33/49", wkData: [3,3,4,4,3,3,4,4,3,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,9,9,2,2,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Healthcare Data Security", sv: "590", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,3,2] },
+    { kw: "Cyber Extortion", sv: "590", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1] },
+    { kw: "SPAM Filtering", sv: "590", weeks: "47/49", wkData: [1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Emailsecurity Best Practices", sv: "590", weeks: "33/49", wkData: [10,9,6,9,10,10,2,3,3,2,2,2,3,2,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1] },
+    { kw: "Soc 1 Compliance", sv: "590", weeks: "45/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,3,2,1,1] },
+    { kw: "Pos Security", sv: "480", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Network Access Control List", sv: "480", weeks: "40/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,2,2,8,5,4,6,4,4,1] },
+    { kw: "Transparent Proxy", sv: "480", weeks: "47/49", wkData: [1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1] },
+    { kw: "Network EDGE", sv: "480", weeks: "38/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,3,3,2,2,4,3,5,5,1,4,2,1] },
+    { kw: "Vulnerability Scanning Vs Penetration Testing", sv: "390", weeks: "23/49", wkData: [4,3,3,3,3,3,3,3,3,5,2,3,3,2,5,2,1,1,1,1,1,1,1,2,2,1,1,1,2,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,2,3,3,1,1] },
+    { kw: "SD WAN Benefits", sv: "390", weeks: "41/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,2,3,8,6,6,6] },
+    { kw: "What Is Traceroute", sv: "390", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,1,1,1,1,1,1,1,1] },
+    { kw: "Solarwinds Cyber Attack", sv: "390", weeks: "40/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1] },
+    { kw: "Deception Technology", sv: "390", weeks: "29/49", wkData: [2,3,3,3,3,4,3,4,4,4,3,4,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1] },
+    { kw: "Enterprise VPN Solutions", sv: "390", weeks: "18/49", wkData: [8,5,4,4,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,3,20,25,29,23,10,6,8,4,3,3,2,2,6,4,6,5,6,2,2,1] },
+    { kw: "AI In Cybersecurity", sv: "320", weeks: "16/49", wkData: [2,6,9,9,8,2,5,7,2,1,1,2,9,1,1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,2,2,5,6,5,5,2,2,2,2,2,1,2,1,2,2,3,4,1] },
+    { kw: "Waf Vs Firewall", sv: "320", weeks: "44/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,9,6,2,1,1,2,1,1] },
+    { kw: "Data Egress", sv: "320", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Honey Tokens", sv: "320", weeks: "37/49", wkData: [2,2,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1] },
+    { kw: "Network DLP", sv: "320", weeks: "46/49", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "WAN Aggregation", sv: "260", weeks: "15/49", wkData: [2,3,3,2,2,1,1,1,1,1,1,1,1,2,1,1,2,6,4,6,7,11,8,8,10,8,5,8,1,1,1,2,4,5,5,5,5,5,3,1,1,3,11,7,4,5,2,3,4] },
+    { kw: "Signs Of Malware", sv: "260", weeks: "34/49", wkData: [3,2,5,3,3,6,6,2,4,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,6,5,2,1,2,1,1,1,1,1] },
+    { kw: "SDN Vs SD WAN", sv: "210", weeks: "43/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,5,3,3,7,1] },
+    { kw: "IOT Security Best Practices", sv: "210", weeks: "23/49", wkData: [5,5,15,16,16,22,16,18,22,22,3,2,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,2,2,3,2,1,2,3] },
+    { kw: "Cybersecurity Mesh", sv: "210", weeks: "47/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1] },
+    { kw: "URL Phishing", sv: "210", weeks: "40/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,28,1,1,1,1,1,1,1,1,1,1,4,4,4,7,1,14,6,14,3,1,1] },
+    { kw: "What Is Remote Access", sv: "210", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Perimeter Firewall", sv: "170", weeks: "46/49", wkData: [1,1,1,1,1,1,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Active Defense", sv: "170", weeks: "25/49", wkData: [4,2,2,4,3,2,3,3,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,2,4,3,1,1,1,1,1,2,7,7,9,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Rise Of Cybersecurity Mesh", sv: "170", weeks: "25/49", wkData: [101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,27,29,29,24,20,19,56,56,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "NGFW Vs UTM", sv: "170", weeks: "32/49", wkData: [101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "OT Security Best Practices", sv: "140", weeks: "15/49", wkData: [7,7,8,1,1,1,1,2,2,2,5,1,2,2,2,2,1,2,1,1,1,1,1,1,1,1,2,8,19,3,3,2,2,3,3,4,11,9,9,20,20,5,8,14,10,5,15,17,1] },
+    { kw: "Network Security Vulnerability", sv: "110", weeks: "45/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,10,1,1,1,2] },
+    { kw: "SD WAN Vs VPN", sv: "110", weeks: "18/49", wkData: [3,3,3,3,3,2,2,2,1,1,1,1,2,5,4,2,1,2,2,2,2,1,1,1,5,3,2,5,5,4,5,4,5,5,4,4,5,2,1,1,1,1,1,1,2,1,1,1,1] },
+    { kw: "Universal ZTNA", sv: "110", weeks: "35/49", wkData: [2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,41,19,17,28,25,8,12,5,7,5,13,10,1] },
+    { kw: "Web Security Threats", sv: "110", weeks: "33/49", wkData: [3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,5,3,5,4,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,18,1,1,1] },
+    { kw: "Types Of Endpoint Security", sv: "110", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,3,1,1,1,1,1] },
+    { kw: "What Is An Open Proxy", sv: "110", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "DLP Monitoring", sv: "110", weeks: "40/49", wkData: [101,null,null,2,2,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1] },
+    { kw: "ICS SCADA", sv: "90", weeks: "20/49", wkData: [4,5,1,1,1,1,1,1,1,1,1,1,2,7,7,7,3,5,4,2,4,4,4,5,3,3,3,3,5,9,19,21,25,24,25,23,1,1,1,2,2,1,1,2,1,1,1,1,1] },
+    { kw: "Network Security Vs Cybersecurity", sv: "90", weeks: "46/49", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Does VPN Affect Internet Speed", sv: "90", weeks: "15/49", wkData: [3,3,7,4,3,1,1,1,2,3,3,4,3,3,3,3,3,3,3,3,2,2,5,5,3,5,5,1,1,3,4,4,4,5,5,5,5,2,1,1,1,1,1,1,5,1,1,1,1] },
+    { kw: "DDOS Mitigation", sv: "90", weeks: "24/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,11,11,11,9,8,9,9,13,11,10,6,4,11,9,5,9,9,8,8,11,5,8,9,9,11] },
+    { kw: "IT Vs OT Security", sv: "70", weeks: "40/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,3,3,2,2,1,1,1,1,1,1,7,8,5,1,1] },
+    { kw: "Quantum Safe Security", sv: "70", weeks: "35/49", wkData: [3,3,1,1,1,1,3,2,2,2,2,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,20,1,1,1,1,4,1,1] },
+    { kw: "SD WAN Vs SASE", sv: "70", weeks: "33/49", wkData: [2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,8] },
+    { kw: "Eavesdropping Attack", sv: "70", weeks: "48/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Diy Vs Managed SD WAN", sv: "70", weeks: "43/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,10,35,29] },
+    { kw: "IOT Device Vulnerabilities", sv: "70", weeks: "48/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,1,1] },
+    { kw: "Transparent Firewall", sv: "50", weeks: "46/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,1,1,1,1,1,1,1,1] },
+    { kw: "Firewall Benefits", sv: "50", weeks: "44/49", wkData: [2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,1,1] },
+    { kw: "Security-As-A-Service", sv: "50", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Phishing Email Analysis", sv: "50", weeks: "41/49", wkData: [1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,1,23,3,3,1] },
+    { kw: "Branch Networking", sv: "50", weeks: "15/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,3,2,2,2,2,3,3,3,3,3,2,2,2,3,2,2,5,4,5,5,5,4,4,4,4,4,4,8,3] },
+    { kw: "DLP As A Service", sv: "50", weeks: "39/49", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,2,2,1,2,2,1] },
+    { kw: "Sovereign SASE", sv: "40", weeks: "31/49", wkData: [101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,4,2,2,3,2,2,1,1,15,11,1,1,1,1,5,1,2,9,5,3,10] },
+    { kw: "Canary In Cybersecurity", sv: "40", weeks: "49/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+    { kw: "Ransomware Settlement", sv: "40", weeks: "27/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,2,2,2,2,2,2,2,2,2,12,12,16,13,10,10,10,1,2,1,1,1,1,7,1,1,1,1,1,7] },
+    { kw: "Remote Work Cyber Security Risks", sv: "40", weeks: "24/49", wkData: [5,7,2,7,8,8,8,8,3,3,3,5,5,4,5,4,4,4,4,4,101,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1] },
+    { kw: "Fabric Of Security", sv: "40", weeks: "25/49", wkData: [1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,14,1,7,7,6,5,5,5,2,5,4] },
+    { kw: "File Sharing Security", sv: "40", weeks: "38/49", wkData: [101,null,null,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,2,2] },
+    { kw: "Secops Metrics", sv: "30", weeks: "43/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,8,3,8,8] },
+    { kw: "Does Firewall Slow Down Internet Speed", sv: "20", weeks: "41/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,20,78] },
+    { kw: "Hybrid Firewall", sv: "20", weeks: "38/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,2,2,2,2,1,1,1,1,1,1,2,2,2,2,2,1,1] },
+    { kw: "Endpoint Security For Mobile Devices", sv: "20", weeks: "44/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,17,17,1,1,1,1,1,2,1,1,17,2,1] },
+    { kw: "Malware Vs Virus Vs Worm", sv: "20", weeks: "42/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,1,2] },
+    { kw: "Proxy Server Vs Packet Filtering Firewall", sv: "10", weeks: "47/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,22,101] },
+    { kw: "Cybersecurity Tools For Small Business", sv: "10", weeks: "37/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,3,3,3,1,1,1,2,2,1,2,2,1,1,2,1,24] },
+    { kw: "Ransomware Jargon", sv: "10", weeks: "48/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1] },
+    { kw: "Cyber Attacks On Small Business", sv: "0", weeks: "24/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,7,3,3,4,25,27,19,17,28,40,22,2,4,5,5,5,5,5,4,4,4,4,4,4] },
+    { kw: "Web Application Firewall For Enterprise", sv: "0", weeks: "16/49", wkData: [2,2,1,2,2,2,1,1,1,1,1,2,3,2,4,1,2,2,1,1,1,2,3,3,39,1,1,1,1,1,3,6,3,6,7,5,21,2,2,18,18,19,17,3,101,3,1,84,101] },
+    { kw: "Virtual Firewall For Zero Trust", sv: "0", weeks: "47/49", wkData: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,5] },
+    { kw: "Private 5G Warehousing", sv: "0", weeks: "36/49", wkData: [101,null,null,3,3,3,2,2,1,3,2,1,1,2,3,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
   ]
 
 // ── Section 2: Volatile Keywords ───────────────────────────────────────────
   const volatile = [
-    { kw: "GDPR", sv: "49.5K", wk34: null, weeks: [101,null,null,1,1,13,13,13,13,48,39,39,39,39,39,57,79,79,79,78,1,1,42,42,40,41,40,42,41,71,68,44,2,2,48,1,44,44,42,43,44,101,101,101,101,101,101,101] },
-    { kw: "Phishing", sv: "49.5K", wk34: 22, weeks: [7,8,15,9,12,17,9,14,10,11,10,7,7,11,8,8,10,10,9,5,11,9,9,9,7,9,8,9,8,22,19,15,32,35,29,30,8,7,8,7,8,16,16,18,13,22,22,24] },
-    { kw: "Virtual Machine", sv: "40.5K", wk34: 24, weeks: [101,101,32,37,37,32,36,16,14,7,4,5,6,4,7,19,10,20,20,24,3,9,7,4,14,1,2,5,3,48,47,45,45,47,48,55,30,9,9,9,25,48,46,29,49,35,24,101] },
-    { kw: "OSI Model", sv: "33.1K", wk34: 24, weeks: [15,13,13,11,11,17,13,8,10,6,8,3,16,4,4,3,8,20,2,17,13,11,16,14,7,13,11,10,17,2,2,2,22,26,24,23,36,36,35,1,1,41,38,31,21,15,24,28] },
-    { kw: "Identity Theft", sv: "22.2K", wk34: null, weeks: [42,55,54,40,49,58,56,9,9,5,10,14,8,5,3,9,19,11,10,16,32,20,11,21,15,15,15,17,13,1,11,7,5,3,7,7,14,28,8,8,101,101,101,101,101,101,101,9] },
-    { kw: "Data Governance", sv: "12.1K", wk34: 23, weeks: [22,21,25,24,24,23,24,20,19,19,17,15,12,14,9,16,24,25,26,18,17,23,23,22,24,27,29,28,35,5,6,5,4,6,5,5,44,31,35,30,32,32,30,14,13,18,23,22] },
-    { kw: "Personally Identifiable Information", sv: "12.1K", wk34: 25, weeks: [23,13,30,9,11,24,13,13,10,5,6,6,13,12,7,18,16,26,26,23,21,25,25,28,29,25,23,24,26,8,6,6,6,6,4,3,25,25,31,27,26,26,28,27,23,23,25,26] },
-    { kw: "RBAC", sv: "9.9K", wk34: 20, weeks: [11,19,18,21,21,14,13,7,13,12,11,12,13,9,9,10,8,8,9,15,4,7,12,8,14,12,24,8,14,34,34,21,32,20,18,11,15,6,3,2,3,3,6,19,19,16,20,19] },
-    { kw: "Zero Trust", sv: "9.9K", wk34: 28, weeks: [101,101,101,101,101,101,101,101,101,101,101,54,67,66,56,60,63,57,101,24,24,24,24,24,101,101,101,57,57,3,4,3,2,5,4,3,76,72,78,76,74,34,33,21,19,22,28,42] },
-    { kw: "OIDC", sv: "9.9K", wk34: 9, weeks: [7,3,4,5,3,4,3,4,5,6,7,5,6,8,4,7,10,10,3,7,9,15,12,8,6,14,11,16,16,9,6,9,9,68,68,68,18,19,17,14,13,17,13,11,18,14,9,8] },
-    { kw: "Zero Trust Architecture", sv: "6.6K", wk34: 32, weeks: [42,45,45,39,34,24,32,4,19,17,14,15,13,8,9,13,14,35,46,24,22,32,36,51,53,55,53,42,50,6,6,6,4,4,3,3,42,26,26,55,58,29,42,61,55,48,32,37] },
-    { kw: "Common Vulnerabilities And Exposures", sv: "6.6K", wk34: 23, weeks: [18,19,8,22,25,22,18,12,15,19,10,9,19,14,9,10,13,20,18,19,13,14,26,21,18,19,18,20,22,21,20,21,2,2,19,19,26,28,17,22,22,27,21,20,28,30,23,23] },
-    { kw: "Sarbanes-Oxley Act", sv: "6.6K", wk34: null, weeks: [6,7,6,2,7,11,8,6,6,5,8,8,2,2,2,2,1,4,3,56,3,2,1,5,4,4,5,5,3,9,19,17,18,17,17,20,101,101,101,101,101,101,101,101,101,101,101,101] },
-    { kw: "Principle Of Least Privilege", sv: "5.4K", wk34: 25, weeks: [101,null,null,13,11,14,13,4,3,5,6,4,5,4,8,18,14,19,20,13,20,18,23,25,25,19,24,23,24,2,3,4,3,4,5,5,30,25,14,11,11,20,33,31,25,28,25,24] },
-    { kw: "CNapp", sv: "5.4K", wk34: 9, weeks: [21,31,38,30,20,27,27,12,10,13,13,11,20,18,11,12,14,28,16,12,15,27,14,12,13,21,12,10,18,25,29,29,28,33,29,29,15,14,10,12,12,13,11,12,14,12,9,11] },
-    { kw: "Identity And Access Management", sv: "5.4K", wk34: 24, weeks: [11,11,14,17,14,12,15,14,8,11,9,9,8,9,13,8,9,9,7,8,13,9,10,9,7,7,25,10,24,2,4,4,4,4,4,2,19,7,9,9,8,15,20,25,27,32,24,23] },
-    { kw: "CSPM", sv: "5.4K", wk34: 10, weeks: [15,11,20,28,29,16,11,6,3,4,5,4,6,6,4,11,18,22,14,7,7,10,6,5,23,26,19,12,13,5,7,8,7,6,6,7,27,15,8,7,8,7,8,12,8,11,10,11] },
-    { kw: "NGFW", sv: "4.4K", wk34: 26, weeks: [101,101,101,101,101,101,101,101,101,101,101,101,71,11,1,3,5,5,3,12,7,9,24,29,26,22,30,32,13,21,18,20,19,2,18,24,28,40,30,45,45,9,19,16,9,22,26,12] },
-    { kw: "Application Security", sv: "4.4K", wk34: 12, weeks: [17,19,31,18,18,25,17,11,12,22,21,16,14,17,16,15,14,18,22,20,11,13,21,21,21,18,19,15,22,22,29,20,26,16,5,35,29,27,8,15,15,19,16,12,9,9,12,18] },
-    { kw: "Enterprise Architecture", sv: "3.6K", wk34: 8, weeks: [19,26,19,19,21,18,17,14,16,7,15,13,13,11,7,32,15,12,13,9,10,11,14,12,15,23,12,24,30,3,4,3,3,4,3,3,9,5,6,6,7,6,11,11,11,9,8,11] },
-    { kw: "Shadow It", sv: "3.6K", wk34: 9, weeks: [8,11,11,12,6,13,10,8,12,11,7,8,7,10,5,13,10,12,12,8,13,19,22,17,23,21,15,19,23,21,22,17,18,14,5,7,10,8,8,9,9,10,10,10,10,10,9,7] },
-    { kw: "Post Quantum Cryptography", sv: "3.6K", wk34: 24, weeks: [17,2,1,1,2,2,2,2,4,9,4,9,5,2,20,3,3,2,2,2,2,3,10,2,19,18,2,17,10,18,22,21,11,12,9,7,9,10,12,10,10,7,10,9,18,22,24,24] },
-    { kw: "EDGE Computing", sv: "3.6K", wk34: 20, weeks: [22,20,16,19,21,20,20,12,11,11,8,8,9,9,12,15,18,21,22,19,11,21,19,7,20,23,16,23,28,29,30,19,25,2,28,28,33,13,36,34,34,31,33,22,18,22,20,24] },
-    { kw: "Cloud NATive", sv: "2.9K", wk34: 49, weeks: [41,34,35,46,42,27,32,14,5,3,22,9,33,28,32,16,26,35,35,30,30,38,41,44,36,38,42,40,43,8,10,9,6,7,8,12,42,41,39,24,29,42,37,47,44,38,49,39] },
-    { kw: "Business Email Compromise", sv: "2.9K", wk34: 14, weeks: [19,15,10,6,11,13,10,13,17,13,18,16,19,13,10,24,25,27,25,23,15,23,23,25,25,23,24,24,23,25,28,2,5,9,7,7,25,22,20,19,19,16,16,13,11,13,14,13] },
-    { kw: "Bring Your Own Device", sv: "2.4K", wk34: null, weeks: [5,10,7,7,8,11,9,6,7,8,7,8,8,7,9,8,9,11,10,13,24,23,30,17,48,10,5,21,13,28,27,28,28,26,25,26,68,6,6,7,101,101,101,101,101,101,101,101] },
-    { kw: "Data Discovery", sv: "1.9K", wk34: 21, weeks: [101,null,null,53,54,51,52,54,67,45,59,52,54,53,54,53,87,81,76,78,78,57,58,58,58,58,48,48,48,79,2,2,72,2,78,51,23,30,21,51,51,50,52,57,66,66,21,46] },
-    { kw: "Web Application Security", sv: "1.9K", wk34: 18, weeks: [14,19,35,18,16,16,16,12,9,3,5,8,4,6,2,7,8,10,21,14,20,8,10,5,5,5,26,27,26,6,2,6,5,9,7,11,25,28,31,18,18,26,22,13,18,20,18,20] },
-    { kw: "Virtual Desktop Infrastructure", sv: "1.9K", wk34: 28, weeks: [6,7,17,20,10,19,15,15,23,19,16,19,15,9,9,19,21,27,28,22,22,25,24,20,27,31,29,31,24,7,7,6,5,2,18,15,29,28,28,27,31,29,24,30,28,28,28,28] },
-    { kw: "CTEM", sv: "1.6K", wk34: 4, weeks: [101,null,null,5,4,9,5,6,6,11,16,6,5,11,9,10,8,13,15,19,16,14,19,17,23,21,22,26,24,35,33,31,20,18,21,18,17,7,7,6,6,6,10,7,5,5,4,3] },
-    { kw: "AIOPS", sv: "1.3K", wk34: 26, weeks: [16,16,17,17,18,13,14,16,23,13,8,16,15,17,17,19,16,23,27,21,19,25,24,21,17,18,13,17,24,20,23,25,26,24,12,28,34,22,18,22,23,27,26,26,27,25,26,24] },
-    { kw: "Information Security", sv: "1K", wk34: 22, weeks: [10,12,17,13,9,12,13,17,19,10,11,11,10,10,10,15,19,14,23,26,21,25,21,32,29,25,31,27,30,25,25,28,27,13,7,18,29,29,36,24,24,15,22,29,29,24,22,26] },
-    { kw: "Infrastructure As Code", sv: "880", wk34: 15, weeks: [38,41,39,41,29,37,34,12,4,7,5,8,14,5,3,14,7,15,21,19,18,21,25,14,19,16,25,23,23,6,4,4,8,9,7,6,26,22,22,12,20,24,20,29,28,25,15,24] },
-    { kw: "Best Virtual Firwall", sv: "590", wk34: 3, weeks: [101,101,101,9,9,9,5,9,9,74,1,4,3,12,6,4,4,8,10,16,9,15,12,8,101,4,8,101,101,46,4,3,4,5,5,5,15,15,1,1,17,15,17,101,3,3,3,5] },
-    { kw: "Ransomware Statistics", sv: "590", wk34: 19, weeks: [1,1,1,14,6,7,4,6,4,4,10,5,8,8,9,16,18,5,9,11,15,10,9,21,20,18,6,9,20,41,46,39,18,13,20,29,20,7,6,20,20,20,19,17,22,23,19,18] },
-    { kw: "Quantum Safe Encryption", sv: "390", wk34: 5, weeks: [1,1,1,2,3,4,4,6,7,31,33,3,36,22,43,41,21,32,32,28,9,9,9,9,8,8,8,8,5,28,2,2,25,2,43,23,55,23,65,26,43,12,68,44,44,44,5,44] },
-    { kw: "Zero Trust Cloud", sv: "390", wk34: 9, weeks: [101,null,null,11,9,10,10,14,15,2,8,6,6,6,3,10,11,9,9,7,6,17,11,22,21,19,36,26,36,5,3,4,6,4,5,11,9,9,9,6,6,9,13,20,9,9,9,11] },
-    { kw: "DNS Firewall", sv: "320", wk34: 13, weeks: [4,3,14,4,3,3,5,3,2,16,3,15,18,18,5,20,20,1,3,13,10,5,10,6,3,6,10,9,10,10,7,9,7,6,6,6,9,11,3,2,2,1,1,5,12,4,13,7] },
-    { kw: "Digital Operational Resilience Act", sv: "140", wk34: 25, weeks: [101,null,null,101,101,17,21,8,20,23,19,18,20,19,16,16,16,16,27,15,16,19,18,21,19,36,30,43,31,14,17,16,15,17,21,16,17,19,18,33,18,12,24,29,20,30,25,15] },
-    { kw: "Cloud Native Firewall", sv: "50", wk34: 1, weeks: [1,1,1,41,41,41,41,28,28,28,28,41,43,43,14,43,77,61,69,69,69,69,51,52,60,40,45,5,7,20,17,23,17,22,18,18,16,17,8,8,18,21,20,1,30,1,1,1] },
+    { kw: "GDPR", sv: "49.5K", wk34: 101, weeks: [101,null,null,1,1,13,13,13,13,48,39,39,39,39,39,57,79,79,79,78,1,1,42,42,40,41,40,42,41,71,68,44,2,2,48,1,44,44,42,43,44,101,101,101,101,101,101,101,101] },
+    { kw: "Phishing", sv: "49.5K", wk34: 31, weeks: [7,8,15,9,12,17,9,14,10,11,10,7,7,11,8,8,10,10,9,5,11,9,9,9,7,9,8,9,8,22,19,15,32,35,29,30,8,7,8,7,8,16,16,18,13,22,22,24,31] },
+    { kw: "Virtual Machine", sv: "40.5K", wk34: 101, weeks: [101,101,32,37,37,32,36,16,14,7,4,5,6,4,7,19,10,20,20,24,3,9,7,4,14,1,2,5,3,48,47,45,45,47,48,55,30,9,9,9,25,48,46,29,49,35,24,101,101] },
+    { kw: "OSI Model", sv: "33.1K", wk34: 24, weeks: [15,13,13,11,11,17,13,8,10,6,8,3,16,4,4,3,8,20,2,17,13,11,16,14,7,13,11,10,17,2,2,2,22,26,24,23,36,36,35,1,1,41,38,31,21,15,24,28,24] },
+    { kw: "Identity Theft", sv: "22.2K", wk34: 9, weeks: [42,55,54,40,49,58,56,9,9,5,10,14,8,5,3,9,19,11,10,16,32,20,11,21,15,15,15,17,13,1,11,7,5,3,7,7,14,28,8,8,101,101,101,101,101,101,101,9,9] },
+    { kw: "Data Governance", sv: "12.1K", wk34: 34, weeks: [22,21,25,24,24,23,24,20,19,19,17,15,12,14,9,16,24,25,26,18,17,23,23,22,24,27,29,28,35,5,6,5,4,6,5,5,44,31,35,30,32,32,30,14,13,18,23,22,34] },
+    { kw: "Personally Identifiable Information", sv: "12.1K", wk34: 24, weeks: [23,13,30,9,11,24,13,13,10,5,6,6,13,12,7,18,16,26,26,23,21,25,25,28,29,25,23,24,26,8,6,6,6,6,4,3,25,25,31,27,26,26,28,27,23,23,25,26,24] },
+    { kw: "RBAC", sv: "9.9K", wk34: 19, weeks: [11,19,18,21,21,14,13,7,13,12,11,12,13,9,9,10,8,8,9,15,4,7,12,8,14,12,24,8,14,34,34,21,32,20,18,11,15,6,3,2,3,3,6,19,19,16,20,19,19] },
+    { kw: "Zero Trust", sv: "9.9K", wk34: 33, weeks: [101,101,101,101,101,101,101,101,101,101,101,54,67,66,56,60,63,57,101,24,24,24,24,24,101,101,101,57,57,3,4,3,2,5,4,3,76,72,78,76,74,34,33,21,19,22,28,42,33] },
+    { kw: "OIDC", sv: "9.9K", wk34: 12, weeks: [7,3,4,5,3,4,3,4,5,6,7,5,6,8,4,7,10,10,3,7,9,15,12,8,6,14,11,16,16,9,6,9,9,68,68,68,18,19,17,14,13,17,13,11,18,14,9,8,12] },
+    { kw: "Zero Trust Architecture", sv: "6.6K", wk34: 22, weeks: [42,45,45,39,34,24,32,4,19,17,14,15,13,8,9,13,14,35,46,24,22,32,36,51,53,55,53,42,50,6,6,6,4,4,3,3,42,26,26,55,58,29,42,61,55,48,32,37,22] },
+    { kw: "Common Vulnerabilities And Exposures", sv: "6.6K", wk34: 20, weeks: [18,19,8,22,25,22,18,12,15,19,10,9,19,14,9,10,13,20,18,19,13,14,26,21,18,19,18,20,22,21,20,21,2,2,19,19,26,28,17,22,22,27,21,20,28,30,23,23,20] },
+    { kw: "Sarbanes-Oxley Act", sv: "6.6K", wk34: 101, weeks: [6,7,6,2,7,11,8,6,6,5,8,8,2,2,2,2,1,4,3,56,3,2,1,5,4,4,5,5,3,9,19,17,18,17,17,20,101,101,101,101,101,101,101,101,101,101,101,101,101] },
+    { kw: "Principle Of Least Privilege", sv: "5.4K", wk34: 26, weeks: [101,null,null,13,11,14,13,4,3,5,6,4,5,4,8,18,14,19,20,13,20,18,23,25,25,19,24,23,24,2,3,4,3,4,5,5,30,25,14,11,11,20,33,31,25,28,25,24,26] },
+    { kw: "CNapp", sv: "5.4K", wk34: 15, weeks: [21,31,38,30,20,27,27,12,10,13,13,11,20,18,11,12,14,28,16,12,15,27,14,12,13,21,12,10,18,25,29,29,28,33,29,29,15,14,10,12,12,13,11,12,14,12,9,11,15] },
+    { kw: "Identity And Access Management", sv: "5.4K", wk34: 26, weeks: [11,11,14,17,14,12,15,14,8,11,9,9,8,9,13,8,9,9,7,8,13,9,10,9,7,7,25,10,24,2,4,4,4,4,4,2,19,7,9,9,8,15,20,25,27,32,24,23,26] },
+    { kw: "CSPM", sv: "5.4K", wk34: 10, weeks: [15,11,20,28,29,16,11,6,3,4,5,4,6,6,4,11,18,22,14,7,7,10,6,5,23,26,19,12,13,5,7,8,7,6,6,7,27,15,8,7,8,7,8,12,8,11,10,11,10] },
+    { kw: "NGFW", sv: "4.4K", wk34: 60, weeks: [101,101,101,101,101,101,101,101,101,101,101,101,71,11,1,3,5,5,3,12,7,9,24,29,26,22,30,32,13,21,18,20,19,2,18,24,28,40,30,45,45,9,19,16,9,22,26,12,60] },
+    { kw: "Application Security", sv: "4.4K", wk34: 17, weeks: [17,19,31,18,18,25,17,11,12,22,21,16,14,17,16,15,14,18,22,20,11,13,21,21,21,18,19,15,22,22,29,20,26,16,5,35,29,27,8,15,15,19,16,12,9,9,12,18,17] },
+    { kw: "Enterprise Architecture", sv: "3.6K", wk34: 10, weeks: [19,26,19,19,21,18,17,14,16,7,15,13,13,11,7,32,15,12,13,9,10,11,14,12,15,23,12,24,30,3,4,3,3,4,3,3,9,5,6,6,7,6,11,11,11,9,8,11,10] },
+    { kw: "Shadow It", sv: "3.6K", wk34: 8, weeks: [8,11,11,12,6,13,10,8,12,11,7,8,7,10,5,13,10,12,12,8,13,19,22,17,23,21,15,19,23,21,22,17,18,14,5,7,10,8,8,9,9,10,10,10,10,10,9,7,8] },
+    { kw: "Post Quantum Cryptography", sv: "3.6K", wk34: 23, weeks: [17,2,1,1,2,2,2,2,4,9,4,9,5,2,20,3,3,2,2,2,2,3,10,2,19,18,2,17,10,18,22,21,11,12,9,7,9,10,12,10,10,7,10,9,18,22,24,24,23] },
+    { kw: "EDGE Computing", sv: "3.6K", wk34: 19, weeks: [22,20,16,19,21,20,20,12,11,11,8,8,9,9,12,15,18,21,22,19,11,21,19,7,20,23,16,23,28,29,30,19,25,2,28,28,33,13,36,34,34,31,33,22,18,22,20,24,19] },
+    { kw: "Cloud NATive", sv: "2.9K", wk34: 41, weeks: [41,34,35,46,42,27,32,14,5,3,22,9,33,28,32,16,26,35,35,30,30,38,41,44,36,38,42,40,43,8,10,9,6,7,8,12,42,41,39,24,29,42,37,47,44,38,49,39,41] },
+    { kw: "Business Email Compromise", sv: "2.9K", wk34: 13, weeks: [19,15,10,6,11,13,10,13,17,13,18,16,19,13,10,24,25,27,25,23,15,23,23,25,25,23,24,24,23,25,28,2,5,9,7,7,25,22,20,19,19,16,16,13,11,13,14,13,13] },
+    { kw: "Bring Your Own Device", sv: "2.4K", wk34: 101, weeks: [5,10,7,7,8,11,9,6,7,8,7,8,8,7,9,8,9,11,10,13,24,23,30,17,48,10,5,21,13,28,27,28,28,26,25,26,68,6,6,7,101,101,101,101,101,101,101,101,101] },
+    { kw: "Data Discovery", sv: "1.9K", wk34: 40, weeks: [101,null,null,53,54,51,52,54,67,45,59,52,54,53,54,53,87,81,76,78,78,57,58,58,58,58,48,48,48,79,2,2,72,2,78,51,23,30,21,51,51,50,52,57,66,66,21,46,40] },
+    { kw: "Web Application Security", sv: "1.9K", wk34: 17, weeks: [14,19,35,18,16,16,16,12,9,3,5,8,4,6,2,7,8,10,21,14,20,8,10,5,5,5,26,27,26,6,2,6,5,9,7,11,25,28,31,18,18,26,22,13,18,20,18,20,17] },
+    { kw: "Virtual Desktop Infrastructure", sv: "1.9K", wk34: 26, weeks: [6,7,17,20,10,19,15,15,23,19,16,19,15,9,9,19,21,27,28,22,22,25,24,20,27,31,29,31,24,7,7,6,5,2,18,15,29,28,28,27,31,29,24,30,28,28,28,28,26] },
+    { kw: "CTEM", sv: "1.6K", wk34: 1, weeks: [101,null,null,5,4,9,5,6,6,11,16,6,5,11,9,10,8,13,15,19,16,14,19,17,23,21,22,26,24,35,33,31,20,18,21,18,17,7,7,6,6,6,10,7,5,5,4,3,1] },
+    { kw: "AIOPS", sv: "1.3K", wk34: 21, weeks: [16,16,17,17,18,13,14,16,23,13,8,16,15,17,17,19,16,23,27,21,19,25,24,21,17,18,13,17,24,20,23,25,26,24,12,28,34,22,18,22,23,27,26,26,27,25,26,24,21] },
+    { kw: "Information Security", sv: "1K", wk34: 30, weeks: [10,12,17,13,9,12,13,17,19,10,11,11,10,10,10,15,19,14,23,26,21,25,21,32,29,25,31,27,30,25,25,28,27,13,7,18,29,29,36,24,24,15,22,29,29,24,22,26,30] },
+    { kw: "Infrastructure As Code", sv: "880", wk34: 18, weeks: [38,41,39,41,29,37,34,12,4,7,5,8,14,5,3,14,7,15,21,19,18,21,25,14,19,16,25,23,23,6,4,4,8,9,7,6,26,22,22,12,20,24,20,29,28,25,15,24,18] },
+    { kw: "Best Virtual Firwall", sv: "590", wk34: 10, weeks: [101,101,101,9,9,9,5,9,9,74,1,4,3,12,6,4,4,8,10,16,9,15,12,8,101,4,8,101,101,46,4,3,4,5,5,5,15,15,1,1,17,15,17,101,3,3,3,5,10] },
+    { kw: "Ransomware Statistics", sv: "590", wk34: 18, weeks: [1,1,1,14,6,7,4,6,4,4,10,5,8,8,9,16,18,5,9,11,15,10,9,21,20,18,6,9,20,41,46,39,18,13,20,29,20,7,6,20,20,20,19,17,22,23,19,18,18] },
+    { kw: "Quantum Safe Encryption", sv: "390", wk34: 44, weeks: [1,1,1,2,3,4,4,6,7,31,33,3,36,22,43,41,21,32,32,28,9,9,9,9,8,8,8,8,5,28,2,2,25,2,43,23,55,23,65,26,43,12,68,44,44,44,5,44,44] },
+    { kw: "Zero Trust Cloud", sv: "390", wk34: 8, weeks: [101,null,null,11,9,10,10,14,15,2,8,6,6,6,3,10,11,9,9,7,6,17,11,22,21,19,36,26,36,5,3,4,6,4,5,11,9,9,9,6,6,9,13,20,9,9,9,11,8] },
+    { kw: "DNS Firewall", sv: "320", wk34: 1, weeks: [4,3,14,4,3,3,5,3,2,16,3,15,18,18,5,20,20,1,3,13,10,5,10,6,3,6,10,9,10,10,7,9,7,6,6,6,9,11,3,2,2,1,1,5,12,4,13,7,1] },
+    { kw: "Digital Operational Resilience Act", sv: "140", wk34: 25, weeks: [101,null,null,101,101,17,21,8,20,23,19,18,20,19,16,16,16,16,27,15,16,19,18,21,19,36,30,43,31,14,17,16,15,17,21,16,17,19,18,33,18,12,24,29,20,30,25,15,25] },
+    { kw: "Cloud Native Firewall", sv: "50", wk34: 4, weeks: [1,1,1,41,41,41,41,28,28,28,28,41,43,43,14,43,77,61,69,69,69,69,51,52,60,40,45,5,7,20,17,23,17,22,18,18,16,17,8,8,18,21,20,1,30,1,1,1,4] },
   ]
 
-// ── Section 3: Top Gainers (Wk47 → Wk48) ──────────────────────────────────
+// ── Section 3: Top Gainers (Wk48 → Wk49) ──────────────────────────────────
   const gainers = [
-    { kw: "Endpoint Security For Mobile Devices", cat: "Endpoint Security", sv: "20", from: 17, to: 2, gain: 15 },
-    { kw: "NGFW", cat: "NGFW", sv: "4.4K", from: 26, to: 12, gain: 14 },
-    { kw: "Cloud NATive", cat: "Cloud Security", sv: "2.9K", from: 49, to: 39, gain: 10 },
-    { kw: "Digital Operational Resilience Act", cat: "Cyber Compliance", sv: "140", from: 25, to: 15, gain: 10 },
-    { kw: "SBOM", cat: "Cyber Security", sv: "4.4K", from: 21, to: 12, gain: 9 },
-    { kw: "Prompt Injection Attack", cat: "Data Security", sv: "1K", from: 23, to: 16, gain: 7 },
-    { kw: "Identity As A Service", cat: "Endpoint Security", sv: "880", from: 22, to: 16, gain: 6 },
-    { kw: "DNS Firewall", cat: "NGFW", sv: "320", from: 13, to: 7, gain: 6 },
-    { kw: "IOT Device Vulnerabilities", cat: "OT Security", sv: "70", from: 7, to: 1, gain: 6 },
-    { kw: "AI agent security", cat: "AI Security", sv: "1.1K", from: 19, to: 14, gain: 5 },
-    { kw: "Unified Endpoint Management", cat: "Endpoint Security", sv: "1.3K", from: 8, to: 4, gain: 4 },
-    { kw: "Behavioral Analytics", cat: "Data Security", sv: "1K", from: 19, to: 15, gain: 4 },
-    { kw: "Confidential Computing", cat: "Data Security", sv: "880", from: 12, to: 8, gain: 4 },
-    { kw: "Cloud Workload Security", cat: "Cloud Security", sv: "480", from: 12, to: 8, gain: 4 },
-    { kw: "IT Vs OT Security", cat: "OT Security", sv: "70", from: 5, to: 1, gain: 4 },
+    { kw: "Zerotrust Security Model", cat: "ZTNA", sv: "5.4K", from: 26, to: 1, gain: 25 },
+    { kw: "CI/CD Pipelines", cat: "Cyber Security", sv: "3.6K", from: 42, to: 23, gain: 19 },
+    { kw: "OT Security Best Practices", cat: "OT Security", sv: "140", from: 17, to: 1, gain: 16 },
+    { kw: "Zero Trust Architecture", cat: "ZTNA", sv: "6.6K", from: 37, to: 22, gain: 15 },
+    { kw: "Prompt Injection Attack", cat: "Data Security", sv: "1K", from: 16, to: 1, gain: 15 },
+    { kw: "Command And Control Attack", cat: "Cyber Threats", sv: "70", from: 15, to: 1, gain: 14 },
+    { kw: "What Is 5G?", cat: "Network Security", sv: "135K", from: 15, to: 2, gain: 13 },
+    { kw: "Caching", cat: "Cyber Security", sv: "8.1K", from: 13, to: 1, gain: 12 },
+    { kw: "Waf Owasp Top 10", cat: "NGFW", sv: "110", from: 19, to: 7, gain: 12 },
+    { kw: "Email Security", cat: "Email Security", sv: "5.4K", from: 12, to: 1, gain: 11 },
+    { kw: "Security Operations", cat: "SecOps", sv: "1.3K", from: 12, to: 1, gain: 11 },
+    { kw: "OAUTH", cat: "Access Control", sv: "12.1K", from: 11, to: 1, gain: 10 },
+    { kw: "Data Privacy", cat: "Data Security", sv: "6.6K", from: 51, to: 41, gain: 10 },
+    { kw: "Private Cloud Vs Public Cloud", cat: "Cloud Security", sv: "3.6K", from: 16, to: 6, gain: 10 },
+    { kw: "Network As A Service", cat: "SASE", sv: "1.6K", from: 11, to: 1, gain: 10 },
   ]
 
-// ── Section 4: Top Decliners (Wk47 → Wk48) ─────────────────────────────────
+// ── Section 4: Top Decliners (Wk48 → Wk49) ─────────────────────────────────
   const decliners = [
-    { kw: "Web Application Firewall For Enterprise", cat: "NGFW", sv: "0", from: 1, to: 84, drop: 83 },
-    { kw: "Nist ai risk management framework", cat: "AI Security", sv: "4.1K", from: 17, to: 56, drop: 39 },
-    { kw: "Quantum Safe Encryption", cat: "Quantum Security", sv: "390", from: 5, to: 44, drop: 39 },
-    { kw: "Zerotrust Security Model", cat: "ZTNA", sv: "5.4K", from: 1, to: 26, drop: 25 },
-    { kw: "Data Discovery", cat: "Data Security", sv: "1.9K", from: 21, to: 46, drop: 25 },
-    { kw: "Diy Vs Managed SD WAN", cat: "SD-WAN", sv: "70", from: 10, to: 35, drop: 25 },
-    { kw: "Proxy Server Vs Packet Filtering Firewall", cat: "NGFW", sv: "10", from: 1, to: 22, drop: 21 },
-    { kw: "Does Firewall Slow Down Internet Speed", cat: "NGFW", sv: "20", from: 2, to: 20, drop: 18 },
-    { kw: "Cyber Warfare", cat: "Cyber Threats", sv: "2.4K", from: 3, to: 18, drop: 15 },
-    { kw: "Zero Trust", cat: "ZTNA", sv: "9.9K", from: 28, to: 42, drop: 14 },
-    { kw: "Command And Control Attack", cat: "Cyber Threats", sv: "70", from: 1, to: 15, drop: 14 },
-    { kw: "CI/CD Pipelines", cat: "Cyber Security", sv: "3.6K", from: 30, to: 42, drop: 12 },
-    { kw: "Data Classification", cat: "Data Security", sv: "2.4K", from: 9, to: 20, drop: 11 },
-    { kw: "Waf Owasp Top 10", cat: "NGFW", sv: "110", from: 8, to: 19, drop: 11 },
-    { kw: "Cloud Security", cat: "Cloud Security", sv: "1.3K", from: 21, to: 30, drop: 9 },
+    { kw: "What Is Time To Live", cat: "Cyber Security", sv: "8.1K", from: 6, to: 64, drop: 58 },
+    { kw: "Does Firewall Slow Down Internet Speed", cat: "NGFW", sv: "20", from: 20, to: 78, drop: 58 },
+    { kw: "NGFW", cat: "NGFW", sv: "4.4K", from: 12, to: 60, drop: 48 },
+    { kw: "Disaster Recovery", cat: "Cyber Security", sv: "8.1K", from: 9, to: 40, drop: 31 },
+    { kw: "Cybersecurity Tools For Small Business", cat: "Cyber Security", sv: "10", from: 1, to: 24, drop: 23 },
+    { kw: "Ransomware", cat: "Cyber Threats", sv: "33.1K", from: 8, to: 30, drop: 22 },
+    { kw: "Dynamic Application Security Testing", cat: "Cyber Security", sv: "1.3K", from: 19, to: 41, drop: 22 },
+    { kw: "Mobile Device Management", cat: "Cyber Security", sv: "6.6K", from: 4, to: 25, drop: 21 },
+    { kw: "Firewall Configuration", cat: "NGFW", sv: "5.4K", from: 7, to: 27, drop: 20 },
+    { kw: "Cybersecurity Statistics", cat: "Cyber Security", sv: "590", from: 4, to: 23, drop: 19 },
+    { kw: "Application Performance Monitoring", cat: "Network Security", sv: "6.6K", from: 23, to: 39, drop: 16 },
+    { kw: "What Is SSE", cat: "SASE", sv: "1.3K", from: 8, to: 24, drop: 16 },
+    { kw: "What Is Data Center", cat: "Cyber Security", sv: "590", from: 6, to: 21, drop: 15 },
+    { kw: "AI SPM", cat: "AI Security", sv: "350", from: 27, to: 40, drop: 13 },
+    { kw: "Data Governance", cat: "Data Security", sv: "12.1K", from: 22, to: 34, drop: 12 },
   ]
 
   const VolSparkline = ({ weeks, color }: { weeks: (number | null)[]; color: string }) => {
@@ -1495,7 +1465,7 @@ const rockSolid = [
         <div style={{ width: 4, height: 40, borderRadius: 2, background: blue, flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: C.mono, fontSize: 12, textTransform: 'uppercase' as const, letterSpacing: '0.12em', color: blue, marginBottom: 3, fontWeight: 700 }}>Cyberglossary — Priority Keywords</div>
-          <div style={{ fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>Keyword Ranking Insights — Wk1 → Wk48 (48 weeks)</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.1 }}>Keyword Ranking Insights — Wk1 → Wk49 (49 weeks)</div>
         </div>
         <div style={{ fontFamily: C.mono, fontSize: 12, color: blue, background: accentBg(blue), border: `1px solid ${accentBorder(blue)}`, borderRadius: 5, padding: '4px 10px', fontWeight: 600, letterSpacing: '0.04em' }}>
           Source: GSC
@@ -1506,7 +1476,7 @@ const rockSolid = [
 
         {/* ── Card 1: Rock-Solid Rank #1 ─────────────────────────────────── */}
         <div style={{ ...cardStyle, order: 3 }}>
-          {sectionTitle(green, 'Rock-Solid Rank #1 — Consistent Holders', 'Rank #1 in 15+ of 48 tracked weeks')}
+          {sectionTitle(green, 'Rock-Solid Rank #1 — Consistent Holders', 'Rank #1 in 15+ of 49 tracked weeks')}
           {summaryPill(green, 'Qualifiers', `${rockSolid.length} keywords`)}
           <div style={{ overflowY: 'auto', maxHeight: 420, overflowX: 'visible' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -1578,13 +1548,13 @@ const rockSolid = [
 
         {/* ── Card 3: Top Gainers ─────────────────────────────────────────── */}
         <div style={{ ...cardStyle, order: 1 }}>
-          {sectionTitle(green, 'Top Gainers — Biggest Rank Improvements', 'Wk47 → Wk48 · sorted by positions gained')}
+          {sectionTitle(green, 'Top Gainers — Biggest Rank Improvements', 'Wk48 → Wk49 · sorted by positions gained')}
           {summaryPill(green, 'Top gainers', '15 keywords')}
           <div style={{ overflowY: 'auto', maxHeight: 360 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  {['Keyword', 'Category', 'SV', 'Wk47 → Wk48', '↑ Gained'].map((h, i) => (
+                  {['Keyword', 'Category', 'SV', 'Wk48 → Wk49', '↑ Gained'].map((h, i) => (
                     <th key={i} style={{ ...thStyle, textAlign: i === 0 ? 'left' : 'center' }}>{h}</th>
                   ))}
                 </tr>
@@ -1608,13 +1578,13 @@ const rockSolid = [
 
         {/* ── Card 4: Top Decliners ───────────────────────────────────────── */}
         <div style={{ ...cardStyle, order: 2 }}>
-          {sectionTitle(red, 'Top Decliners — Biggest Rank Drops', 'Wk47 → Wk48 · sorted by positions lost')}
+          {sectionTitle(red, 'Top Decliners — Biggest Rank Drops', 'Wk48 → Wk49 · sorted by positions lost')}
           {summaryPill(red, 'Top decliners', '15 keywords')}
           <div style={{ overflowY: 'auto', maxHeight: 360 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  {['Keyword', 'Category', 'SV', 'Wk47 → Wk48', '↓ Lost'].map((h, i) => (
+                  {['Keyword', 'Category', 'SV', 'Wk48 → Wk49', '↓ Lost'].map((h, i) => (
                     <th key={i} style={{ ...thStyle, textAlign: i === 0 ? 'left' : 'center' }}>{h}</th>
                   ))}
                 </tr>
@@ -1642,35 +1612,38 @@ const rockSolid = [
 }
 
 // ── SLIDE 1: GAIN ─────────────────────────────────────────────────────────────
-function GLGainCard({ brand, before, after, change, changePct, tableRows }: {
+function GLGainCard({ brand, before, after, change, changePct, tableRows, loss = false }: {
   brand: string; before: string; after: string; change: string; changePct: string;
-  tableRows: (string|number)[];
+  tableRows: (string|number)[]; loss?: boolean;
 }) {
+  const tone = loss ? GL.red : GL.green
+  const toneBg = loss ? GL.redBg : GL.greenBg
+  const toneBorder = loss ? GL.redBorder : GL.greenBorder
   return (
     <div style={{ background: C.surface, border: `1px solid ${C.line}`, borderRadius: 14, padding: 20, display: 'flex', flexDirection: 'column', gap: 0 }}>
       {/* Brand header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-        <div style={{ width: 8, height: 8, borderRadius: '50%', background: GL.green }} />
+        <div style={{ width: 8, height: 8, borderRadius: '50%', background: tone }} />
         <span style={{ fontFamily: C.mono, fontSize: 14, fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.08em', color: C.text }}>{brand}</span>
       </div>
       {/* Stat pill */}
-      <div style={{ background: GL.greenBg, border: `1px solid ${GL.greenBorder}`, borderRadius: 10, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+      <div style={{ background: toneBg, border: `1px solid ${toneBorder}`, borderRadius: 10, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <div>
-          <div style={{ fontFamily: C.mono, fontSize: 11, textTransform: 'uppercase' as const, letterSpacing: '0.1em', color: GL.green, fontWeight: 700, marginBottom: 4 }}>AIO Overall Traffic</div>
+          <div style={{ fontFamily: C.mono, fontSize: 11, textTransform: 'uppercase' as const, letterSpacing: '0.1em', color: tone, fontWeight: 700, marginBottom: 4 }}>AIO Overall Traffic</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontSize: 30, fontWeight: 800, color: C.text, letterSpacing: '-0.03em', lineHeight: 1 }}>{after}</span>
             <span style={{ fontFamily: C.mono, fontSize: 13, color: C.textDim }}>from {before}</span>
           </div>
         </div>
         <div style={{ textAlign: 'right' as const }}>
-          <div style={{ fontFamily: C.mono, fontSize: 28, fontWeight: 800, color: GL.green, letterSpacing: '-0.02em', lineHeight: 1 }}>{changePct}</div>
+          <div style={{ fontFamily: C.mono, fontSize: 28, fontWeight: 800, color: tone, letterSpacing: '-0.02em', lineHeight: 1 }}>{changePct}</div>
           <div style={{ fontFamily: C.mono, fontSize: 12, color: C.textDim, marginTop: 3 }}>{change} sessions</div>
         </div>
       </div>
       {/* Table */}
-      <div style={{ fontFamily: C.mono, fontSize: 11.5, textTransform: 'uppercase' as const, letterSpacing: '0.09em', color: C.textDim, marginBottom: 8, fontWeight: 700 }}>Top Keywords by Traffic Gain · Nov 23 → Nov 30</div>
+      <div style={{ fontFamily: C.mono, fontSize: 11.5, textTransform: 'uppercase' as const, letterSpacing: '0.09em', color: C.textDim, marginBottom: 8, fontWeight: 700 }}>Top Keywords by Traffic {loss ? 'Loss' : 'Gain'} · Nov 30 → Dec 07</div>
       <GLTable
-        cols={['Keyword', 'SV', 'KD', 'Pos Nov 23', 'Pos Nov 30', 'Traffic Nov 23', 'Traffic Nov 30', 'Change', 'Change %']}
+        cols={['Keyword', 'SV', 'KD', 'Pos Nov 30', 'Pos Dec 07', 'Traffic Nov 30', 'Traffic Dec 07', 'Change', 'Change %']}
         rows={tableRows}
         nowrap
       />
@@ -1678,7 +1651,7 @@ function GLGainCard({ brand, before, after, change, changePct, tableRows }: {
   )
 }
 
-type GLLossCfg = { title: string; label: string; before: string; after: string; change: string; changePct: string; caption: string; rows: string[] }
+type GLLossCfg = { title: string; label: string; before: string; after: string; change: string; changePct: string; caption: string; rows: string[]; extraCaption?: string; extraRows?: string[] }
 
 function GLLossCard({ cfg }: { cfg: GLLossCfg }) {
   return (
@@ -1689,394 +1662,433 @@ function GLLossCard({ cfg }: { cfg: GLLossCfg }) {
       </div>
       <GLStatPill label={cfg.label} before={cfg.before} after={cfg.after} change={cfg.change} changePct={cfg.changePct} color={GL.red} bgColor={GL.redBg} borderColor={GL.redBorder} />
       <div style={{ fontFamily: C.mono, fontSize: 11.5, textTransform: 'uppercase' as const, letterSpacing: '0.09em', color: C.textDim, marginBottom: 8, fontWeight: 700 }}>{cfg.caption}</div>
-      <GLTable cols={['Page', 'Nov 23', 'Nov 30', 'Change', 'Change %']} rows={cfg.rows} />
+      <GLTable cols={['Page', 'Nov 30', 'Dec 07', 'Change', 'Change %']} rows={cfg.rows} />
+      {cfg.extraRows && (
+        <>
+          <div style={{ fontFamily: C.mono, fontSize: 11.5, textTransform: 'uppercase' as const, letterSpacing: '0.09em', color: C.textDim, margin: '22px 0 8px', fontWeight: 700 }}>{cfg.extraCaption}</div>
+          <GLTable cols={['Page', 'Nov 30', 'Dec 07', 'Change', 'Change %']} rows={cfg.extraRows} />
+        </>
+      )}
     </div>
   )
 }
 
-// Gain & Loss tables — source: Fortinet Gain and Loss (GA, last 30 days), Nov 23 → Nov 30.
+// Gain & Loss tables — source: Fortinet Gain and Loss (GA, last 30 days), Nov 30 → Dec 07.
 const GL_ORGANIC_LOSS: GLLossCfg = {
-  title: 'Organic Traffic — Fortinet (Loss)', label: 'Organic Traffic', before: '477K', after: '438K', change: '-39.2K', changePct: '-8.2%',
-  caption: 'Top Pages by Organic Traffic Loss · Nov 23 → Nov 30 · Last 30 Days',
+  title: 'Organic Traffic — Fortinet (Loss)', label: 'Organic Traffic', before: '438K', after: '371K', change: '-66.7K', changePct: '-15.2%',
+  caption: 'Top Pages by Organic Traffic Loss · Nov 30 → Dec 07 · Last 30 Days',
   rows: [
-      "/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
-      "15267",
-      "5800",
-      "-9467",
-      "-62%",
-      "/jp/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
-      "9974",
-      "5377",
-      "-4597",
-      "-46%",
       "/support/product-downloads",
-      "111506",
       "107280",
-      "-4226",
-      "-4%",
+      "93262",
+      "-14018",
+      "-13%",
       "/",
-      "28666",
       "25668",
-      "-2998",
-      "-10%",
+      "22690",
+      "-2978",
+      "-12%",
       "/resources/data-sheets/fortigate-fortiwifi-70G-series",
-      "2648",
+      "2458",
       "1",
-      "-2647",
+      "-2457",
       "-100%",
-      "/lat/support/product-downloads",
-      "31088",
-      "28926",
-      "-2162",
-      "-7%",
+      "/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
+      "5800",
+      "3814",
+      "-1986",
+      "-34%",
+      "/resources/cyberglossary/what-is-hacking",
+      "5430",
+      "4022",
+      "-1408",
+      "-26%",
       "/resources/data-sheets/fortigate-900G-series",
-      "1465",
+      "1360",
       "1",
-      "-1464",
+      "-1359",
       "-100%",
-      "/blog/industry-trends/understanding-php2shell-vulnerabilities-and-reducing-risk-while-you-patch",
-      "1964",
-      "526",
-      "-1438",
-      "-73%",
-      "/jp",
-      "4731",
-      "3557",
-      "-1174",
-      "-25%",
-      "/jp/blog/industry-trends/understanding-php2shell-vulnerabilities-and-reducing-risk-while-you-patch",
-      "1330",
-      "398",
-      "-932",
-      "-70%",
+      "/resources/cyberglossary/proxy-server",
+      "5145",
+      "3828",
+      "-1317",
+      "-26%",
+      "/products/next-generation-firewall",
+      "7315",
+      "6101",
+      "-1214",
+      "-17%",
+      "/resources/cyberglossary/recent-cyber-attacks",
+      "4664",
+      "3680",
+      "-984",
+      "-21%",
+      "/resources/data-sheets/fortigate-120g-series",
+      "5178",
+      "4244",
+      "-934",
+      "-18%",
+      "/resources/reports/threat-landscape-report",
+      "5512",
+      "4541",
+      "-971",
+      "-18%",
       "Total",
-      "208639",
-      "177534",
-      "-31105",
-      "-15%"
+      "175810",
+      "146184",
+      "-29626",
+      "-17%"
+    ],
+  extraCaption: 'Organic International Markets · Top Pages by Traffic Loss · Nov 30 → Dec 07 · Last 30 Days',
+  extraRows: [
+      "/lat/support/product-downloads",
+      "28926",
+      "24071",
+      "-4855",
+      "-17%",
+      "/jp/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
+      "5377",
+      "3723",
+      "-1654",
+      "-31%",
+      "/tw/support/product-downloads",
+      "5572",
+      "4670",
+      "-902",
+      "-16%",
+      "/jp/support/product-downloads",
+      "5702",
+      "4956",
+      "-746",
+      "-13%",
+      "Total",
+      "45577",
+      "37420",
+      "-8157",
+      "-18%"
     ],
 }
 const GL_BLOG_LOSS: GLLossCfg = {
-  title: 'Blog Organic Traffic — Fortinet (Loss)', label: 'Blog Organic Traffic', before: '34.2K', after: '19.5K', change: '-14.6K', changePct: '-42.9%',
-  caption: 'Top Blog Pages by Traffic Loss · Nov 23 → Nov 30 · Last 30 Days',
+  title: 'Blog Organic Traffic — Fortinet (Loss)', label: 'Blog Organic Traffic', before: '19.5K', after: '15.7K', change: '-3.8K', changePct: '-19.4%',
+  caption: 'Top Blog Pages by Traffic Loss · Nov 30 → Dec 07 · Last 30 Days',
   rows: [
       "/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
-      "12727",
       "5127",
-      "-7600",
-      "-60%",
-      "/jp/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
-      "9965",
-      "5555",
-      "-4410",
-      "-44%",
-      "/jp/blog/industry-trends/understanding-php2shell-vulnerabilities-and-reducing-risk-while-you-patch",
-      "1372",
-      "422",
-      "-950",
-      "-69%",
-      "/blog/ciso-collective/update-on-fortinet-use-of-frontier-ai",
-      "743",
-      "272",
-      "-471",
-      "-63%",
-      "/blog",
-      "947",
-      "616",
-      "-331",
-      "-35%",
-      "/lat/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
-      "430",
-      "188",
-      "-242",
-      "-56%",
-      "/lat/blog/industry-trends/understanding-php2shell-vulnerabilities-and-reducing-risk-while-you-patch",
-      "253",
-      "96",
-      "-157",
-      "-62%",
-      "/jp/blog/psirt-blogs/analysis-of-reported-credential-compromise-of-fortigate-devices",
-      "331",
-      "183",
-      "-148",
+      "3490",
+      "-1637",
+      "-32%",
+      "/blog/industry-trends/understanding-php2shell-vulnerabilities-and-reducing-risk-while-you-patch",
+      "512",
+      "282",
+      "-230",
       "-45%",
+      "/blog/ciso-collective/update-on-fortinet-use-of-frontier-ai",
+      "272",
+      "155",
+      "-117",
+      "-43%",
+      "/blog/psirt-blogs/analysis-of-reported-credential-compromise-of-fortigate-devices",
+      "305",
+      "212",
+      "-93",
+      "-30%",
+      "/blog",
+      "616",
+      "536",
+      "-80",
+      "-13%",
+      "/blog/threat-research/bitter-expands-its-arsenal-with-paprat",
+      "109",
+      "62",
+      "-47",
+      "-43%",
+      "/blog/business-and-technology/fortinet-offers-free-cybersecurity-training-courses",
+      "350",
+      "308",
+      "-42",
+      "-12%",
+      "/blog/security-operations/fortiendpoint-earns-certified-leader-status-in-2026-av-comparatives-epr-test",
+      "44",
+      "19",
+      "-25",
+      "-57%",
       "Total",
-      "26768",
-      "12459",
-      "-14309",
-      "-53%"
+      "7335",
+      "5064",
+      "-2271",
+      "-31%"
     ],
 }
 const GL_CG_LOSS: GLLossCfg = {
-  title: 'Cyberglossary Organic Traffic — Fortinet (Loss)', label: 'Cyberglossary Organic Traffic', before: '79.3K', after: '75.0K', change: '-4.3K', changePct: '-5.4%',
-  caption: 'Top Cyberglossary Pages by Traffic Loss · Nov 23 → Nov 30 · Last 30 Days',
+  title: 'Cyberglossary Organic Traffic — Fortinet (Loss)', label: 'Cyberglossary Organic Traffic', before: '75.0K', after: '58.7K', change: '-16.3K', changePct: '-21.7%',
+  caption: 'Top Cyberglossary Pages by Traffic Loss · Nov 30 → Dec 07 · Last 30 Days',
   rows: [
-      "/resources/cyberglossary/proxy-server",
-      "5924",
-      "5142",
-      "-782",
-      "-13%",
       "/resources/cyberglossary/what-is-hacking",
-      "5798",
       "5415",
-      "-383",
-      "-7%",
+      "4010",
+      "-1405",
+      "-26%",
+      "/resources/cyberglossary/proxy-server",
+      "5142",
+      "3824",
+      "-1318",
+      "-26%",
       "/resources/cyberglossary/recent-cyber-attacks",
-      "4984",
       "4653",
-      "-331",
-      "-7%",
-      "/jp/resources/cyberglossary/unauthorized-access-countermeasures",
-      "937",
-      "622",
-      "-315",
-      "-34%",
-      "/jp/resources/cyberglossary/most-notorious-attacks-in-the-history-of-cyber-warfare",
-      "460",
-      "265",
-      "-195",
-      "-42%",
+      "3671",
+      "-982",
+      "-21%",
       "/resources/cyberglossary/what-is-ip-address",
-      "2417",
       "2258",
-      "-159",
-      "-7%",
-      "/lat/resources/cyberglossary/computer-virus",
-      "1076",
-      "920",
-      "-156",
-      "-14%",
-      "/jp/resources/cyberglossary/information-leak-factors",
-      "767",
-      "621",
-      "-146",
-      "-19%",
-      "/resources/cyberglossary/firewall",
-      "2021",
-      "1893",
-      "-128",
-      "-6%",
+      "1715",
+      "-543",
+      "-24%",
       "/resources/cyberglossary/types-of-cyber-attacks",
-      "2046",
       "1925",
-      "-121",
-      "-6%",
+      "1464",
+      "-461",
+      "-24%",
+      "/resources/cyberglossary/fake-hacking",
+      "2440",
+      "2011",
+      "-429",
+      "-18%",
+      "/resources/cyberglossary/what-is-cyber-attack",
+      "1447",
+      "1039",
+      "-408",
+      "-28%",
+      "/lat/resources/cyberglossary/what-is-ip-address",
+      "1306",
+      "999",
+      "-307",
+      "-24%",
+      "/resources/cyberglossary/cia-triad",
+      "1276",
+      "983",
+      "-293",
+      "-23%",
+      "/resources/cyberglossary/firewall",
+      "1893",
+      "1612",
+      "-281",
+      "-15%",
       "Total",
-      "26430",
-      "23714",
-      "-2716",
-      "-10%"
+      "27755",
+      "21328",
+      "-6427",
+      "-23%"
     ],
 }
 const GL_PRODUCTS_LOSS: GLLossCfg = {
-  title: 'Products Organic Traffic — Fortinet (Loss)', label: 'Products Organic Traffic', before: '228.4K', after: '214.8K', change: '-13.5K', changePct: '-5.9%',
-  caption: 'Top Product Pages by Traffic Loss · Nov 23 → Nov 30 · Last 30 Days',
+  title: 'Products Organic Traffic — Fortinet (Loss)', label: 'Products Organic Traffic', before: '214.8K', after: '184.7K', change: '-30.2K', changePct: '-14.0%',
+  caption: 'Top Product Pages by Traffic Loss · Nov 30 → Dec 07 · Last 30 Days',
   rows: [
       "/support/product-downloads",
-      "112801",
       "108045",
-      "-4756",
-      "-4%",
-      "/lat/support/product-downloads",
-      "31800",
-      "29537",
-      "-2263",
-      "-7%",
+      "93212",
+      "-14833",
+      "-14%",
       "/products/next-generation-firewall",
-      "8529",
       "7646",
-      "-883",
-      "-10%",
-      "/jp/products/next-generation-firewall",
-      "4571",
-      "3726",
-      "-845",
-      "-18%",
+      "6339",
+      "-1307",
+      "-17%",
+      "/products/endpoint-security/forticlient",
+      "7122",
+      "6303",
+      "-819",
+      "-11%",
       "/products/management/FortiAnalyzer",
-      "713",
-      "1",
-      "-712",
+      "646",
+      "2",
+      "-644",
       "-100%",
-      "/jp/support/product-downloads",
-      "6547",
-      "5949",
-      "-598",
-      "-9%",
       "/products/ethernet-switches",
-      "3583",
       "3293",
-      "-290",
-      "-8%",
-      "/jp/products/fortigate/fortios",
-      "885",
-      "638",
-      "-247",
-      "-28%",
-      "/br/support/product-downloads",
-      "3619",
-      "3389",
-      "-230",
-      "-6%",
+      "2721",
+      "-572",
+      "-17%",
+      "/products/fortiaigate",
+      "1388",
+      "1049",
+      "-339",
+      "-24%",
+      "/products/product-compare",
+      "1497",
+      "1255",
+      "-242",
+      "-16%",
+      "/products/wireless-access-points",
+      "1022",
+      "845",
+      "-177",
+      "-17%",
+      "/products/next-generation-firewall/forticonverter",
+      "787",
+      "621",
+      "-166",
+      "-21%",
       "Total",
-      "173048",
-      "162224",
-      "-10824",
-      "-6%"
+      "131446",
+      "112347",
+      "-19099",
+      "-15%"
     ],
 }
 const GL_DIRECT_LOSS: GLLossCfg = {
-  title: 'Direct Traffic — Fortinet (Loss)', label: 'Direct (W/O Email & Live Chat)', before: '397K', after: '357K', change: '-39.9K', changePct: '-10.1%',
-  caption: 'Top Pages by Direct Traffic Loss · Nov 23 → Nov 30 · Last 30 Days',
+  title: 'Direct Traffic — Fortinet (Loss)', label: 'Direct (W/O Email & Live Chat)', before: '357K', after: '344K', change: '-12.6K', changePct: '-3.5%',
+  caption: 'Top Pages by Direct Traffic Loss · Nov 30 → Dec 07 · Last 30 Days',
   rows: [
       "/blog/ciso-collective/fortinet-releases-security-hardening-release-for-multiple-products",
-      "39075",
       "13355",
-      "-25720",
-      "-66%",
-      "/support/contact",
-      "9974",
-      "8935",
-      "-1039",
-      "-10%",
-      "/blog/industry-trends/understanding-php2shell-vulnerabilities-and-reducing-risk-while-you-patch",
-      "1245",
-      "292",
-      "-953",
-      "-77%",
+      "7881",
+      "-5474",
+      "-41%",
       "/corporate/about-us/about-us",
-      "861",
+      "837",
       "1",
-      "-860",
+      "-836",
       "-100%",
       "/library/soc-dgt/global-threat-landscape-report",
-      "3121",
       "2294",
-      "-827",
-      "-26%",
-      "/blog/ciso-collective/Zm9ydGluZX",
-      "1484",
-      "713",
-      "-771",
-      "-52%",
+      "1485",
+      "-809",
+      "-35%",
       "/blog/threat-research/BITTER-Expands-Its-Arsenal-with-PapRAT",
-      "596",
-      "1",
-      "-595",
+      "628",
+      "0",
+      "-628",
       "-100%",
-      "/secops-summit",
-      "898",
-      "331",
-      "-567",
-      "-63%",
-      "/blog",
-      "1948",
-      "1457",
-      "-491",
-      "-25%",
-      "/corporate/about-us/legal",
-      "2736",
-      "2312",
-      "-424",
-      "-15%",
+      "/blog/ciso-collective/Zm9ydGluZX",
+      "713",
+      "220",
+      "-493",
+      "-69%",
+      "/support/contact",
+      "8935",
+      "8612",
+      "-323",
+      "-4%",
+      "/products/management/FortiAnalyzer",
+      "321",
+      "2",
+      "-319",
+      "-99%",
+      "/resources/cyberglossary/proxy-server",
+      "864",
+      "559",
+      "-305",
+      "-35%",
+      "/blog/threat-research/bitter-expands-its-arsenal-with-paprat",
+      "628",
+      "324",
+      "-304",
+      "-48%",
+      "/nse-training",
+      "2641",
+      "2366",
+      "-275",
+      "-10%",
       "Total",
-      "61938",
-      "29691",
-      "-32247",
-      "-52%"
+      "31216",
+      "21450",
+      "-9766",
+      "-31%"
     ],
 }
-const GL_AIO_GAIN_ROWS: string[] = [
-      "what is a static ip",
-      "90500",
-      "27",
+const GL_AIO_LOSS_ROWS: string[] = [
+      "fortinet",
+      "33100",
+      "100",
       "1",
-      "1",
-      "304",
-      "5498",
-      "5194",
-      "1709%",
+      "0",
+      "6487",
+      "0",
+      "-6487",
+      "-100%",
       "firewall configuration",
       "110000",
       "34",
       "1",
       "0",
+      "3557",
       "0",
-      "3557",
-      "3557",
-      "876%",
-      "what is secure boot",
-      "90500",
-      "44",
+      "-3557",
+      "-100%",
+      "what is a botnet",
+      "135000",
+      "38",
       "1",
       "0",
+      "2494",
       "0",
-      "3142",
-      "3142",
-      "820%",
+      "-2494",
+      "-100%",
       "what is a pki",
       "110000",
       "58",
       "1",
-      "1",
-      "304",
+      "0",
       "2032",
-      "1728",
-      "611%",
-      "seamless rate adaptation",
-      "18100",
-      "18",
+      "0",
+      "-2032",
+      "-100%",
+      "what is a keylogger",
+      "110000",
+      "54",
       "1",
       "0",
+      "2032",
       "0",
-      "1099",
-      "1099",
-      "109900%",
+      "-2032",
+      "-100%",
+      "doxxed meaning",
+      "33100",
+      "55",
+      "1",
+      "0",
+      "1149",
+      "0",
+      "-1149",
+      "-100%",
+      "what is a vpn vs proxy",
+      "60500",
+      "23",
+      "1",
+      "0",
+      "1118",
+      "0",
+      "-1118",
+      "-100%",
+      "what is a proxy vs vpn",
+      "49500",
+      "61",
+      "1",
+      "0",
+      "914",
+      "0",
+      "-914",
+      "-100%",
       "what about ip",
       "14800",
       "31",
       "1",
       "0",
-      "0",
       "899",
-      "899",
-      "89900%",
-      "server proxy server",
-      "22200",
-      "84",
-      "1",
-      "1",
-      "585",
-      "1348",
-      "763",
-      "130%",
-      "seamless rate adaptation",
-      "18100",
-      "18",
-      "1",
       "0",
-      "0",
-      "628",
-      "628",
-      "n/a",
-      "fortinet firewall",
-      "2400",
-      "60",
-      "1",
-      "1",
-      "18",
-      "470",
-      "452",
-      "2511%",
+      "-899",
+      "-100%",
       "Total",
       "",
       "",
       "",
       "",
-      "1211",
-      "18673",
-      "17462",
-      "1442%"
-    ]
+      "20682",
+      "0",
+      "-20682",
+      "-100%"
+]
 
 // ── SLIDE 3: GSC TOP KEYWORDS ─────────────────────────────────────────────────
 function GLGSCSlide() {
@@ -2186,10 +2198,200 @@ function LlmSourceSlide({ name, source }: { name: string; source: string }) {
   )
 }
 
+// ─── LLM SOURCE COMPARISON (Brightedge vs Airops vs Profound) ─────────────────
+function LlmCompareSlide() {
+  const brandOf = (n: string) => n.replace(/ (%|Score)$/, '')
+  const order = ['Fortinet', 'Palo Alto', 'Cisco', 'Check Point', 'CrowdStrike', 'HPE', 'Cato Networks', 'SentinelOne', 'Wiz.io']
+  const charts: { key: string; tab: string; title: string; note: string; pick: Record<string, string> }[] = [
+    { key: 'vis', tab: 'Mentions / Visibility', title: 'Mentions / Visibility %', note: 'Brightedge & Airops report Mentions %; Profound reports Visibility %', pick: { Brightedge: 'Mentions %', Airops: 'Mentions %', Profound: 'Visibility %' } },
+    { key: 'cit', tab: 'Citation', title: 'Citation %', note: 'Citation share reported by all three sources', pick: { Brightedge: 'Citation %', Airops: 'Citation %', Profound: 'Citation %' } },
+    { key: 'sov', tab: 'Share of Voice', title: 'Share of Voice %', note: 'Brightedge does not report Share of Voice', pick: { Airops: 'Share of Voice %', Profound: 'Share of Voice %' } },
+  ]
+  const [chartKey, setChartKey] = useState('vis')
+  const [off, setOff] = useState<Record<string, boolean>>({})
+  const [open, setOpen] = useState<string | null>('Fortinet')
+  const ch = charts.find(c => c.key === chartKey)!
+  const col = (s: string) => SOURCE_META[s]?.color ?? C.red
+  const GREEN = '#16a34a'
+  type Pt = { cur: number; prev: number | null; week: string; prevWeek: string | null; hist: number[] }
+  const get = (src: string, group: string, brand: string): Pt | null => {
+    const m = LLM_SOURCES.find(s => s.source === src)?.groups.find(g => g.title === group)?.metrics.find(x => brandOf(x.name) === brand)
+    if (!m) return null
+    const lv = lastValid(m.values)
+    if (lv.val === null) return null
+    let pi = -1
+    for (let i = lv.idx - 1; i >= 0; i--) if (m.values[i] !== null) { pi = i; break }
+    return { cur: lv.val, prev: pi >= 0 ? m.values[pi] as number : null, week: WEEKS[lv.idx], prevWeek: pi >= 0 ? WEEKS[pi] : null,
+      hist: m.values.slice(0, lv.idx + 1).filter((v): v is number => v !== null).slice(-10) }
+  }
+  const pctTxt = (v: number) => `${(v * 100).toFixed(1)}%`
+  const ptsNum = (p: Pt) => (p.prev === null ? null : Math.round((p.cur - p.prev) * 1000) / 10)
+  const ptsTxt = (d: number) => `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)} pts`
+  const chip = (d: number | null, big = false) => {
+    if (d === null) return <span style={{ fontFamily: C.mono, fontSize: big ? 12 : 11, color: C.textDim }}>new</span>
+    const c = d === 0 ? C.textDim : d > 0 ? GREEN : C.red
+    return (
+      <span style={{ fontFamily: C.mono, fontSize: big ? 12.5 : 11, fontWeight: 800, color: c, background: d === 0 ? C.surface2 : `${c}14`, borderRadius: 10, padding: big ? '3px 10px' : '2px 8px', whiteSpace: 'nowrap' as const }}>
+        {d === 0 ? '— 0.0 pts' : `${d > 0 ? '▲' : '▼'} ${ptsTxt(d)}`}
+      </span>
+    )
+  }
+  const sources = Object.keys(ch.pick)
+  const shown = sources.filter(s => !off[s])
+  const rows = order.map(b => ({ brand: b, pts: sources.map(src => ({ src, p: get(src, ch.pick[src], b) })) })).filter(r => r.pts.some(x => x.p))
+  const vis = (r: typeof rows[number]) => r.pts.filter(x => shown.includes(x.src) && x.p)
+  const avg = (r: typeof rows[number]) => { const v = vis(r).map(x => x.p!.cur); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : -1 }
+  const sorted = [...rows].sort((a, b) => avg(b) - avg(a))
+  const max = Math.max(...rows.flatMap(r => vis(r).flatMap(x => [x.p!.cur, x.p!.prev ?? 0])), 0.01) * 1.05
+  // rank of Fortinet within each source
+  const rankIn = (src: string, brand: string) => {
+    const list = rows.map(r => ({ b: r.brand, v: r.pts.find(x => x.src === src)?.p?.cur ?? null })).filter(x => x.v !== null).sort((a, b) => (b.v as number) - (a.v as number))
+    return { rank: list.findIndex(x => x.b === brand) + 1, of: list.length, leader: list[0] }
+  }
+  const fort = rows.find(r => r.brand === 'Fortinet')
+  const leadsIn = fort ? shown.filter(s => rankIn(s, 'Fortinet').rank === 1).length : 0
+  const spark = (hist: number[], color: string) => {
+    if (hist.length < 2) return null
+    const w = 150, h = 38, lo = Math.min(...hist), hi = Math.max(...hist), rg = hi - lo || 1
+    const pts = hist.map((v, i) => `${(i / (hist.length - 1)) * (w - 8) + 4},${h - 5 - ((v - lo) / rg) * (h - 10)}`)
+    const last = pts[pts.length - 1].split(',')
+    return <svg width={w} height={h}><polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /><circle cx={last[0]} cy={last[1]} r={3.5} fill={color} /></svg>
+  }
+  const card: React.CSSProperties = { background: C.surface, border: `1px solid ${C.line}`, borderRadius: 18, boxShadow: '0 1px 2px rgba(15,42,36,0.04), 0 10px 28px rgba(15,42,36,0.06)' }
+  return (
+    <div>
+      {/* Controls */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' as const, marginBottom: 14 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' as const }}>
+          {charts.map(c => (
+            <button key={c.key} onClick={() => setChartKey(c.key)}
+              style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 700, padding: '8px 18px', borderRadius: 10, cursor: 'pointer',
+                border: `1px solid ${chartKey === c.key ? '#0f766e' : C.line}`, background: chartKey === c.key ? '#0f766e' : C.surface, color: chartKey === c.key ? '#fff' : C.textMid }}>
+              {c.tab}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' as const }}>
+          <span style={{ fontFamily: C.mono, fontSize: 11, color: C.textDim }}>Click a source to show / hide</span>
+          {sources.map(s => (
+            <button key={s} onClick={() => setOff(o => ({ ...o, [s]: !o[s] }))}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: C.sans, fontSize: 12, fontWeight: 700, padding: '5px 12px', borderRadius: 16, cursor: 'pointer',
+                border: `1px solid ${off[s] ? C.line : col(s)}`, background: off[s] ? C.surface2 : `${col(s)}12`, color: off[s] ? C.textDim : C.textMid, opacity: off[s] ? 0.6 : 1 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 3, background: col(s) }} />{s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Fortinet scorecards per source */}
+      <div style={{ ...card, padding: '18px 20px', marginBottom: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' as const, marginBottom: 12 }}>
+          <span style={{ fontFamily: C.sans, fontSize: 16, fontWeight: 800, color: C.text }}>Fortinet · {ch.title} across sources</span>
+          <span style={{ fontFamily: C.mono, fontSize: 11.5, color: C.textDim }}>
+            {shown.length ? `Fortinet leads in ${leadsIn} of ${shown.length} selected source${shown.length === 1 ? '' : 's'}` : 'Select at least one source'}
+          </span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sources.length}, minmax(0,1fr))`, gap: 14 }}>
+          {sources.map(src => {
+            const p = fort?.pts.find(x => x.src === src)?.p ?? null
+            const rk = p ? rankIn(src, 'Fortinet') : null
+            const d = p ? ptsNum(p) : null
+            const gap = p && rk && rk.leader.b !== 'Fortinet' ? Math.round((rk.leader.v! - p.cur) * 1000) / 10 : null
+            return (
+              <div key={src} style={{ borderRadius: 14, border: `1px solid ${col(src)}30`, background: `${col(src)}08`, padding: '14px 16px', opacity: off[src] ? 0.4 : 1, borderTop: `4px solid ${col(src)}` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span style={{ fontFamily: C.sans, fontSize: 13, fontWeight: 800, color: col(src) }}>{src}</span>
+                  {rk && rk.rank > 0 && <span style={{ fontFamily: C.mono, fontSize: 11, fontWeight: 800, color: rk.rank === 1 ? GREEN : C.textMid, background: rk.rank === 1 ? `${GREEN}14` : C.surface2, borderRadius: 10, padding: '2px 9px' }}>#{rk.rank} of {rk.of}</span>}
+                </div>
+                {p ? (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' as const }}>
+                      <span style={{ fontSize: 30, fontWeight: 800, color: C.text, letterSpacing: '-0.03em', lineHeight: 1 }}>{pctTxt(p.cur)}</span>
+                      {chip(d, true)}
+                    </div>
+                    <div style={{ fontFamily: C.mono, fontSize: 11, color: C.textDim, marginTop: 8 }}>
+                      {p.prev !== null ? `${p.prevWeek}: ${pctTxt(p.prev)} → ${p.week}: ${pctTxt(p.cur)}` : `${p.week} · no previous week`}
+                    </div>
+                    <div style={{ fontFamily: C.mono, fontSize: 11, color: gap === null ? GREEN : C.red, marginTop: 3, fontWeight: 700 }}>
+                      {gap === null ? 'Fortinet is the leader' : `${gap.toFixed(1)} pts behind ${rk!.leader.b}`}
+                    </div>
+                  </>
+                ) : <div style={{ fontFamily: C.mono, fontSize: 12, color: C.textDim }}>Not reported</div>}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Competitor comparison */}
+      <div style={{ ...card, padding: '22px 22px 16px', marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' as const, marginBottom: 4 }}>
+          <span style={{ fontFamily: C.sans, fontSize: 15, fontWeight: 800, color: C.text }}>{ch.title} — Source Comparison by Competitor</span>
+          <span style={{ fontFamily: C.mono, fontSize: 11.5, color: C.textDim }}>Sorted by average of selected sources · click a row for detail</span>
+        </div>
+        <div style={{ fontFamily: C.mono, fontSize: 11, color: C.textDim, marginBottom: 14 }}>{ch.note} · bar = current week, tick = previous week, chip = change in percentage points</div>
+        <div style={{ display: 'grid', gap: 6 }}>
+          {sorted.map(r => {
+            const isOpen = open === r.brand
+            return (
+              <div key={r.brand} style={{ borderRadius: 12, border: `1px solid ${isOpen ? '#0f766e55' : 'transparent'}`, background: isOpen ? '#f0fdfa' : r.brand === 'Fortinet' ? '#fff5f4' : 'transparent' }}>
+                <div onClick={() => setOpen(isOpen ? null : r.brand)} style={{ display: 'grid', gridTemplateColumns: '130px minmax(0,1fr) 18px', gap: 12, alignItems: 'start', padding: '10px 12px', cursor: 'pointer' }}>
+                  <span style={{ fontFamily: C.sans, fontSize: 13.5, fontWeight: r.brand === 'Fortinet' ? 800 : 650, color: r.brand === 'Fortinet' ? C.red : C.textMid, paddingTop: 2 }}>{r.brand}</span>
+                  <div style={{ display: 'grid', gap: 5 }}>
+                    {r.pts.filter(x => shown.includes(x.src)).map(({ src, p }) => (
+                      <div key={src} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 210px', gap: 10, alignItems: 'center' }}>
+                        <div style={{ position: 'relative', height: 10, borderRadius: 5, background: C.surface2 }}>
+                          {p && <div style={{ width: `${(p.cur / max) * 100}%`, height: '100%', borderRadius: 5, background: col(src) }} />}
+                          {p && p.prev !== null && <div style={{ position: 'absolute', top: -3, bottom: -3, left: `${Math.min((p.prev / max) * 100, 99)}%`, width: 2, background: C.text, opacity: 0.65 }} />}
+                        </div>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: C.mono, fontSize: 12, fontWeight: 800, color: p ? C.text : C.textDim }}>
+                          <span style={{ minWidth: 48 }}>{p ? pctTxt(p.cur) : 'n/a'}</span>{p && chip(ptsNum(p))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <span style={{ color: C.textDim, fontSize: 12, transform: isOpen ? 'rotate(90deg)' : 'none' }}>▸</span>
+                </div>
+                {isOpen && (
+                  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sources.length}, minmax(0,1fr))`, gap: 12, padding: '4px 14px 14px 154px' }}>
+                    {r.pts.map(({ src, p }) => {
+                      const rk = p ? rankIn(src, r.brand) : null
+                      return (
+                        <div key={src} style={{ background: C.surface, border: `1px solid ${C.line}`, borderRadius: 12, padding: '10px 12px', opacity: off[src] ? 0.45 : 1 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: C.sans, fontSize: 12, fontWeight: 800, color: col(src), marginBottom: 6 }}>
+                            <span>{src}</span>{rk && <span style={{ fontFamily: C.mono, color: C.textMid }}>#{rk.rank} of {rk.of}</span>}
+                          </div>
+                          {p ? (
+                            <>
+                              <div style={{ fontFamily: C.mono, fontSize: 12, color: C.textMid }}>
+                                {p.prev !== null ? `${pctTxt(p.prev)} → ` : ''}<b style={{ color: C.text }}>{pctTxt(p.cur)}</b>
+                              </div>
+                              <div style={{ margin: '6px 0 4px' }}>{chip(ptsNum(p))}</div>
+                              {spark(p.hist, col(src))}
+                              <div style={{ fontFamily: C.mono, fontSize: 10, color: C.textDim }}>last {p.hist.length} weeks</div>
+                            </>
+                          ) : <div style={{ fontFamily: C.mono, fontSize: 11.5, color: C.textDim }}>Not reported by {src}</div>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+      <div style={{ fontFamily: C.mono, fontSize: 11, color: C.textDim }}>
+        Each platform measures these metrics with its own prompt set and method, so compare direction and relative position rather than exact values. "pts" = percentage-point change vs previous week.
+      </div>
+    </div>
+  )
+}
+
 // ─── SLIDE CONTENT ────────────────────────────────────────────────────────────
 const CG_PRIORITY = 'Ranking Insights — Cyberglossary (Priority Keywords)'
 const ART_PRIORITY = 'Ranking Insights — Articles (Priority Keywords)'
-// CG_METRIC_PCT, ART_METRIC_PCT imported from ./dashboardData (Wk48 values)
+// CG_METRIC_PCT, ART_METRIC_PCT imported from ./dashboardData (Wk49 values)
 // ─── KEY TAKEAWAYS SLIDE ────────────────────────────────────────────────────
 function KeyTakeawaysSlide() {
   type Status = 'win' | 'warn' | 'critical' | 'neutral'
@@ -2219,7 +2421,7 @@ function KeyTakeawaysSlide() {
       }}>
         <div>
           <div style={{ fontFamily: C2.mono, fontSize: 10, color: '#64748b', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>
-            WEEK 48 · STRATEGIC OVERVIEW
+            WEEK 49 · STRATEGIC OVERVIEW
           </div>
           <div style={{ fontFamily: C2.sans, fontSize: 18, fontWeight: 700, color: '#f1f5f9', letterSpacing: '-0.01em' }}>
             SEO Performance Key Takeaways
@@ -2319,7 +2521,7 @@ function KeyTakeawaysSlide() {
             Top 3 Action Priorities
           </span>
           <span style={{ fontFamily: C2.mono, fontSize: 9.5, color: '#475569', marginLeft: 'auto', letterSpacing: '0.06em' }}>
-            WEEK 48 · DATA-DRIVEN
+            WEEK 49 · DATA-DRIVEN
           </span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 0 }}>
@@ -2373,6 +2575,7 @@ function SlideContent({ sectionTitle, source, inlinePies }: { sectionTitle: stri
   if (sectionTitle === 'GL — GSC Keywords') return <GLGSCSlide />
   if (sectionTitle === 'Key Takeaways')     return <KeyTakeawaysSlide />
   if (sectionTitle.startsWith('OPS — ')) return <OperationalSlide title={sectionTitle} />
+  if (sectionTitle === 'LLM Source Comparison') return <LlmCompareSlide />
   if (sectionTitle.startsWith('LLM Source — ')) return <LlmSourceSlide name={sectionTitle.replace('LLM Source — ', '')} source={source} />
 
   if (sectionTitle === 'Core Web Vitals') {
@@ -2405,7 +2608,7 @@ function SlideContent({ sectionTitle, source, inlinePies }: { sectionTitle: stri
         </div>
         <ChartCard label="AIO Traffic" source={source} metrics={trMetrics} />
         <div style={{ marginTop: 24 }}>
-          <GLGainCard brand="AIO Overall Traffic — Fortinet (Gain)" before="120.2K" after="139.5K" change="+19.3K" changePct="+16%" tableRows={GL_AIO_GAIN_ROWS} />
+          <GLGainCard loss brand="AIO Overall Traffic — Fortinet (Loss)" before="139.5K" after="105.6K" change="-33.9K" changePct="-24%" tableRows={GL_AIO_LOSS_ROWS} />
         </div>
       </div>
     )
@@ -2494,664 +2697,664 @@ function SlideContent({ sectionTitle, source, inlinePies }: { sectionTitle: stri
 
 // ─── OVERALL KEYWORDS TAB DATA ──────────────────────────────────────────────
 const CG_KW_DATA:OKKw[]=[
-  {kw:"AIOPS",url:"https://www.fortinet.com/resources/cyberglossary/aiops-future-of-it-operationsWhat Is AIops",sv:1300,kd:69,wk44:26,wk45:27,wk46:25,wk47:26,wk48:24,aio:false,trend:[16,16,17,17,18,13,14,16,23,13,8,16,15,17,17,19,16,23,27,21,19,25,24,21,17,18,13,17,24,20,23,25,26,24,12,28,34,22,18,22,23,27,26,26,27,25,26,24],cat:"AI Security"},
-  {kw:"AI Data Center",url:"https://www.fortinet.com/resources/cyberglossary/ai-data-centersAI Data Center",sv:2900,kd:36,wk44:17,wk45:15,wk46:26,wk47:25,wk48:26,aio:false,trend:[65,65,70,72,58,58,58,58,58,52,61,61,61,19,6,22,23,20,23,21,14,12,11,28,20,13,13,15,24,2,2,2,2,2,2,2,26,24,14,17,19,27,22,17,15,26,25,26],cat:"AI Security"},
-  {kw:"AWS Compliance",url:"https://www.fortinet.com/resources/cyberglossary/aws-complianceAWS Compliance",sv:590,kd:69,wk44:9,wk45:7,wk46:5,wk47:9,wk48:9,aio:false,trend:[15,12,11,11,23,19,23,13,8,7,10,11,13,10,9,6,5,5,5,6,8,5,5,5,5,7,8,6,8,2,3,4,3,3,2,2,16,9,8,8,8,8,9,9,7,5,9,9],cat:"Cloud Security"},
-  {kw:"Virtual Cloud Network",url:"https://www.fortinet.com/resources/cyberglossary/virtual-cloud-networkVirtual Cloud Network",sv:70,kd:49,wk44:2,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,6,2,4,4,4,4,2,2,4,4,4,4,3,3,2,3,3,3,2,1,1,1,1,2,2,4,2,4,10,11,12,10,12,10,13,1,1,4,2,2,2,2,2,1,1,1,1],cat:"Cloud Security"},
-  {kw:"Cloud Infrastructure",url:"https://www.fortinet.com/resources/cyberglossary/cloud-infrastructureCloud Infrastructure",sv:3600,kd:57,wk44:21,wk45:18,wk46:25,wk47:23,wk48:23,aio:false,trend:[2,6,6,7,7,7,7,8,5,7,7,7,5,8,4,8,9,11,12,14,11,13,14,17,16,16,17,15,23,17,17,13,7,18,17,20,17,19,17,16,17,23,23,21,18,25,23,23],cat:"Cloud Security"},
-  {kw:"Hybrid Cloud",url:"https://www.fortinet.com/resources/cyberglossary/what-is-hybrid-cloudHybrid Cloud",sv:4400,kd:62,wk44:18,wk45:18,wk46:15,wk47:16,wk48:16,aio:false,trend:[13,20,21,18,18,16,14,11,11,13,13,11,16,13,9,12,15,14,13,13,13,17,12,14,16,18,18,18,20,17,22,24,23,22,21,28,17,16,15,15,15,16,16,18,18,15,16,16],cat:"Cloud Security"},
-  {kw:"Hybrid Cloud Security",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-cloud-securityHybrid Cloud Security",sv:1300,kd:31,wk44:8,wk45:15,wk46:14,wk47:10,wk48:11,aio:true,trend:[4,3,1,2,6,4,4,5,5,5,8,7,10,8,2,4,6,3,2,3,10,10,5,5,4,2,6,4,6,11,10,10,10,10,10,10,6,7,12,13,13,9,11,8,15,14,10,11],cat:"Cloud Security"},
-  {kw:"CSPM",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-posture-managementCspm",sv:5400,kd:26,wk44:12,wk45:8,wk46:11,wk47:10,wk48:11,aio:false,trend:[15,11,20,28,29,16,11,6,3,4,5,4,6,6,4,11,18,22,14,7,7,10,6,5,23,26,19,12,13,5,7,8,7,6,6,7,27,15,8,7,8,7,8,12,8,11,10,11],cat:"Cloud Security"},
-  {kw:"Cloud NATive",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cloud-nativeCloud Native",sv:2900,kd:81,wk44:47,wk45:44,wk46:38,wk47:49,wk48:39,aio:false,trend:[41,34,35,46,42,27,32,14,5,3,22,9,33,28,32,16,26,35,35,30,30,38,41,44,36,38,42,40,43,8,10,9,6,7,8,12,42,41,39,24,29,42,37,47,44,38,49,39],cat:"Cloud Security"},
-  {kw:"Secure Web Gateway",url:"https://www.fortinet.com/resources/cyberglossary/secure-web-gatewaysSecure Web Gateway",sv:4400,kd:60,wk44:6,wk45:11,wk46:14,wk47:10,wk48:13,aio:false,trend:[5,7,9,6,5,10,4,7,6,10,7,5,2,6,7,8,10,7,8,7,8,8,8,8,8,7,7,6,9,4,4,4,5,6,6,4,6,6,5,6,6,6,6,6,11,14,10,13],cat:"Cloud Security"},
-  {kw:"Cloud Security Tools",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-toolsCloud Security Tools",sv:2900,kd:23,wk44:2,wk45:3,wk46:4,wk47:3,wk48:1,aio:true,trend:[5,7,2,4,3,5,4,3,2,6,5,4,3,1,3,4,3,4,2,4,3,4,4,4,3,4,5,3,4,6,6,6,5,6,6,7,3,2,1,1,1,2,2,2,3,4,3,1],cat:"Cloud Security"},
-  {kw:"Cloud Security Architecture",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-architectureCloud Security Architecture",sv:2400,kd:33,wk44:11,wk45:11,wk46:13,wk47:12,wk48:12,aio:false,trend:[7,6,6,6,9,11,8,9,8,6,5,6,7,5,6,8,8,9,9,10,9,10,14,15,11,10,16,11,12,6,5,5,7,7,8,8,11,8,11,2,2,10,11,11,11,13,12,12],cat:"Cloud Security"},
-  {kw:"Cloud Security Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-best-practicesCloud Security Best Practices",sv:3600,kd:50,wk44:14,wk45:13,wk46:14,wk47:12,wk48:16,aio:false,trend:[6,8,8,12,17,14,14,8,4,3,4,10,4,4,8,4,6,20,18,18,18,21,20,13,8,5,22,10,18,17,17,14,16,19,18,21,16,20,20,19,19,9,6,14,13,14,12,16],cat:"Cloud Security"},
-  {kw:"Multi Cloud Security",url:"https://www.fortinet.com/resources/cyberglossary/multi-cloud-securityMulti-Cloud Security",sv:320,kd:27,wk44:8,wk45:9,wk46:9,wk47:7,wk48:7,aio:false,trend:[9,6,11,11,9,8,9,8,4,5,4,3,2,5,5,4,9,10,12,9,10,9,10,11,3,3,2,4,5,18,18,17,17,18,16,16,8,8,3,6,6,5,6,8,9,9,7,7],cat:"Cloud Security"},
-  {kw:"Cloud Native Firewall",url:"https://www.fortinet.com/resources/cyberglossary/cloud-native-firewallsCloud Native Firewall",sv:50,kd:38,wk44:1,wk45:30,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,41,41,41,41,28,28,28,28,41,43,43,14,43,77,61,69,69,69,69,51,52,60,40,45,5,7,20,17,23,17,22,18,18,16,17,8,8,18,21,20,1,30,1,1,1],cat:"NGFW"},
-  {kw:"Cloud Application Security",url:"https://www.fortinet.com/resources/cyberglossary/cloud-application-securityCloud Application Security",sv:1000,kd:20,wk44:3,wk45:5,wk46:8,wk47:7,wk48:11,aio:false,trend:[101,null,null,1,1,1,1,1,2,3,3,2,3,3,3,2,2,2,2,2,3,2,3,3,3,5,6,5,7,8,6,10,6,8,4,4,3,2,2,3,3,3,3,3,5,8,7,11],cat:"Cloud Security"},
-  {kw:"Private Cloud Vs Public Cloud",url:"https://www.fortinet.com/resources/cyberglossary/public-vs-private-cloudPrivate Cloud",sv:3600,kd:28,wk44:14,wk45:12,wk46:25,wk47:16,wk48:16,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,38,32,33,22,24,21,18,9,23,20,11,15,10,11,12,18,20,23,20,14,12,25,16,16],cat:"Cloud Security"},
-  {kw:"Distributed Firewall",url:"https://www.fortinet.com/resources/cyberglossary/distributed-firewallDistributed Firewall",sv:50,kd:22,wk44:1,wk45:7,wk46:1,wk47:1,wk48:10,aio:true,trend:[2,2,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,1,2,3,2,2,2,2,2,2,4,3,6,22,23,27,26,27,24,26,1,1,6,6,6,3,1,1,7,1,1,10],cat:"NGFW"},
-  {kw:"Stateful Firewall",url:"https://www.fortinet.com/resources/cyberglossary/stateful-firewallStateful Firewall",sv:1600,kd:31,wk44:3,wk45:2,wk46:2,wk47:3,wk48:3,aio:true,trend:[2,2,1,1,1,2,2,4,5,4,4,3,4,6,3,3,3,2,3,4,3,3,3,3,5,5,7,4,6,34,38,42,44,45,41,37,4,2,4,3,4,3,3,3,2,2,3,3],cat:"NGFW"},
-  {kw:"DNS Firewall",url:"https://www.fortinet.com/resources/cyberglossary/dns-firewallDNS Firewall",sv:320,kd:30,wk44:5,wk45:12,wk46:4,wk47:13,wk48:7,aio:true,trend:[4,3,14,4,3,3,5,3,2,16,3,15,18,18,5,20,20,1,3,13,10,5,10,6,3,6,10,9,10,10,7,9,7,6,6,6,9,11,3,2,2,1,1,5,12,4,13,7],cat:"NGFW"},
-  {kw:"Firewall Design Principles",url:"https://www.fortinet.com/resources/cyberglossary/firewall-design-principlesFirewall Design Principles",sv:20,kd:21,wk44:2,wk45:2,wk46:2,wk47:2,wk48:101,aio:false,trend:[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,7,5,3,8,5,7,6,3,6,2,2,2,19,9,9,15,12,12,11,9,6,7,2,2,2,2,2,2,2,2,2,101],cat:"NGFW"},
-  {kw:"Network Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-network-securityWhat Is Network Security",sv:1300,kd:48,wk44:7,wk45:6,wk46:5,wk47:8,wk48:8,aio:true,trend:[6,9,10,11,13,14,6,5,3,4,5,3,3,3,2,3,2,3,2,2,2,2,3,7,11,8,5,11,14,2,2,4,4,3,8,2,7,6,8,9,8,6,7,7,6,5,8,8],cat:"Network Security"},
-  {kw:"OT Security Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/ot-security-best-practicesOT Security Best Practices",sv:140,kd:19,wk44:14,wk45:10,wk46:5,wk47:15,wk48:17,aio:false,trend:[7,7,8,1,1,1,1,2,2,2,5,1,2,2,2,2,1,2,1,1,1,1,1,1,1,1,2,8,19,3,3,2,2,3,3,4,11,9,9,20,20,5,8,14,10,5,15,17],cat:"OT Security"},
-  {kw:"OT Network Segmentation",url:"https://www.fortinet.com/resources/cyberglossary/ot-network-segmentation-and-microsegmentationOt Network Segmentation",sv:140,kd:6,wk44:2,wk45:2,wk46:3,wk47:4,wk48:1,aio:false,trend:[1,1,1,13,6,6,3,3,4,4,3,3,3,2,2,2,2,2,2,2,3,25,2,2,2,2,2,2,3,8,14,10,13,11,10,4,2,1,2,2,2,1,2,2,2,3,4,1],cat:"Cyber Compliance"},
-  {kw:"ICS SCADA",url:"https://www.fortinet.com/resources/cyberglossary/ics-scadaScada Vs Ics",sv:90,kd:14,wk44:2,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[4,5,1,1,1,1,1,1,1,1,1,1,2,7,7,7,3,5,4,2,4,4,4,5,3,3,3,3,5,9,19,21,25,24,25,23,1,1,1,2,2,1,1,2,1,1,1,1],cat:"OT Security"},
-  {kw:"Quantum Security",url:"https://www.fortinet.com/resources/cyberglossary/quantum-securityQuantum Security",sv:720,kd:41,wk44:5,wk45:6,wk46:6,wk47:7,wk48:6,aio:true,trend:[7,6,7,8,8,8,8,6,6,5,6,5,5,6,6,4,5,4,3,4,4,3,2,2,2,3,6,4,6,5,4,4,4,6,7,7,6,4,6,6,6,2,3,5,6,6,7,6],cat:"Quantum Security"},
-  {kw:"SASE Benefits",url:"https://www.fortinet.com/resources/cyberglossary/sase-benefitsSASE Benefits",sv:720,kd:17,wk44:4,wk45:2,wk46:1,wk47:1,wk48:5,aio:true,trend:[6,5,8,8,6,2,3,3,2,1,1,1,1,2,3,4,11,3,2,2,2,2,2,2,2,2,8,5,7,1,1,1,1,1,1,1,6,3,1,4,5,5,6,4,2,1,1,5],cat:"SASE"},
-  {kw:"SD WAN Architecture",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-architectureSD-WAN Architecture",sv:320,kd:19,wk44:3,wk45:3,wk46:6,wk47:4,wk48:3,aio:true,trend:[7,6,1,2,2,2,2,5,10,4,2,2,5,6,1,1,1,2,2,1,1,1,1,1,4,4,2,4,5,6,6,24,11,6,11,5,5,4,5,6,6,2,4,3,3,6,4,3],cat:"SASE"},
-  {kw:"SD WAN Cost",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-costsSD-WAN Cost",sv:110,kd:9,wk44:4,wk45:13,wk46:13,wk47:11,wk48:17,aio:false,trend:[3,3,1,1,1,1,1,2,3,5,7,8,8,8,7,4,4,5,4,3,3,4,14,14,6,1,4,3,7,5,7,7,4,7,7,11,6,2,1,3,3,10,4,4,13,13,11,17],cat:"SASE"},
-  {kw:"Zero Trust Architecture",url:"https://www.fortinet.com/resources/cyberglossary/zero-trust-architectureZero Trust Architecture",sv:6600,kd:78,wk44:61,wk45:55,wk46:48,wk47:32,wk48:37,aio:false,trend:[42,45,45,39,34,24,32,4,19,17,14,15,13,8,9,13,14,35,46,24,22,32,36,51,53,55,53,42,50,6,6,6,4,4,3,3,42,26,26,55,58,29,42,61,55,48,32,37],cat:"ZTNA"},
-  {kw:"Zero Trust Cloud",url:"https://www.fortinet.com/resources/cyberglossary/zero-trust-for-the-cloudZero Trust Cloud",sv:390,kd:48,wk44:20,wk45:9,wk46:9,wk47:9,wk48:11,aio:false,trend:[101,null,null,11,9,10,10,14,15,2,8,6,6,6,3,10,11,9,9,7,6,17,11,22,21,19,36,26,36,5,3,4,6,4,5,11,9,9,9,6,6,9,13,20,9,9,9,11],cat:"ZTNA"},
-  {kw:"Public Wifi",url:"https://www.fortinet.com/resources/cyberglossary/vpn-wifiPublic Wifi",sv:1000,kd:52,wk44:7,wk45:7,wk46:9,wk47:8,wk48:10,aio:false,trend:[6,12,9,9,7,9,6,3,5,3,5,4,4,4,5,5,6,7,5,3,4,3,4,4,6,7,7,7,9,6,3,4,7,10,9,11,6,5,6,7,7,7,6,7,7,9,8,10],cat:"VPN"},
-  {kw:"Threat Hunting",url:"https://www.fortinet.com/resources/cyberglossary/threat-huntingThreat Hunting",sv:4400,kd:40,wk44:10,wk45:11,wk46:11,wk47:9,wk48:12,aio:false,trend:[19,22,23,26,25,17,20,18,20,21,20,19,18,19,14,8,7,7,12,19,24,13,9,12,11,15,12,14,17,4,4,20,19,16,17,20,27,21,25,12,12,14,12,10,11,11,9,12],cat:"Cyber Threats"},
-  {kw:"Information Security",url:"https://www.fortinet.com/resources/cyberglossary/information-securityWhat Is Information Security",sv:1000,kd:52,wk44:29,wk45:29,wk46:24,wk47:22,wk48:26,aio:false,trend:[10,12,17,13,9,12,13,17,19,10,11,11,10,10,10,15,19,14,23,26,21,25,21,32,29,25,31,27,30,25,25,28,27,13,7,18,29,29,36,24,24,15,22,29,29,24,22,26],cat:"Cyber Security"},
-  {kw:"OAUTH",url:"https://www.fortinet.com/resources/cyberglossary/oauthOauth",sv:12100,kd:71,wk44:9,wk45:9,wk46:9,wk47:8,wk48:11,aio:true,trend:[6,5,4,7,4,5,3,4,5,5,7,8,5,6,5,5,7,8,6,8,3,7,3,4,4,4,5,6,22,2,13,2,2,2,2,17,12,7,4,7,7,11,7,9,9,9,8,11],cat:"Access Control"},
-  {kw:"Credential Stuffing",url:"https://www.fortinet.com/resources/cyberglossary/credential-stuffingCredential Stuffing",sv:3600,kd:55,wk44:6,wk45:6,wk46:5,wk47:5,wk48:4,aio:false,trend:[5,8,5,8,7,4,6,3,5,5,2,3,5,2,4,5,4,5,7,9,5,6,4,6,4,5,5,4,6,4,3,4,4,2,4,4,5,5,3,3,3,4,5,6,6,5,5,4],cat:"Cyber Security"},
-  {kw:"Malvertising",url:"https://www.fortinet.com/resources/cyberglossary/malvertisingMalvertising",sv:1900,kd:53,wk44:9,wk45:7,wk46:7,wk47:7,wk48:7,aio:false,trend:[11,11,10,11,15,9,4,5,5,2,5,3,4,2,2,2,3,2,1,2,4,6,7,9,10,9,11,9,10,2,6,5,5,5,5,5,10,10,9,9,9,10,9,9,7,7,7,7],cat:"Cyber Threats"},
-  {kw:"EDGE Computing",url:"https://www.fortinet.com/resources/cyberglossary/edge-computingWhat Is EDGE Computing",sv:3600,kd:67,wk44:22,wk45:18,wk46:22,wk47:20,wk48:24,aio:false,trend:[22,20,16,19,21,20,20,12,11,11,8,8,9,9,12,15,18,21,22,19,11,21,19,7,20,23,16,23,28,29,30,19,25,2,28,28,33,13,36,34,34,31,33,22,18,22,20,24],cat:"OT Security"},
-  {kw:"Wannacry Ransomware Attack",url:"https://www.fortinet.com/resources/cyberglossary/wannacry-ransomware-attackWannacry Ransomware Attack",sv:2900,kd:65,wk44:6,wk45:6,wk46:6,wk47:5,wk48:7,aio:false,trend:[6,8,8,8,8,8,7,7,8,6,6,6,8,8,8,9,9,10,9,9,9,10,9,10,10,10,10,8,9,12,7,8,2,1,1,1,9,5,8,6,6,8,6,6,6,6,5,7],cat:"Cyber Threats"},
-  {kw:"Authentication Vs Authorization",url:"https://www.fortinet.com/resources/cyberglossary/authentication-vs-authorizationAuthentication Vs Authorization",sv:3600,kd:47,wk44:8,wk45:8,wk46:8,wk47:4,wk48:6,aio:false,trend:[7,4,10,10,6,4,3,5,4,6,3,3,2,2,4,3,4,5,5,3,7,10,7,5,8,7,5,7,9,15,6,3,3,2,3,3,7,6,7,5,5,9,7,8,8,8,4,6],cat:"Access Control"},
-  {kw:"Email Spoofing",url:"https://www.fortinet.com/resources/cyberglossary/email-spoofingEmAIl Spoofing",sv:2400,kd:56,wk44:3,wk45:4,wk46:7,wk47:5,wk48:6,aio:true,trend:[10,10,12,8,7,9,7,6,5,5,5,5,2,2,4,5,3,5,5,5,7,7,7,7,6,8,5,6,7,2,2,2,1,2,2,2,7,6,6,4,4,5,5,3,4,7,5,6],cat:"Email Security"},
-  {kw:"Cybersecurity Analytics",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-analyticsCybersecurity Analytics",sv:480,kd:28,wk44:17,wk45:8,wk46:8,wk47:5,wk48:7,aio:false,trend:[16,20,21,20,10,8,17,10,10,4,3,6,2,4,2,2,2,3,4,5,2,5,5,7,8,14,11,4,6,2,2,2,1,1,1,1,6,8,12,9,10,8,6,17,8,8,5,7],cat:"Data Security"},
-  {kw:"Worm Virus",url:"https://www.fortinet.com/resources/cyberglossary/worm-virusWorm Virus",sv:1300,kd:38,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[3,3,1,1,1,2,1,2,2,2,3,2,3,3,2,2,2,2,2,2,2,2,2,3,2,2,2,2,3,3,3,3,3,6,4,3,2,2,2,2,2,2,2,2,2,2,2,2],cat:"Cyber Threats"},
-  {kw:"Computer Viruses",url:"https://www.fortinet.com/resources/cyberglossary/computer-virusComputer Viruses",sv:2400,kd:49,wk44:3,wk45:3,wk46:4,wk47:3,wk48:5,aio:false,trend:[4,4,3,4,5,3,3,2,5,4,4,3,5,5,2,2,2,3,3,3,3,3,4,4,5,4,4,3,5,6,31,12,6,3,6,7,5,4,4,4,4,5,5,3,3,4,3,5],cat:"Cyber Threats"},
-  {kw:"VPN Blocker",url:"https://www.fortinet.com/resources/cyberglossary/vpn-blockerVPN Blocker",sv:2900,kd:68,wk44:2,wk45:2,wk46:3,wk47:3,wk48:6,aio:true,trend:[2,4,5,5,5,4,3,3,5,7,4,2,2,3,4,3,2,4,2,2,3,3,3,3,3,4,5,4,5,6,5,4,3,3,2,3,6,3,3,2,2,2,3,2,2,3,3,6],cat:"VPN"},
-  {kw:"DNS Poisioning",url:"https://www.fortinet.com/resources/cyberglossary/dns-poisoningDNS Poisioning",sv:20,kd:42,wk44:1,wk45:1,wk46:5,wk47:5,wk48:5,aio:false,trend:[2,3,2,3,2,2,1,2,3,2,3,2,2,2,2,2,2,2,2,3,3,3,3,3,2,2,2,2,4,2,2,2,4,4,4,5,2,2,4,4,4,1,1,1,1,5,5,5],cat:"Cyber Threats"},
-  {kw:"Cyberwarfare",url:"https://www.fortinet.com/resources/cyberglossary/cyber-warfareCyberwarfare",sv:1600,kd:55,wk44:4,wk45:4,wk46:3,wk47:4,wk48:4,aio:false,trend:[5,7,5,4,6,6,5,6,7,5,4,6,4,5,4,3,3,3,3,2,2,2,3,4,6,5,6,4,5,2,2,2,2,4,4,3,3,4,4,4,4,3,3,4,4,3,4,4],cat:"Cyber Threats"},
-  {kw:"Indicators Of Compromise",url:"https://www.fortinet.com/resources/cyberglossary/indicators-of-compromiseIndicators Of Compromise",sv:4400,kd:51,wk44:2,wk45:3,wk46:3,wk47:4,wk48:4,aio:true,trend:[2,1,1,2,2,3,2,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,1,1,1,2,1,2,2,2,3,2,2,3,4,3,3,3,4,4,2,3,3,4,4],cat:"Cyber Threats"},
-  {kw:"File Transfer Protocol",url:"https://www.fortinet.com/resources/cyberglossary/file-transfer-protocol-ftp-meaningFile Transfer Protocol",sv:1600,kd:49,wk44:3,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[3,3,3,3,2,2,2,2,3,3,3,3,3,3,2,2,2,2,2,2,3,3,4,3,3,4,4,3,4,2,2,2,5,5,5,5,5,2,5,5,5,4,4,3,2,2,2,2],cat:"Cyber Security"},
-  {kw:"Kerberos Authentication",url:"https://www.fortinet.com/resources/cyberglossary/kerberos-authenticationKerberos Authentication",sv:1900,kd:43,wk44:1,wk45:1,wk46:1,wk47:2,wk48:2,aio:true,trend:[2,2,3,2,2,1,1,1,1,2,2,3,2,1,1,1,2,3,1,1,3,4,3,1,2,1,1,1,2,14,5,14,14,10,7,13,3,2,1,1,1,2,2,1,1,1,2,2],cat:"Network Security"},
-  {kw:"What Is NAT",url:"https://www.fortinet.com/resources/cyberglossary/network-address-translationWhat Is Nat",sv:4400,kd:48,wk44:3,wk45:3,wk46:2,wk47:2,wk48:3,aio:true,trend:[2,2,6,6,5,5,4,2,6,2,3,2,2,3,2,5,6,7,4,6,6,7,6,5,4,5,4,5,6,2,4,2,2,3,2,2,5,4,5,3,3,3,3,3,3,2,2,3],cat:"Cyber Security"},
-  {kw:"What Is An IPS",url:"https://www.fortinet.com/resources/cyberglossary/what-is-an-ipsWhat Is An IPS",sv:720,kd:38,wk44:5,wk45:5,wk46:3,wk47:4,wk48:6,aio:true,trend:[2,13,11,14,15,12,15,12,6,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,4,14,6,7,3,3,5,5,8,4,4,6,3,5,4,4,3,4,5,5,3,4,6],cat:"Network Security"},
-  {kw:"What Is HSM",url:"https://www.fortinet.com/resources/cyberglossary/hardware-security-moduleHSM",sv:14800,kd:71,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:true,trend:[9,7,7,10,11,8,6,8,6,13,13,12,11,10,9,11,11,15,14,15,1,6,15,5,1,2,6,2,3,2,2,2,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,2],cat:"Network Security"},
-  {kw:"Ethernet Switching",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ethernet-switchingEthernet Switching",sv:260,kd:33,wk44:6,wk45:4,wk46:1,wk47:4,wk48:5,aio:true,trend:[6,5,3,6,9,6,5,3,5,4,4,5,7,7,3,1,1,1,1,1,3,4,5,7,6,3,9,9,14,19,19,19,9,7,6,6,7,7,10,4,4,5,5,6,4,1,4,5],cat:"Network Security"},
-  {kw:"Buffer Overflow",url:"https://www.fortinet.com/resources/cyberglossary/buffer-overflowBuffer Overflow",sv:2900,kd:56,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[2,3,2,2,2,2,3,2,3,3,3,4,3,3,3,2,3,3,3,2,2,2,2,2,2,1,1,1,2,2,2,2,2,3,2,2,3,3,2,2,2,2,2,2,2,2,2,2],cat:"Cyber Threats"},
-  {kw:"ICMP",url:"https://www.fortinet.com/resources/cyberglossary/internet-control-message-protocol-icmpIcmp",sv:12100,kd:75,wk44:3,wk45:5,wk46:4,wk47:5,wk48:6,aio:false,trend:[3,4,4,4,5,2,2,3,5,4,4,2,3,3,4,2,2,4,4,5,2,2,3,4,2,2,3,5,6,6,6,6,6,5,6,5,4,4,5,5,5,4,3,3,5,4,5,6],cat:"Cyber Security"},
-  {kw:"Fault Tolerance",url:"https://www.fortinet.com/resources/cyberglossary/fault-toleranceFault Tolerance",sv:2400,kd:44,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[3,2,1,2,2,2,2,3,6,4,3,4,3,4,3,3,3,3,3,3,3,3,2,2,2,2,2,3,4,2,2,2,4,3,2,2,5,3,3,4,4,2,2,2,2,2,2,2],cat:"Cyber Security"},
-  {kw:"DNS Protection",url:"https://www.fortinet.com/resources/cyberglossary/dns-protectionDNS Protection",sv:590,kd:47,wk44:8,wk45:9,wk46:9,wk47:6,wk48:8,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,2,5,11,10,10,9,12,4,4,4,7,9,7,13,9,4,5,13,13,10,12,8,9,9,6,8],cat:"Network Security"},
-  {kw:"Data Leak",url:"https://www.fortinet.com/resources/cyberglossary/data-leakData Leak",sv:4400,kd:65,wk44:9,wk45:9,wk46:10,wk47:9,wk48:10,aio:false,trend:[6,5,9,6,7,7,7,8,8,8,7,6,6,7,8,5,4,6,6,7,7,5,6,7,8,8,6,6,7,4,8,4,4,4,4,7,8,7,10,8,8,8,9,9,9,10,9,10],cat:"Data Security"},
-  {kw:"Latency",url:"https://www.fortinet.com/resources/cyberglossary/latencyLatency",sv:33100,kd:67,wk44:6,wk45:6,wk46:7,wk47:7,wk48:5,aio:false,trend:[5,5,6,6,9,7,5,5,5,5,4,4,5,4,2,5,4,3,3,5,3,5,5,5,4,5,5,4,5,4,3,4,45,13,12,14,6,5,5,5,5,5,5,6,6,7,7,5],cat:"Network Security"},
-  {kw:"What Is Catfishing",url:"https://www.fortinet.com/resources/cyberglossary/catfishingWhat Is Catfishing",sv:8100,kd:48,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[2,3,4,3,3,2,3,2,2,2,2,2,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,2,2,2,2,3,2,2,3,2,2,2,2,2,2,2,2,2],cat:"Cyber Threats"},
-  {kw:"Cyber Attacks On Small Business",url:"https://www.fortinet.com/resources/cyberglossary/smb-cyberattacksSmb Cyber Attacks",sv:0,kd:51,wk44:4,wk45:4,wk46:4,wk47:4,wk48:4,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,7,3,3,4,25,27,19,17,28,40,22,2,4,5,5,5,5,5,4,4,4,4,4],cat:"Cyber Threats"},
-  {kw:"Ping Of Death",url:"https://www.fortinet.com/resources/cyberglossary/ping-of-deathPing Of Death",sv:880,kd:30,wk44:5,wk45:5,wk46:5,wk47:4,wk48:4,aio:false,trend:[3,5,3,3,5,5,4,4,5,3,4,4,3,4,2,4,5,5,2,3,3,3,5,6,5,5,4,5,6,4,4,4,4,1,1,1,6,5,6,3,3,3,4,5,5,5,4,4],cat:"Cyber Threats"},
-  {kw:"What Is SSE",url:"https://www.fortinet.com/resources/cyberglossary/security-service-edge-sseWhat Is Sse",sv:1300,kd:20,wk44:6,wk45:6,wk46:6,wk47:7,wk48:8,aio:true,trend:[13,12,13,14,16,16,15,9,9,10,8,5,6,8,9,6,4,4,3,3,5,7,8,6,3,6,5,3,7,14,16,20,14,11,9,12,7,4,4,5,5,7,7,6,6,6,7,8],cat:"SASE"},
-  {kw:"Mobile App Security",url:"https://www.fortinet.com/resources/cyberglossary/mobile-app-securityMobile App Security",sv:1600,kd:20,wk44:2,wk45:2,wk46:2,wk47:3,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,2,2,2,3,3,4,4,4,5,5,3,5,4,5,2,2,2,3,3,2,2,8,5,3,2,2,3,2,2,2,2,3,3],cat:"Cyber Security"},
-  {kw:"P2P VPN",url:"https://www.fortinet.com/resources/cyberglossary/peer-to-peer-p2p-vpnP2P VPN",sv:3600,kd:43,wk44:11,wk45:7,wk46:7,wk47:8,wk48:9,aio:true,trend:[1,1,1,1,1,1,1,1,1,2,4,6,7,4,4,5,3,3,3,4,4,3,3,3,3,5,5,4,11,2,1,1,1,1,1,1,7,8,11,14,14,6,7,11,7,7,8,9],cat:"Cyber Threats"},
-  {kw:"Runtime Application Self-Protection",url:"https://www.fortinet.com/resources/cyberglossary/runtime-application-self-protection-raspRuntime Application Self-Protection",sv:320,kd:32,wk44:6,wk45:6,wk46:6,wk47:3,wk48:3,aio:false,trend:[6,5,3,6,6,6,6,5,6,3,5,1,1,4,5,5,5,4,4,6,8,9,7,8,9,9,8,8,9,3,7,8,8,8,8,7,9,9,1,1,1,7,8,6,6,6,3,3],cat:"Cyber Security"},
-  {kw:"Enterprise Security",url:"https://www.fortinet.com/resources/cyberglossary/enterprise-securityEnterprise Security",sv:2400,kd:43,wk44:3,wk45:3,wk46:3,wk47:3,wk48:3,aio:true,trend:[3,3,3,3,3,3,2,2,3,3,2,2,3,3,4,3,3,2,3,3,3,3,3,3,4,4,4,3,4,2,2,2,2,2,2,2,4,4,4,3,3,3,3,3,3,3,3,3],cat:"Cyber Security"},
-  {kw:"Cryptojacking",url:"https://www.fortinet.com/resources/cyberglossary/cryptojackingCryptojacking",sv:1600,kd:56,wk44:9,wk45:6,wk46:9,wk47:3,wk48:3,aio:false,trend:[3,2,5,5,5,8,6,6,5,6,6,2,5,4,5,3,2,3,6,8,6,7,8,9,8,7,8,7,8,5,10,7,6,6,9,15,10,9,10,6,6,7,6,9,6,9,3,3],cat:"Cyber Threats"},
-  {kw:"Smishing",url:"https://www.fortinet.com/resources/cyberglossary/smishingSmishing",sv:18100,kd:52,wk44:11,wk45:10,wk46:10,wk47:10,wk48:7,aio:false,trend:[4,8,7,5,6,5,5,5,7,5,6,4,4,4,3,5,5,8,8,10,11,11,11,11,11,9,8,8,9,5,5,7,3,3,3,3,11,10,11,10,10,10,11,11,10,10,10,7],cat:"Cyber Threats"},
-  {kw:"Shadow It",url:"https://www.fortinet.com/resources/cyberglossary/shadow-itShadow It",sv:3600,kd:50,wk44:10,wk45:10,wk46:10,wk47:9,wk48:7,aio:false,trend:[8,11,11,12,6,13,10,8,12,11,7,8,7,10,5,13,10,12,12,8,13,19,22,17,23,21,15,19,23,21,22,17,18,14,5,7,10,8,8,9,9,10,10,10,10,10,9,7],cat:"Cyber Threats"},
-  {kw:"What Is Data Center",url:"https://www.fortinet.com/resources/cyberglossary/data-centerWhat Is Data Center",sv:590,kd:52,wk44:8,wk45:10,wk46:10,wk47:8,wk48:6,aio:false,trend:[11,8,6,5,8,4,4,4,5,5,3,4,2,2,3,4,7,5,6,7,7,7,8,8,8,8,5,5,6,3,2,3,12,4,2,15,8,7,6,6,6,7,7,8,10,10,8,6],cat:"Cyber Security"},
-  {kw:"Data Integrity",url:"https://www.fortinet.com/resources/cyberglossary/data-integrityData Integrity",sv:5400,kd:55,wk44:4,wk45:3,wk46:4,wk47:3,wk48:3,aio:true,trend:[3,7,6,6,4,6,7,4,8,7,5,7,8,6,3,8,4,2,3,5,5,5,5,6,3,4,4,2,4,5,5,7,8,6,7,7,5,2,2,2,2,2,2,4,3,4,3,3],cat:"Network Security"},
-  {kw:"Wardriving",url:"https://www.fortinet.com/resources/cyberglossary/wardrivingWardriving",sv:1900,kd:44,wk44:3,wk45:4,wk46:4,wk47:3,wk48:3,aio:true,trend:[4,3,1,1,1,1,1,2,4,3,2,3,2,2,4,4,2,3,3,3,4,4,4,5,4,4,3,3,4,4,3,3,3,4,3,3,5,4,2,3,3,3,3,3,4,4,3,3],cat:"Cyber Threats"},
-  {kw:"SSL VPN",url:"https://www.fortinet.com/resources/cyberglossary/ssl-vpnSSL VPN",sv:4400,kd:55,wk44:3,wk45:5,wk46:4,wk47:4,wk48:6,aio:true,trend:[1,1,1,1,1,1,1,1,1,2,5,4,3,3,3,3,3,4,3,3,2,2,2,1,1,1,1,4,5,4,6,5,5,4,4,4,6,4,6,4,4,5,3,3,5,4,4,6],cat:"VPN"},
-  {kw:"Snort",url:"https://www.fortinet.com/resources/cyberglossary/snortSnort",sv:6600,kd:66,wk44:6,wk45:9,wk46:9,wk47:8,wk48:7,aio:false,trend:[9,9,9,9,8,9,9,7,8,8,6,5,5,6,7,5,7,9,9,9,9,9,9,8,6,6,7,5,8,10,13,7,13,14,12,9,7,7,6,8,7,7,7,6,9,9,8,7],cat:"Network Security"},
-  {kw:"Zero-Day Attack",url:"https://www.fortinet.com/resources/cyberglossary/zero-day-attackZero-Day Attack",sv:1000,kd:50,wk44:5,wk45:5,wk46:4,wk47:3,wk48:2,aio:true,trend:[11,14,13,17,9,12,12,12,10,12,3,5,17,2,2,6,11,6,2,3,4,2,3,2,2,2,2,1,3,3,3,2,3,2,2,2,1,1,3,1,1,2,3,5,5,4,3,2],cat:"Cyber Threats"},
-  {kw:"Vulnerability Scanning Vs Penetration Testing",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-scanning-compareVulnerability Scanning Vs Penetration Testing",sv:390,kd:25,wk44:2,wk45:2,wk46:3,wk47:3,wk48:1,aio:true,trend:[4,3,3,3,3,3,3,3,3,5,2,3,3,2,5,2,1,1,1,1,1,1,1,2,2,1,1,1,2,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,2,3,3,1],cat:"Cyber Security"},
-  {kw:"API Security",url:"https://www.fortinet.com/resources/cyberglossary/api-securityApi Security",sv:3600,kd:55,wk44:2,wk45:2,wk46:2,wk47:2,wk48:3,aio:false,trend:[6,5,6,9,6,6,6,4,8,5,6,5,2,3,2,3,3,4,2,2,5,5,4,6,5,3,5,5,6,6,4,6,6,6,6,6,6,6,3,2,2,2,2,2,2,2,2,3],cat:"Cloud Security"},
-  {kw:"Cryptography",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cryptographyCryptography",sv:22200,kd:77,wk44:3,wk45:3,wk46:3,wk47:3,wk48:3,aio:true,trend:[3,4,2,3,3,2,2,2,6,5,4,4,3,3,3,3,3,3,2,3,3,3,4,4,5,5,5,3,4,2,2,2,4,5,4,4,4,3,2,2,2,3,3,3,3,3,3,3],cat:"Cyber Security"},
-  {kw:"Doxing",url:"https://www.fortinet.com/resources/cyberglossary/doxingDoxing",sv:27100,kd:56,wk44:6,wk45:6,wk46:5,wk47:6,wk48:7,aio:false,trend:[10,10,9,9,10,8,9,9,8,3,7,5,10,6,6,6,10,12,9,10,10,12,7,11,12,11,12,8,10,2,2,2,2,2,10,10,10,8,8,9,9,8,8,6,6,5,6,7],cat:"Cyber Threats"},
-  {kw:"Access Control",url:"https://www.fortinet.com/resources/cyberglossary/access-controlWhat Is Access Control",sv:1000,kd:66,wk44:3,wk45:5,wk46:4,wk47:3,wk48:5,aio:true,trend:[3,2,1,1,3,5,2,3,4,4,4,2,2,3,4,2,3,3,4,3,3,3,2,3,3,3,4,3,4,3,2,2,2,2,2,2,3,3,3,4,4,4,3,3,5,4,3,5],cat:"Access Control"},
-  {kw:"DKIM Record",url:"https://www.fortinet.com/resources/cyberglossary/dkim-recordDkim Record",sv:1300,kd:64,wk44:3,wk45:4,wk46:5,wk47:5,wk48:5,aio:true,trend:[37,25,17,12,10,9,9,4,3,2,5,6,5,6,3,4,4,7,7,9,7,7,5,5,6,6,7,9,10,3,3,4,2,5,4,3,7,6,7,6,6,6,6,3,4,5,5,5],cat:"Email Security"},
-  {kw:"SAML Vs OAUTH Vs Open Id",url:"https://www.fortinet.com/resources/cyberglossary/saml-vs-oauthSaml Vs Oauth Vs Open Id",sv:20,kd:18,wk44:22,wk45:23,wk46:7,wk47:7,wk48:101,aio:false,trend:[14,19,4,15,15,15,15,13,14,15,20,17,13,15,12,15,15,14,20,21,24,21,14,12,8,8,21,23,24,10,12,13,8,10,7,4,12,10,12,19,13,19,15,22,23,7,7,101],cat:"Access Control"},
-  {kw:"CSRF Attack",url:"https://www.fortinet.com/resources/cyberglossary/csrfCsrf Attack",sv:1300,kd:65,wk44:9,wk45:8,wk46:7,wk47:7,wk48:6,aio:false,trend:[6,7,2,5,5,8,5,6,9,8,8,6,8,6,3,10,10,13,12,11,12,12,11,14,14,11,13,12,13,3,3,11,13,13,5,9,15,13,11,10,10,9,8,9,8,7,7,6],cat:"Cyber Threats"},
-  {kw:"What Is Captcha?",url:"https://www.fortinet.com/resources/cyberglossary/captchaCaptcha",sv:33100,kd:81,wk44:6,wk45:4,wk46:4,wk47:10,wk48:10,aio:false,trend:[5,9,12,6,10,14,10,8,7,7,7,5,7,8,2,6,9,9,11,11,3,9,13,15,7,10,13,9,10,8,5,5,3,3,4,6,8,9,10,15,12,15,8,6,4,4,10,10],cat:"Cyber Security"},
-  {kw:"Common Vulnerabilities And Exposures",url:"https://www.fortinet.com/resources/cyberglossary/cveCommon Vulnerabilities And Exposures",sv:6600,kd:91,wk44:20,wk45:28,wk46:30,wk47:23,wk48:23,aio:false,trend:[18,19,8,22,25,22,18,12,15,19,10,9,19,14,9,10,13,20,18,19,13,14,26,21,18,19,18,20,22,21,20,21,2,2,19,19,26,28,17,22,22,27,21,20,28,30,23,23],cat:"Cyber Security"},
-  {kw:"Reverse Proxy",url:"https://www.fortinet.com/resources/cyberglossary/reverse-proxyReverse Proxy",sv:6600,kd:69,wk44:8,wk45:10,wk46:8,wk47:5,wk48:6,aio:false,trend:[3,4,7,8,9,6,7,2,11,6,6,5,7,10,3,8,11,13,9,11,9,10,9,6,6,3,11,7,15,5,7,7,7,8,5,4,9,6,6,6,6,6,7,8,10,8,5,6],cat:"Cyber Security"},
-  {kw:"What Is Scada",url:"https://www.fortinet.com/resources/cyberglossary/scada-and-scada-systemsWhat Is Scada / Scada System",sv:3600,kd:40,wk44:3,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[4,3,2,3,3,4,3,2,2,2,3,3,3,2,8,2,3,2,2,4,4,4,4,4,6,5,5,2,3,2,2,4,6,6,5,5,6,5,4,5,5,3,4,3,2,2,2,2],cat:"OT Security"},
-  {kw:"Identity And Access Management",url:"https://www.fortinet.com/resources/cyberglossary/identity-and-access-managementIdentity And Access Management",sv:5400,kd:65,wk44:25,wk45:27,wk46:32,wk47:24,wk48:23,aio:false,trend:[11,11,14,17,14,12,15,14,8,11,9,9,8,9,13,8,9,9,7,8,13,9,10,9,7,7,25,10,24,2,4,4,4,4,4,2,19,7,9,9,8,15,20,25,27,32,24,23],cat:"Access Control"},
-  {kw:"What Is Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cybersecurityWhat Is Cybersecurity",sv:9900,kd:77,wk44:10,wk45:10,wk46:10,wk47:8,wk48:10,aio:false,trend:[9,9,12,13,16,14,10,9,9,10,10,8,7,7,11,11,9,10,9,9,10,11,11,9,9,9,10,10,12,6,6,6,9,10,18,8,11,11,11,10,10,12,9,10,10,10,8,10],cat:"Cyber Security"},
-  {kw:"What Is Soc 2 Compliance",url:"https://www.fortinet.com/resources/cyberglossary/soc-2-complianceWhat Is SOC 2 Compliance",sv:1000,kd:45,wk44:4,wk45:4,wk46:3,wk47:3,wk48:6,aio:true,trend:[5,5,7,4,3,2,3,2,2,3,3,3,3,2,5,3,3,3,2,2,4,4,4,3,5,3,5,4,6,2,3,3,3,2,2,2,7,6,7,5,5,5,5,4,4,3,3,6],cat:"Cyber Compliance"},
-  {kw:"Cobit",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cobitCobit",sv:3600,kd:41,wk44:3,wk45:3,wk46:3,wk47:4,wk48:3,aio:true,trend:[3,5,5,3,3,3,2,3,4,4,5,5,5,3,3,3,3,2,3,2,2,2,2,3,2,2,2,2,3,6,7,7,3,5,5,6,3,3,4,2,2,2,3,3,3,3,4,3],cat:"Cyber Compliance"},
-  {kw:"What Is IOT?",url:"https://www.fortinet.com/resources/cyberglossary/iotWhat Is IOT?",sv:9900,kd:75,wk44:21,wk45:15,wk46:9,wk47:13,wk48:101,aio:false,trend:[11,8,9,3,2,3,3,2,3,3,3,5,4,2,3,9,6,7,7,4,1,3,4,7,7,6,8,6,9,13,12,21,15,14,6,6,20,11,25,25,25,20,18,21,15,9,13,101],cat:"OT Security"},
-  {kw:"Enterprise Architecture",url:"https://www.fortinet.com/resources/cyberglossary/enterprise-architectureEnterprise Architecture",sv:3600,kd:46,wk44:11,wk45:11,wk46:9,wk47:8,wk48:11,aio:false,trend:[19,26,19,19,21,18,17,14,16,7,15,13,13,11,7,32,15,12,13,9,10,11,14,12,15,23,12,24,30,3,4,3,3,4,3,3,9,5,6,6,7,6,11,11,11,9,8,11],cat:"Cyber Security"},
-  {kw:"Disaster Recovery",url:"https://www.fortinet.com/resources/cyberglossary/disaster-recoveryDisaster Recovery",sv:8100,kd:74,wk44:11,wk45:13,wk46:12,wk47:9,wk48:9,aio:false,trend:[15,15,15,15,16,14,11,12,14,12,7,9,11,13,7,14,20,15,12,15,11,14,15,13,16,14,15,12,28,9,11,11,6,4,5,6,10,11,7,7,7,12,10,11,13,12,9,9],cat:"Cyber Security"},
-  {kw:"Personally Identifiable Information",url:"https://www.fortinet.com/resources/cyberglossary/piiPersonally Identifiable Information",sv:12100,kd:64,wk44:27,wk45:23,wk46:23,wk47:25,wk48:26,aio:false,trend:[23,13,30,9,11,24,13,13,10,5,6,6,13,12,7,18,16,26,26,23,21,25,25,28,29,25,23,24,26,8,6,6,6,6,4,3,25,25,31,27,26,26,28,27,23,23,25,26],cat:"Cyber Compliance"},
-  {kw:"OSI Model",url:"https://www.fortinet.com/resources/cyberglossary/osi-modelOsi Model",sv:33100,kd:59,wk44:31,wk45:21,wk46:15,wk47:24,wk48:28,aio:false,trend:[15,13,13,11,11,17,13,8,10,6,8,3,16,4,4,3,8,20,2,17,13,11,16,14,7,13,11,10,17,2,2,2,22,26,24,23,36,36,35,1,1,41,38,31,21,15,24,28],cat:"Network Security"},
-  {kw:"Owasp",url:"https://www.fortinet.com/resources/cyberglossary/owaspOwasp",sv:14800,kd:72,wk44:8,wk45:8,wk46:7,wk47:7,wk48:7,aio:false,trend:[8,8,8,9,8,10,9,8,9,8,8,7,7,7,6,14,17,15,11,10,9,10,10,9,12,12,11,13,14,15,20,11,3,3,16,16,12,12,7,6,6,6,7,8,8,7,7,7],cat:"Cyber Compliance"},
-  {kw:"RBAC",url:"https://www.fortinet.com/resources/cyberglossary/role-based-access-controlRbac",sv:9900,kd:79,wk44:19,wk45:19,wk46:16,wk47:20,wk48:19,aio:false,trend:[11,19,18,21,21,14,13,7,13,12,11,12,13,9,9,10,8,8,9,15,4,7,12,8,14,12,24,8,14,34,34,21,32,20,18,11,15,6,3,2,3,3,6,19,19,16,20,19],cat:"Cyber Security"},
-  {kw:"What Is A Cyber Attack",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cyber-attackWhat Is A Cyber Attack",sv:2900,kd:61,wk44:3,wk45:3,wk46:3,wk47:3,wk48:3,aio:true,trend:[8,9,4,11,11,10,7,7,2,2,2,3,4,6,7,2,2,2,2,2,3,4,4,4,5,3,3,3,5,11,8,21,11,14,9,8,3,3,4,5,5,3,4,3,3,3,3,3],cat:"Cyber Threats"},
-  {kw:"Vishing Attack",url:"https://www.fortinet.com/resources/cyberglossary/vishing-attackVishing Attack",sv:1600,kd:35,wk44:4,wk45:4,wk46:4,wk47:3,wk48:3,aio:false,trend:[5,5,7,8,9,7,5,8,6,5,5,5,5,6,13,2,3,3,2,4,5,4,5,5,7,6,8,4,8,4,4,4,6,5,4,5,5,5,6,5,5,4,5,4,4,4,3,3],cat:"Cyber Threats"},
-  {kw:"Endpoint Protection Platform",url:"https://www.fortinet.com/resources/cyberglossary/endpoint-protection-platformEndpoint Protection Platform",sv:1300,kd:39,wk44:8,wk45:6,wk46:7,wk47:5,wk48:6,aio:true,trend:[2,2,1,2,2,2,2,5,4,5,5,5,12,5,4,5,5,2,2,2,2,2,1,2,2,3,3,2,3,2,2,2,2,2,4,2,6,5,4,10,10,10,8,8,6,7,5,6],cat:"Endpoint Security"},
-  {kw:"What Is A WAN",url:"https://www.fortinet.com/resources/cyberglossary/wanWhat Is A Wan",sv:1600,kd:49,wk44:9,wk45:6,wk46:6,wk47:3,wk48:3,aio:false,trend:[9,10,8,10,8,12,9,8,9,6,6,8,6,4,3,8,9,3,3,2,3,8,7,14,2,3,9,12,25,2,3,2,2,2,2,11,4,3,6,7,7,7,7,9,6,6,3,3],cat:"Network Security"},
-  {kw:"Ransomware Statistics",url:"https://www.fortinet.com/resources/cyberglossary/ransomware-statisticsRansomware Statistics",sv:590,kd:44,wk44:17,wk45:22,wk46:23,wk47:19,wk48:18,aio:false,trend:[1,1,1,14,6,7,4,6,4,4,10,5,8,8,9,16,18,5,9,11,15,10,9,21,20,18,6,9,20,41,46,39,18,13,20,29,20,7,6,20,20,20,19,17,22,23,19,18],cat:"Cyber Threats"},
-  {kw:"CIEM",url:"https://www.fortinet.com/resources/cyberglossary/ciemCiem",sv:1900,kd:36,wk44:16,wk45:11,wk46:9,wk47:7,wk48:8,aio:false,trend:[6,2,4,3,4,4,5,5,4,4,9,4,9,10,7,8,9,8,9,10,13,16,15,17,17,18,16,20,21,16,12,19,19,11,15,17,14,15,15,15,16,13,13,16,11,9,7,8],cat:"Cloud Security"},
-  {kw:"Command And Control Attack",url:"https://www.fortinet.com/resources/cyberglossary/command-and-control-attacksCommand And Control Attack",sv:70,kd:19,wk44:3,wk45:1,wk46:1,wk47:1,wk48:15,aio:true,trend:[2,2,2,3,2,3,1,2,2,2,3,2,3,3,3,3,1,2,2,2,2,2,2,2,2,2,1,1,2,61,57,58,70,75,70,75,2,1,1,1,1,1,2,3,1,1,1,15],cat:"Cyber Threats"},
-  {kw:"IOT Security",url:"https://www.fortinet.com/resources/cyberglossary/iot-securityIOT Security",sv:3600,kd:52,wk44:7,wk45:4,wk46:4,wk47:4,wk48:4,aio:true,trend:[5,5,5,5,5,6,4,3,4,3,4,3,6,5,2,4,4,2,2,3,5,5,7,4,2,2,4,3,5,29,32,29,29,18,9,10,6,6,5,5,5,8,5,7,4,4,4,4],cat:"OT Security"},
-  {kw:"Packet Loss",url:"https://www.fortinet.com/resources/cyberglossary/what-is-packet-lossPacket Loss",sv:3600,kd:54,wk44:5,wk45:4,wk46:4,wk47:5,wk48:6,aio:false,trend:[5,6,4,4,6,6,5,3,5,4,4,4,5,3,2,2,3,4,4,3,2,3,6,4,5,4,5,3,5,7,4,5,4,5,7,7,6,5,5,5,6,6,5,5,4,4,5,6],cat:"Cyber Security"},
-  {kw:"Dynamic Application Security Testing",url:"https://www.fortinet.com/resources/cyberglossary/dynamic-application-security-testingDynamic Application Security Testing",sv:1300,kd:32,wk44:13,wk45:15,wk46:18,wk47:16,wk48:19,aio:false,trend:[17,14,16,12,21,9,7,5,2,2,3,8,4,8,3,11,14,10,10,11,11,15,14,18,13,10,12,18,19,18,25,26,23,20,18,23,15,12,6,6,6,12,12,13,15,18,16,19],cat:"Cyber Security"},
-  {kw:"Bluekeep",url:"https://www.fortinet.com/resources/cyberglossary/what-is-bluekeepBluekeep",sv:320,kd:22,wk44:1,wk45:2,wk46:1,wk47:1,wk48:1,aio:false,trend:[3,3,4,4,4,4,4,3,3,3,3,3,2,3,3,2,3,2,3,2,1,1,1,1,2,1,1,1,2,11,17,13,10,9,11,11,3,3,3,2,2,4,3,1,2,1,1,1],cat:"Cyber Security"},
-  {kw:"It Operations",url:"https://www.fortinet.com/resources/cyberglossary/it-operationsIt Operations",sv:2400,kd:32,wk44:9,wk45:9,wk46:10,wk47:11,wk48:11,aio:false,trend:[10,10,9,14,10,14,11,9,8,8,8,6,7,5,7,5,7,6,6,6,8,7,8,8,7,7,8,8,9,8,8,8,8,9,8,7,9,8,8,9,9,9,9,9,9,10,11,11],cat:"SecOps"},
-  {kw:"Advanced Persistent Threat",url:"https://www.fortinet.com/resources/cyberglossary/advanced-persistent-threatAdvanced Persistent Threat",sv:2900,kd:72,wk44:14,wk45:13,wk46:12,wk47:8,wk48:7,aio:false,trend:[13,15,15,16,16,17,13,14,14,13,13,13,19,14,15,16,19,18,19,17,14,16,21,22,18,20,19,18,20,16,27,26,20,21,15,16,14,14,11,10,10,11,12,14,13,12,8,7],cat:"Cyber Threats"},
-  {kw:"CNapp",url:"https://www.fortinet.com/resources/cyberglossary/cnappCnapp",sv:5400,kd:44,wk44:12,wk45:14,wk46:12,wk47:9,wk48:11,aio:false,trend:[21,31,38,30,20,27,27,12,10,13,13,11,20,18,11,12,14,28,16,12,15,27,14,12,13,21,12,10,18,25,29,29,28,33,29,29,15,14,10,12,12,13,11,12,14,12,9,11],cat:"Cloud Security"},
-  {kw:"Social Engineering",url:"https://www.fortinet.com/resources/cyberglossary/social-engineeringSOCial Engineering",sv:14800,kd:74,wk44:27,wk45:28,wk46:27,wk47:23,wk48:25,aio:false,trend:[9,10,10,9,12,10,10,10,10,10,10,9,8,7,6,8,16,24,23,21,24,24,21,23,23,25,24,22,24,16,20,26,3,9,20,12,27,27,24,25,25,25,26,27,28,27,23,25],cat:"Cyber Threats"},
-  {kw:"SAAS",url:"https://www.fortinet.com/resources/cyberglossary/software-as-a-serviceSAAS",sv:90500,kd:92,wk44:19,wk45:18,wk46:12,wk47:10,wk48:12,aio:false,trend:[12,12,12,12,7,5,5,4,6,5,3,2,2,3,2,3,7,10,13,18,7,7,13,6,5,10,10,10,11,3,3,3,3,3,2,4,5,5,7,10,11,14,10,19,18,12,10,12],cat:"SecOps"},
-  {kw:"Privileged Access Management",url:"https://www.fortinet.com/resources/cyberglossary/privileged-access-managementPrivileged Access Management",sv:6600,kd:62,wk44:8,wk45:7,wk46:7,wk47:9,wk48:8,aio:false,trend:[10,13,12,15,20,22,17,11,15,9,9,9,10,14,13,13,11,18,21,20,7,11,11,13,13,11,13,12,13,16,18,17,19,25,21,25,12,12,11,10,10,10,10,8,7,7,9,8],cat:"SASE"},
-  {kw:"IAAS",url:"https://www.fortinet.com/resources/cyberglossary/infrastructure-as-a-serviceIaas",sv:9900,kd:65,wk44:22,wk45:23,wk46:22,wk47:23,wk48:24,aio:false,trend:[6,9,9,3,13,13,7,9,12,12,11,8,8,8,11,19,22,24,26,17,16,17,23,28,28,26,26,27,29,6,6,6,6,6,6,6,101,101,101,101,12,19,20,22,23,22,23,24],cat:"Cloud Security"},
-  {kw:"Data Governance",url:"https://www.fortinet.com/resources/cyberglossary/data-governanceData Governance",sv:12100,kd:65,wk44:14,wk45:13,wk46:18,wk47:23,wk48:22,aio:false,trend:[22,21,25,24,24,23,24,20,19,19,17,15,12,14,9,16,24,25,26,18,17,23,23,22,24,27,29,28,35,5,6,5,4,6,5,5,44,31,35,30,32,32,30,14,13,18,23,22],cat:"Data Security"},
-  {kw:"IEC 62443",url:"https://www.fortinet.com/resources/cyberglossary/iec-62443Iec 62443",sv:1600,kd:37,wk44:4,wk45:5,wk46:5,wk47:5,wk48:6,aio:false,trend:[3,3,3,3,3,3,3,3,5,4,4,5,5,4,2,2,3,3,2,2,3,2,3,3,3,3,2,2,3,25,23,24,26,22,23,20,3,3,3,3,3,3,4,4,5,5,5,6],cat:"OT Security"},
-  {kw:"Digital Experience Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/digital-experience-monitoringDigital Experience Monitoring",sv:1000,kd:19,wk44:5,wk45:5,wk46:5,wk47:4,wk48:5,aio:true,trend:[29,41,20,24,17,14,15,10,12,6,7,6,11,8,6,6,6,7,9,14,8,8,8,8,9,6,6,5,8,2,3,2,3,4,4,3,6,4,4,3,3,4,5,5,5,5,4,5],cat:"Network Security"},
-  {kw:"Active Directory Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/active-directoryActive Directory Cybersecurity",sv:30,kd:20,wk44:2,wk45:1,wk46:2,wk47:8,wk48:12,aio:true,trend:[12,12,2,5,5,4,5,3,3,3,3,5,5,2,2,3,2,2,2,3,3,3,3,3,5,5,5,3,4,10,8,10,11,10,11,10,1,1,2,2,1,2,1,2,1,2,8,12],cat:"Network Security"},
-  {kw:"SCIM Authentication",url:"https://www.fortinet.com/resources/cyberglossary/what-is-scimScim Authentication",sv:110,kd:32,wk44:2,wk45:7,wk46:5,wk47:4,wk48:1,aio:true,trend:[9,4,6,6,6,6,6,6,6,5,2,1,1,1,1,6,8,8,8,6,6,6,8,8,7,8,5,4,6,18,24,21,21,17,16,8,1,2,5,2,2,20,1,2,7,5,4,1],cat:"Endpoint Security"},
-  {kw:"Application Security",url:"https://www.fortinet.com/resources/cyberglossary/application-securityApplication Security",sv:4400,kd:49,wk44:12,wk45:9,wk46:9,wk47:12,wk48:18,aio:false,trend:[17,19,31,18,18,25,17,11,12,22,21,16,14,17,16,15,14,18,22,20,11,13,21,21,21,18,19,15,22,22,29,20,26,16,5,35,29,27,8,15,15,19,16,12,9,9,12,18],cat:"Network Security"},
-  {kw:"Cyber Safety",url:"https://www.fortinet.com/resources/cyberglossary/cyber-safetyCyber Safety",sv:1000,kd:52,wk44:4,wk45:3,wk46:2,wk47:3,wk48:1,aio:true,trend:[8,7,5,4,6,5,2,3,4,6,6,4,4,3,3,3,2,4,3,2,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,4,3,5,4,5,4,3,4,3,2,3,1],cat:"Cyber Threats"},
-  {kw:"Cyber Resilience",url:"https://www.fortinet.com/resources/cyberglossary/cyber-resilienceCyber Resilience",sv:2400,kd:48,wk44:18,wk45:15,wk46:17,wk47:17,wk48:15,aio:false,trend:[17,16,15,19,24,19,16,19,17,11,17,5,9,4,4,5,6,5,8,9,4,5,4,5,5,6,8,9,13,5,3,6,5,6,5,4,26,27,35,28,27,19,20,18,15,17,17,15],cat:"Cyber Threats"},
-  {kw:"Antivirus Protection",url:"https://www.fortinet.com/resources/cyberglossary/antivirus-protectionAntivirus Protection",sv:4400,kd:88,wk44:4,wk45:5,wk46:5,wk47:4,wk48:6,aio:false,trend:[16,16,6,12,6,12,9,9,12,17,8,6,10,10,6,6,9,9,7,7,6,6,7,6,6,6,5,6,7,9,10,10,10,10,8,7,5,5,6,6,6,6,5,4,5,5,4,6],cat:"Cyber Security"},
-  {kw:"Web Application Firewall Architecture",url:"https://www.fortinet.com/resources/cyberglossary/waf-architectureWeb Application Firewall Architecture",sv:170,kd:45,wk44:3,wk45:3,wk46:3,wk47:3,wk48:2,aio:false,trend:[4,2,4,4,4,3,3,7,4,2,2,1,1,1,2,2,2,2,1,1,1,2,2,2,2,1,1,1,2,7,8,9,8,7,9,9,5,2,2,2,2,2,2,3,3,3,3,2],cat:"NGFW"},
-  {kw:"Cybersecurity Awareness",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-awarenessCybersecurity Awareness",sv:1220000,kd:65,wk44:13,wk45:10,wk46:10,wk47:9,wk48:7,aio:false,trend:[101,null,null,18,18,25,20,19,21,18,16,15,12,12,8,10,6,13,13,13,10,11,12,11,12,10,11,10,11,3,3,3,3,4,3,2,11,11,10,9,9,12,13,13,10,10,9,7],cat:"Cyber Security"},
-  {kw:"It Security",url:"https://www.fortinet.com/resources/cyberglossary/it-securityIt Security",sv:8100,kd:43,wk44:14,wk45:12,wk46:10,wk47:8,wk48:7,aio:false,trend:[101,null,null,13,14,17,14,9,8,11,7,7,6,7,12,11,11,20,13,16,12,12,27,25,18,14,30,21,23,5,4,5,5,5,3,3,8,8,7,8,9,8,10,14,12,10,8,7],cat:"Network Security"},
-  {kw:"Nist 800 53",url:"https://www.fortinet.com/resources/cyberglossary/nist-800-53Nist 800 53",sv:4400,kd:44,wk44:8,wk45:9,wk46:9,wk47:9,wk48:9,aio:true,trend:[101,null,null,7,8,9,8,7,7,6,5,7,6,7,6,6,8,9,12,11,12,15,12,15,12,14,16,12,14,4,5,5,5,5,3,4,11,12,11,10,10,10,9,8,9,9,9,9],cat:"Cyber Compliance"},
-  {kw:"Nittf Cnssd 504",url:"https://www.fortinet.com/resources/cyberglossary/nittf-cnssd-504Nittf Cnssd 504",sv:0,kd:14,wk44:1,wk45:2,wk46:1,wk47:1,wk48:2,aio:false,trend:[101,null,null,2,2,2,2,2,2,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,2,10,5,5,8,10,7,6,2,2,2,1,2,2,2,1,2,1,1,2],cat:"Cyber Compliance"},
-  {kw:"Principle Of Least Privilege",url:"https://www.fortinet.com/resources/cyberglossary/principle-of-least-privilegePrinciple Of Least Privilege",sv:5400,kd:63,wk44:31,wk45:25,wk46:28,wk47:25,wk48:24,aio:false,trend:[101,null,null,13,11,14,13,4,3,5,6,4,5,4,8,18,14,19,20,13,20,18,23,25,25,19,24,23,24,2,3,4,3,4,5,5,30,25,14,11,11,20,33,31,25,28,25,24],cat:"Access Control"},
-  {kw:"SBOM",url:"https://www.fortinet.com/resources/cyberglossary/sbomSbom",sv:4400,kd:46,wk44:29,wk45:24,wk46:19,wk47:21,wk48:12,aio:false,trend:[101,null,null,18,24,25,11,20,23,12,16,7,8,12,21,25,26,24,23,16,15,22,27,18,22,22,23,30,33,8,8,9,9,8,7,9,24,25,29,25,25,26,25,29,24,19,21,12],cat:"Cyber Security"},
-  {kw:"Secret Detection",url:"https://www.fortinet.com/resources/cyberglossary/secret-detectionSecret Detection",sv:50,kd:24,wk44:3,wk45:4,wk46:2,wk47:2,wk48:1,aio:false,trend:[101,null,null,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,7,6,8,9,10,9,7,2,2,3,3,3,3,3,3,4,2,2,1],cat:"Data Security"},
-  {kw:"AI In Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/artificial-intelligence-in-cybersecurityArtificial Intelligence In Cybersecurity",sv:320,kd:67,wk44:1,wk45:2,wk46:2,wk47:3,wk48:4,aio:true,trend:[2,6,9,9,8,2,5,7,2,1,1,2,9,1,1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,2,2,5,6,5,5,2,2,2,2,2,1,2,1,2,2,3,4],cat:"AI Security"},
-  {kw:"AI Adoption",url:"https://www.fortinet.com/resources/cyberglossary/ai-adoptionAI Adoption",sv:1600,kd:48,wk44:2,wk45:4,wk46:7,wk47:8,wk48:8,aio:true,trend:[1,3,17,13,11,9,7,5,5,9,6,7,7,6,6,5,4,4,4,2,4,5,3,4,3,2,2,2,2,7,7,7,7,7,6,6,2,2,2,1,1,2,2,2,4,7,8,8],cat:"AI Security"},
-  {kw:"AI Security",url:"https://www.fortinet.com/resources/cyberglossary/ai-securityAI Security",sv:4400,kd:67,wk44:7,wk45:16,wk46:12,wk47:11,wk48:17,aio:false,trend:[8,11,11,9,11,12,9,11,11,8,9,7,7,9,4,13,14,17,17,17,17,22,18,17,18,15,11,12,11,12,11,11,12,12,11,11,12,9,7,5,5,10,8,7,16,12,11,17],cat:"AI Security"},
-  {kw:"Deep Fake AI",url:"https://www.fortinet.com/resources/cyberglossary/deepfake-aiDeep Fake AI",sv:3600,kd:82,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[5,6,1,5,5,5,1,1,1,4,2,3,3,3,6,4,5,8,8,7,9,8,7,8,8,7,8,19,3,6,6,5,6,6,6,6,6,10,10,11,14,101,101,101,101,101,101,101],cat:"AI Security"},
-  {kw:"Virtual Private Cloud",url:"https://www.fortinet.com/resources/cyberglossary/vpcVPC Meaning",sv:1600,kd:21,wk44:20,wk45:19,wk46:18,wk47:16,wk48:14,aio:false,trend:[5,4,3,5,4,3,2,3,2,2,3,4,2,4,3,4,4,3,3,4,4,4,3,4,11,12,5,12,10,6,7,7,6,6,5,3,8,9,10,10,10,15,17,20,19,18,16,14],cat:"Cloud Security"},
-  {kw:"CASB",url:"https://www.fortinet.com/resources/cyberglossary/casbWhat Is CASB",sv:1600,kd:50,wk44:3,wk45:4,wk46:5,wk47:4,wk48:5,aio:true,trend:[4,3,3,3,3,3,2,2,5,3,5,7,6,3,3,3,2,5,5,7,5,5,4,3,5,5,5,5,4,2,1,1,3,3,2,2,7,6,6,7,7,4,4,3,4,5,4,5],cat:"SASE"},
-  {kw:"Public Cloud Security Risks",url:"https://www.fortinet.com/resources/cyberglossary/public-cloud-security-risksPublic Cloud Security Risks",sv:40,kd:25,wk44:9,wk45:4,wk46:8,wk47:4,wk48:4,aio:false,trend:[2,2,2,2,2,2,2,2,2,2,3,3,2,1,1,1,1,1,8,7,5,5,7,6,6,7,7,7,6,3,3,4,4,4,4,4,6,6,4,2,2,2,6,9,4,8,4,4],cat:"Cloud Security"},
-  {kw:"Cloud VPN",url:"https://www.fortinet.com/resources/cyberglossary/cloud-vpnCloud VPN",sv:4400,kd:56,wk44:5,wk45:5,wk46:6,wk47:7,wk48:7,aio:false,trend:[9,8,7,8,10,12,9,8,6,9,8,8,8,7,4,5,4,5,6,7,6,6,6,7,8,7,6,4,4,2,2,2,2,3,2,2,7,6,7,7,7,6,7,5,5,6,7,7],cat:"VPN"},
-  {kw:"Cloud Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cloud-securityWhat Is Cloud Security",sv:1300,kd:54,wk44:30,wk45:29,wk46:30,wk47:21,wk48:30,aio:false,trend:[18,13,15,14,14,16,14,14,9,9,8,7,8,13,9,12,14,12,14,15,21,21,16,11,23,15,10,23,18,2,2,3,4,5,3,4,24,20,23,28,28,27,25,30,29,30,21,30],cat:"Cloud Security"},
-  {kw:"Cloud Data Protection",url:"https://www.fortinet.com/resources/cyberglossary/cloud-data-protectionCloud Data Protection",sv:1300,kd:42,wk44:23,wk45:27,wk46:38,wk47:30,wk48:34,aio:false,trend:[15,13,17,19,22,17,15,8,8,10,7,8,10,12,7,13,19,44,47,45,38,36,18,35,35,30,25,27,26,2,3,3,3,4,3,3,25,25,26,27,27,31,27,23,27,38,30,34],cat:"Data Security"},
-  {kw:"Cloud Encryption",url:"https://www.fortinet.com/resources/cyberglossary/cloud-encryptionCloud Encryption",sv:720,kd:37,wk44:6,wk45:4,wk46:8,wk47:5,wk48:9,aio:true,trend:[19,21,16,14,9,13,11,3,8,8,5,11,23,5,6,8,8,8,8,6,8,8,11,9,12,14,14,11,9,2,2,2,1,1,1,1,13,11,8,6,6,10,9,6,4,8,5,9],cat:"Cloud Security"},
-  {kw:"Cloud Firewall",url:"https://www.fortinet.com/resources/cyberglossary/cloud-firewallCloud Firewall",sv:1300,kd:38,wk44:2,wk45:2,wk46:3,wk47:3,wk48:2,aio:true,trend:[2,2,1,2,5,5,5,2,2,2,4,3,2,3,3,2,3,2,2,2,2,2,2,2,2,2,2,2,2,8,9,9,9,10,10,7,2,2,2,3,3,3,3,2,2,3,3,2],cat:"Cloud Security"},
-  {kw:"Virtual Firewall",url:"https://www.fortinet.com/resources/cyberglossary/virtual-firewall-for-cloudVirtual Network Firewall Recommendations For Cloud",sv:1000,kd:36,wk44:19,wk45:4,wk46:23,wk47:1,wk48:5,aio:false,trend:[4,17,2,14,14,14,14,15,9,9,9,9,17,31,33,33,33,33,14,4,4,4,4,7,46,22,41,8,4,2,2,2,2,2,2,2,8,8,1,12,12,17,16,19,4,23,1,5],cat:"NGFW"},
-  {kw:"Cloud Security TIPS",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-tipsCloud Security TIPS",sv:2240000,kd:34,wk44:3,wk45:83,wk46:5,wk47:2,wk48:4,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,3,2,3,3,2,5,2,9,2,2,1,1,1,10,3,83,5,2,4],cat:"Cloud Security"},
-  {kw:"Cloud Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/cloud-detection-and-responseCloud Detection And Response",sv:720,kd:19,wk44:11,wk45:16,wk46:8,wk47:10,wk48:9,aio:false,trend:[101,null,null,6,5,3,5,4,5,7,6,3,7,6,5,5,5,6,10,7,10,10,6,4,4,6,5,5,2,2,2,2,3,2,3,2,11,7,5,8,8,8,10,11,16,8,10,9],cat:"Cloud Security"},
-  {kw:"Cloud Workload Protection Platform",url:"https://www.fortinet.com/resources/cyberglossary/cwppCwpp",sv:2900,kd:37,wk44:14,wk45:11,wk46:8,wk47:8,wk48:10,aio:false,trend:[101,null,null,10,13,12,11,10,10,9,9,9,9,11,14,10,10,10,14,11,11,12,11,11,16,7,16,5,4,8,8,8,6,6,4,5,8,10,16,14,16,14,11,14,11,8,8,10],cat:"Cloud Security"},
-  {kw:"DLP For Cloud",url:"https://www.fortinet.com/resources/cyberglossary/dlp-for-cloudDLP For Cloud",sv:70,kd:26,wk44:6,wk45:6,wk46:6,wk47:6,wk48:6,aio:false,trend:[101,null,null,3,4,4,4,4,3,3,1,1,1,1,1,1,4,5,4,3,5,2,2,2,2,2,2,4,4,6,6,7,7,8,8,7,6,4,4,6,1,6,6,6,6,6,6,6],cat:"Data Security"},
-  {kw:"What Does A Firewall Do",url:"https://www.fortinet.com/resources/cyberglossary/what-does-a-firewall-doWhat Does A Firewall Do",sv:1600,kd:59,wk44:2,wk45:3,wk46:4,wk47:4,wk48:4,aio:true,trend:[8,8,6,6,7,6,7,5,3,3,3,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,3,4,4,4],cat:"NGFW"},
-  {kw:"Firewall As A Service",url:"https://www.fortinet.com/resources/cyberglossary/firewall-as-a-service-fwaasFirewall As A Service",sv:1000,kd:30,wk44:1,wk45:1,wk46:3,wk47:2,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,2,3],cat:"NGFW"},
-  {kw:"Waf Vs Firewall",url:"https://www.fortinet.com/resources/cyberglossary/waf-vs-firewallWaf Vs Firewall",sv:320,kd:20,wk44:2,wk45:1,wk46:1,wk47:2,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,9,6,2,1,1,2,1],cat:"NGFW"},
-  {kw:"How Does A Firewall Work",url:"https://www.fortinet.com/resources/cyberglossary/how-does-a-firewall-workHow Does A Firewall Work",sv:590,kd:44,wk44:1,wk45:3,wk46:5,wk47:3,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,5,3,3],cat:"NGFW"},
-  {kw:"Perimeter Firewall",url:"https://www.fortinet.com/resources/cyberglossary/perimeter-firewallPerimeter Firewall",sv:170,kd:13,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"NGFW"},
-  {kw:"Transparent Firewall",url:"https://www.fortinet.com/resources/cyberglossary/transparent-firewallTransparent Firewall",sv:50,kd:9,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,1,1,1,1,1,1,1],cat:"NGFW"},
-  {kw:"Firewall Configuration",url:"https://www.fortinet.com/resources/cyberglossary/firewall-configurationFirewall Configuration",sv:5400,kd:27,wk44:9,wk45:6,wk46:6,wk47:5,wk48:7,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,6,8,8,9,6,6,5,7],cat:"NGFW"},
-  {kw:"Hybrid Mesh Firewall",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-mesh-firewallHybrid Mesh Firewall",sv:170,kd:24,wk44:8,wk45:3,wk46:7,wk47:7,wk48:8,aio:true,trend:[4,2,2,2,2,2,1,1,1,1,1,1,2,1,1,2,5,1,2,6,4,3,11,2,2,5,4,8,8,5,5,7,5,7,5,5,5,3,1,6,6,7,7,8,3,7,7,8],cat:"NGFW"},
-  {kw:"Proxy Firewall",url:"https://www.fortinet.com/resources/cyberglossary/proxy-firewallProxy Firewall",sv:590,kd:32,wk44:3,wk45:3,wk46:2,wk47:1,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,3,3,2,1,3],cat:"NGFW"},
-  {kw:"Does Firewall Slow Down Internet Speed",url:"https://www.fortinet.com/resources/cyberglossary/does-a-firewall-affect-internet-speedDoes Firewall Slow Down Internet Speed",sv:20,kd:11,wk44:2,wk45:2,wk46:2,wk47:2,wk48:20,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,20],cat:"NGFW"},
-  {kw:"Hybrid Firewall",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-firewall-advantages-disadvantagesHybrid Firewall Advantages And Disadvantages",sv:20,kd:23,wk44:2,wk45:2,wk46:2,wk47:2,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,2,2,2,2,1,1,1,1,1,1,2,2,2,2,2,1],cat:"NGFW"},
-  {kw:"Stateful Vs Stateless Firewall",url:"https://www.fortinet.com/resources/cyberglossary/stateful-vs-stateless-firewallStateful Vs Stateless Firewall",sv:1000,kd:33,wk44:2,wk45:3,wk46:3,wk47:2,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,3,3,2,2],cat:"NGFW"},
-  {kw:"Proxy Server Vs Packet Filtering Firewall",url:"https://www.fortinet.com/resources/cyberglossary/proxy-server-vs-packet-filtering-firewallHow Does A Proxy Server Differ From A Packet Filtering Firewall",sv:10,kd:25,wk44:1,wk45:1,wk46:1,wk47:1,wk48:22,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,22],cat:"NGFW"},
-  {kw:"Firewall",url:"https://www.fortinet.com/resources/cyberglossary/firewallFirewall",sv:27100,kd:74,wk44:3,wk45:3,wk46:3,wk47:4,wk48:5,aio:true,trend:[7,8,7,7,7,7,6,5,4,3,4,4,4,3,3,4,3,3,2,2,2,2,2,2,2,2,2,2,2,8,6,9,9,9,6,7,2,2,2,2,2,2,3,3,3,3,4,5],cat:"NGFW"},
-  {kw:"Hardware Firewall",url:"https://www.fortinet.com/resources/cyberglossary/hardware-firewalls-better-than-softwareHardware Firewall",sv:4400,kd:28,wk44:5,wk45:5,wk46:3,wk47:4,wk48:4,aio:true,trend:[1,1,1,2,2,2,1,1,2,2,4,2,2,2,3,3,3,1,3,1,2,3,6,4,3,1,2,2,2,2,2,3,2,4,3,4,4,3,4,3,3,5,4,5,5,3,4,4],cat:"NGFW"},
-  {kw:"Firewall Benefits",url:"https://www.fortinet.com/resources/cyberglossary/benefits-of-firewallFirewall Benefits",sv:50,kd:44,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,1],cat:"NGFW"},
-  {kw:"What Is A Firewall",url:"https://www.fortinet.com/resources/cyberglossary/firewallWhat Is A Firewall",sv:135000,kd:70,wk44:2,wk45:2,wk46:2,wk47:3,wk48:3,aio:true,trend:[3,2,1,1,2,2,2,2,2,2,3,3,4,3,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,1,2,2,3,2,3,2,2,2,2,2,2,2,2,2,2,3,3],cat:"NGFW"},
-  {kw:"End Of Life Firewall",url:"https://www.fortinet.com/resources/cyberglossary/end-of-life-firewallFirewall end of life",sv:2900,kd:54,wk44:1,wk45:1,wk46:1,wk47:1,wk48:101,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,1,1,1,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,101],cat:"NGFW"},
-  {kw:"Human Firewall",url:"https://www.fortinet.com/resources/cyberglossary/human-firewallHuman Firewall",sv:1000,kd:21,wk44:3,wk45:2,wk46:3,wk47:2,wk48:3,aio:true,trend:[4,3,3,3,5,4,4,4,3,2,2,2,2,3,2,3,3,2,2,2,2,2,2,4,2,2,3,2,2,7,7,6,5,7,5,6,2,2,2,3,3,4,3,3,2,3,2,3],cat:"NGFW"},
-  {kw:"Rugged Firewall",url:"https://www.fortinet.com/resources/cyberglossary/ruggedized-firewallRugged Firewall",sv:20,kd:11,wk44:10,wk45:10,wk46:10,wk47:10,wk48:10,aio:true,trend:[16,17,11,14,16,16,16,16,11,10,10,10,10,10,11,8,6,6,6,8,8,6,7,6,6,6,9,1,1,1,1,1,1,1,1,1,8,101,2,1,1,1,10,10,10,10,10,10],cat:"OT Security"},
-  {kw:"Web Application Firewall For Enterprise",url:"https://www.fortinet.com/resources/cyberglossary/business-web-application-firewallBusiness Web Application Firewall",sv:0,kd:69,wk44:3,wk45:101,wk46:3,wk47:1,wk48:84,aio:false,trend:[2,2,1,2,2,2,1,1,1,1,1,2,3,2,4,1,2,2,1,1,1,2,3,3,39,1,1,1,1,1,3,6,3,6,7,5,21,2,2,18,18,19,17,3,101,3,1,84],cat:"NGFW"},
-  {kw:"WAF",url:"https://www.fortinet.com/resources/cyberglossary/wafWhat Is Waf",sv:1300,kd:58,wk44:14,wk45:21,wk46:22,wk47:12,wk48:18,aio:false,trend:[6,6,4,7,8,6,3,6,6,6,3,2,3,5,2,7,6,4,3,9,5,4,4,3,14,6,3,15,8,3,4,3,5,5,4,4,12,12,11,10,10,14,23,14,21,22,12,18],cat:"NGFW"},
-  {kw:"Best Virtual Firwall",url:"https://www.fortinet.com/resources/cyberglossary/comparing-virtual-firewallsVirtual Firewall",sv:590,kd:39,wk44:101,wk45:3,wk46:3,wk47:3,wk48:5,aio:false,trend:[101,101,101,9,9,9,5,9,9,74,1,4,3,12,6,4,4,8,10,16,9,15,12,8,101,4,8,101,101,46,4,3,4,5,5,5,15,15,1,1,17,15,17,101,3,3,3,5],cat:"NGFW"},
-  {kw:"NGFW",url:"https://www.fortinet.com/resources/cyberglossary/next-generation-firewallNGFW",sv:4400,kd:52,wk44:16,wk45:9,wk46:22,wk47:26,wk48:12,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,71,11,1,3,5,5,3,12,7,9,24,29,26,22,30,32,13,21,18,20,19,2,18,24,28,40,30,45,45,9,19,16,9,22,26,12],cat:"NGFW"},
-  {kw:"Network Security Vulnerability",url:"https://www.fortinet.com/resources/cyberglossary/network-security-vulnerabilityNetwork Security Vulnerability",sv:110,kd:27,wk44:1,wk45:10,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,10,1,1,1],cat:"Network Security"},
-  {kw:"Network Security Threats",url:"https://www.fortinet.com/resources/cyberglossary/network-security-threatsNetwork Security Threats",sv:720,kd:50,wk44:1,wk45:1,wk46:1,wk47:2,wk48:3,aio:true,trend:[5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3],cat:"Network Security"},
-  {kw:"Cloud Network Security",url:"https://www.fortinet.com/resources/cyberglossary/cloud-network-securityCloud Network Security",sv:2900,kd:32,wk44:4,wk45:6,wk46:10,wk47:6,wk48:3,aio:true,trend:[13,15,20,24,27,30,31,30,11,13,19,21,11,12,7,12,11,13,15,13,12,12,14,14,14,9,4,3,2,2,3,5,3,4,4,2,2,1,2,1,1,2,2,4,6,10,6,3],cat:"Network Security"},
-  {kw:"Network Security Management",url:"https://www.fortinet.com/resources/cyberglossary/network-security-managementNetwork Security Management",sv:1300,kd:31,wk44:3,wk45:3,wk46:2,wk47:2,wk48:2,aio:false,trend:[8,8,8,9,10,10,9,6,8,7,7,9,6,4,4,2,4,8,9,10,8,8,6,6,6,6,7,6,5,3,2,3,3,2,3,2,7,7,7,4,4,4,4,3,3,2,2,2],cat:"Network Security"},
-  {kw:"Network Security Vs Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/network-security-vs-cybersecurityNetwork Security Vs Cybersecurity",sv:90,kd:12,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Network Security"},
-  {kw:"IT Vs OT Security",url:"https://www.fortinet.com/resources/cyberglossary/it-vs-ot-cybersecurityIt Vs Ot Cybersecurity",sv:70,kd:42,wk44:1,wk45:7,wk46:8,wk47:5,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,3,3,2,2,1,1,1,1,1,1,7,8,5,1],cat:"OT Security"},
-  {kw:"Manufacturing OT",url:"https://www.fortinet.com/resources/cyberglossary/manufacturing-otManufacturing Ot",sv:40,kd:10,wk44:1,wk45:5,wk46:2,wk47:2,wk48:1,aio:true,trend:[9,9,9,9,9,9,9,4,7,8,9,16,10,1,9,8,8,8,8,8,8,3,10,15,21,4,7,101,8,2,2,2,2,3,2,2,5,4,1,1,1,1,1,1,5,2,2,1],cat:"OT Security"},
-  {kw:"Quantum Key Distribution",url:"https://www.fortinet.com/resources/cyberglossary/quantum-key-distributionQuantum Key Distribution",sv:1000,kd:45,wk44:7,wk45:7,wk46:7,wk47:6,wk48:6,aio:false,trend:[7,7,7,10,9,8,7,9,7,5,8,2,4,4,3,4,5,4,4,4,5,7,6,3,6,6,6,6,2,2,2,2,1,3,3,4,2,2,4,3,3,5,5,7,7,7,6,6],cat:"Quantum Security"},
-  {kw:"Post Quantum Cryptography",url:"https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptographyPost-Quantum Cryptography",sv:3600,kd:76,wk44:9,wk45:18,wk46:22,wk47:24,wk48:24,aio:false,trend:[17,2,1,1,2,2,2,2,4,9,4,9,5,2,20,3,3,2,2,2,2,3,10,2,19,18,2,17,10,18,22,21,11,12,9,7,9,10,12,10,10,7,10,9,18,22,24,24],cat:"Quantum Security"},
-  {kw:"Quantum Computing Security",url:"https://www.fortinet.com/resources/cyberglossary/quantum-computing-securityQuantum Computing Security",sv:110,kd:34,wk44:1,wk45:1,wk46:5,wk47:6,wk48:10,aio:true,trend:[8,4,4,4,4,3,4,4,6,5,6,6,6,6,9,2,3,2,3,7,7,7,7,5,5,4,4,5,5,3,2,2,3,4,4,2,1,1,1,1,1,1,1,1,1,5,6,10],cat:"Quantum Security"},
-  {kw:"Quantum Safe Security",url:"https://www.fortinet.com/resources/cyberglossary/quantum-safe-securityQuantum Safe Security",sv:70,kd:48,wk44:1,wk45:1,wk46:1,wk47:4,wk48:1,aio:true,trend:[3,3,1,1,1,1,3,2,2,2,2,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,20,1,1,1,1,4,1],cat:"Quantum Security"},
-  {kw:"Quantum Safe Encryption",url:"https://www.fortinet.com/resources/cyberglossary/quantum-safe-encryptionQuantum Safe Encryption",sv:390,kd:49,wk44:44,wk45:44,wk46:44,wk47:5,wk48:44,aio:false,trend:[1,1,1,2,3,4,4,6,7,31,33,3,36,22,43,41,21,32,32,28,9,9,9,9,8,8,8,8,5,28,2,2,25,2,43,23,55,23,65,26,43,12,68,44,44,44,5,44],cat:"Quantum Security"},
-  {kw:"SD WAN Vs SASE",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-vs-saseSD-WAN Vs SASE",sv:70,kd:13,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1],cat:"SASE"},
-  {kw:"SASE Vs CASB",url:"https://www.fortinet.com/resources/cyberglossary/sase-vs-casbSASE Vs Casb",sv:260,kd:25,wk44:3,wk45:2,wk46:3,wk47:3,wk48:4,aio:false,trend:[6,9,9,10,5,4,5,2,2,4,6,2,4,2,6,2,2,2,2,1,1,2,2,1,2,4,2,3,3,2,1,1,1,2,2,2,1,1,1,2,2,3,1,3,2,3,3,4],cat:"SASE"},
-  {kw:"SASE",url:"https://www.fortinet.com/resources/cyberglossary/saseSASE",sv:14800,kd:69,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[1,1,1,1,1,1,2,2,3,4,3,4,6,4,4,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2],cat:"SASE"},
-  {kw:"SASE Architecture",url:"https://www.fortinet.com/resources/cyberglossary/sase-architectureSASE Architecture",sv:1000,kd:59,wk44:2,wk45:2,wk46:2,wk47:2,wk48:3,aio:true,trend:[3,4,3,3,5,5,4,5,7,4,4,4,2,3,4,4,3,3,1,1,1,1,1,1,1,2,3,3,3,4,6,8,6,5,6,5,4,4,4,2,2,3,2,2,2,2,2,3],cat:"SASE"},
-  {kw:"SASE Vs ZTNA",url:"https://www.fortinet.com/resources/cyberglossary/sase-vs-ztnaSASE Vs ZTNA",sv:110,kd:17,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:true,trend:[1,2,2,2,2,2,2,2,2,2,2,1,2,2,3,2,1,1,1,2,1,2,3,2,2,3,2,3,3,3,3,3,4,3,4,4,4,3,3,9,9,9,1,1,1,1,2,1],cat:"SASE"},
-  {kw:"Sovereign SASE",url:"https://www.fortinet.com/resources/cyberglossary/sovereign-saseSovereign SASE",sv:40,kd:8,wk44:1,wk45:2,wk46:9,wk47:5,wk48:3,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,4,2,2,3,2,2,1,1,15,11,1,1,1,1,5,1,2,9,5,3],cat:"SASE"},
-  {kw:"SDN Vs SD WAN",url:"https://www.fortinet.com/resources/cyberglossary/sdn-vs-sd-wanSDN Vs SD WAN",sv:210,kd:24,wk44:2,wk45:5,wk46:3,wk47:3,wk48:7,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,5,3,3,7],cat:"SD-WAN"},
-  {kw:"SD WAN Vs VPN",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-vs-vpnSD-WAN Vs VPN",sv:110,kd:12,wk44:1,wk45:2,wk46:1,wk47:1,wk48:1,aio:true,trend:[3,3,3,3,3,2,2,2,1,1,1,1,2,5,4,2,1,2,2,2,2,1,1,1,5,3,2,5,5,4,5,4,5,5,4,4,5,2,1,1,1,1,1,1,2,1,1,1],cat:"SD-WAN"},
-  {kw:"SD WAN Explained",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-explainedSD-WAN ExplAIned",sv:50,kd:40,wk44:2,wk45:4,wk46:5,wk47:5,wk48:4,aio:false,trend:[11,7,6,6,6,6,6,8,2,4,3,1,1,4,4,2,3,2,3,2,4,2,2,5,6,5,4,4,3,3,3,2,3,5,2,6,3,2,1,2,2,3,3,2,4,5,5,4],cat:"SASE"},
-  {kw:"SD WAN Benefits",url:"https://www.fortinet.com/resources/cyberglossary/benefits-of-sd-wanSD-WAN Benefits",sv:390,kd:24,wk44:2,wk45:3,wk46:8,wk47:6,wk48:6,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,2,3,8,6,6],cat:"SD-WAN"},
-  {kw:"SD WAN As A Service",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-as-a-serviceSD WAN As A Service",sv:590,kd:7,wk44:2,wk45:3,wk46:5,wk47:4,wk48:7,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,2,34,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,5,4,7],cat:"SASE"},
-  {kw:"SD WAN Security",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-securitySD-WAN Security",sv:260,kd:30,wk44:11,wk45:15,wk46:14,wk47:11,wk48:11,aio:false,trend:[6,13,14,12,5,18,17,18,19,5,4,4,9,6,5,4,10,4,4,4,4,3,4,14,15,13,11,17,14,5,10,2,6,7,2,6,9,7,15,17,18,12,10,11,15,14,11,11],cat:"SASE"},
-  {kw:"SD WAN Vs Mpls",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-vs-mplsSD WAN Vs MPLs",sv:880,kd:19,wk44:3,wk45:3,wk46:6,wk47:5,wk48:5,aio:true,trend:[101,null,null,9,3,4,4,1,1,1,1,2,2,1,1,2,2,3,2,4,6,6,11,9,12,8,2,3,3,3,3,4,3,4,2,3,3,3,1,1,1,1,1,3,3,6,5,5],cat:"Network Security"},
-  {kw:"Security Operations",url:"https://www.fortinet.com/resources/cyberglossary/what-is-secopsSecurity Operations",sv:1300,kd:49,wk44:9,wk45:7,wk46:12,wk47:10,wk48:12,aio:false,trend:[11,13,7,12,17,9,12,10,5,5,10,11,5,9,12,10,10,18,13,17,23,29,26,12,14,17,15,18,10,2,2,2,3,3,2,2,5,33,6,8,8,7,8,9,7,12,10,12],cat:"SecOps"},
-  {kw:"Secops",url:"https://www.fortinet.com/resources/cyberglossary/what-is-secopsSecops",sv:1900,kd:47,wk44:5,wk45:4,wk46:6,wk47:5,wk48:7,aio:true,trend:[13,13,9,10,12,10,5,5,5,4,5,5,6,7,6,6,7,6,5,8,9,8,7,10,10,8,11,10,9,7,9,7,6,9,8,10,4,7,4,5,5,6,5,5,4,6,5,7],cat:"SecOps"},
-  {kw:"Secops Metrics",url:"https://www.fortinet.com/resources/cyberglossary/secops-metricsSecops Metrics",sv:30,kd:16,wk44:1,wk45:2,wk46:8,wk47:3,wk48:8,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,8,3,8],cat:"SecOps"},
-  {kw:"How To Implement Zero Trust",url:"https://www.fortinet.com/resources/cyberglossary/how-to-implement-zero-trustHow To Implement Zero Trust",sv:880,kd:50,wk44:2,wk45:2,wk46:6,wk47:3,wk48:4,aio:true,trend:[5,2,3,4,2,4,3,2,3,3,4,2,3,2,2,2,1,2,1,2,1,2,2,2,2,2,3,1,1,2,1,2,2,3,2,4,2,1,1,1,1,2,2,2,2,6,3,4],cat:"ZTNA"},
-  {kw:"Universal ZTNA",url:"https://www.fortinet.com/resources/cyberglossary/universal-ztnaUniversal ZTNA",sv:110,kd:15,wk44:5,wk45:7,wk46:5,wk47:13,wk48:10,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,41,19,17,28,25,8,12,5,7,5,13,10],cat:"ZTNA"},
-  {kw:"Zero Trust EDGE",url:"https://www.fortinet.com/resources/cyberglossary/zero-trust-edgeZero Trust EDGE",sv:260,kd:14,wk44:8,wk45:8,wk46:7,wk47:7,wk48:6,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,2,4,10,5,3,12,3,2,2,11,12,11,10,19,16,10,17,15,14,2,2,2,2,2,2,2,15,10,5,14,13,7,9,8,8,7,7,6],cat:"ZTNA"},
-  {kw:"Zerotrust Security Model",url:"https://www.fortinet.com/resources/cyberglossary/what-is-the-zero-trust-network-security-modelZero-Trust Security Model",sv:5400,kd:36,wk44:2,wk45:2,wk46:2,wk47:1,wk48:26,aio:false,trend:[5,7,3,6,6,5,4,4,3,3,2,2,4,2,2,3,3,2,2,3,5,6,6,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,26],cat:"ZTNA"},
-  {kw:"ZTNA Vs VPN",url:"https://www.fortinet.com/resources/cyberglossary/ztna-vs-vpnZTNA Vs VPN",sv:1000,kd:29,wk44:2,wk45:2,wk46:6,wk47:5,wk48:4,aio:true,trend:[9,3,12,8,5,5,2,2,2,4,3,5,2,4,5,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,6,5,4],cat:"ZTNA"},
-  {kw:"Zero-Trust Network Access",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ztnaZero-Trust Network Access",sv:8100,kd:74,wk44:4,wk45:7,wk46:6,wk47:7,wk48:4,aio:true,trend:[1,1,1,1,1,1,1,2,2,4,2,1,2,2,2,2,3,2,2,2,2,4,5,2,4,4,3,2,2,1,1,2,2,3,2,2,1,1,1,2,1,2,2,4,7,6,7,4],cat:"ZTNA"},
-  {kw:"Virtual Firewall For Zero Trust",url:"https://www.fortinet.com/resources/cyberglossary/virtual-firewall-zero-trustVirtual Firewall For Zero Trust",sv:0,kd:30,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1],cat:"ZTNA"},
-  {kw:"Zero Trust",url:"https://www.fortinet.com/resources/cyberglossary/what-is-zero-trustZero Trust",sv:9900,kd:83,wk44:21,wk45:19,wk46:22,wk47:28,wk48:42,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,54,67,66,56,60,63,57,101,24,24,24,24,24,101,101,101,57,57,3,4,3,2,5,4,3,76,72,78,76,74,34,33,21,19,22,28,42],cat:"ZTNA"},
-  {kw:"Cognitive Science",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cognitive-scienceCognitive Science",sv:12100,kd:66,wk44:8,wk45:7,wk46:7,wk47:7,wk48:7,aio:false,trend:[7,10,9,9,10,8,9,9,9,9,8,8,6,6,6,5,9,9,9,7,3,7,10,10,10,11,10,10,10,3,2,2,3,3,3,4,10,8,11,10,11,9,9,8,7,7,7,7],cat:"Cyber Security"},
-  {kw:"Fedramp",url:"https://www.fortinet.com/resources/cyberglossary/what-is-fedrampFEDRamp",sv:18100,kd:67,wk44:5,wk45:5,wk46:4,wk47:6,wk48:7,aio:false,trend:[11,10,8,10,9,10,8,7,5,7,4,4,6,5,5,6,5,6,8,8,8,5,9,10,9,10,12,8,8,11,11,11,11,11,10,9,7,7,7,6,6,6,6,5,5,4,6,7],cat:"Cyber Compliance"},
-  {kw:"Hyperscale Data Center",url:"https://www.fortinet.com/resources/cyberglossary/hyperscaleHyperscale Data Center",sv:1900,kd:34,wk44:9,wk45:9,wk46:10,wk47:9,wk48:9,aio:false,trend:[11,11,11,14,10,7,11,10,8,4,9,11,10,10,9,9,10,10,11,11,11,15,19,21,22,26,24,24,23,32,2,2,21,1,1,13,13,9,13,14,15,13,12,9,9,10,9,9],cat:"Cyber Security"},
-  {kw:"What Is Adware",url:"https://www.fortinet.com/resources/cyberglossary/what-is-adwareWhat Is Adware",sv:3600,kd:46,wk44:2,wk45:3,wk46:3,wk47:3,wk48:6,aio:false,trend:[6,5,7,7,4,5,5,4,5,4,6,3,5,4,4,4,3,4,4,2,3,3,4,3,3,2,4,3,3,2,2,2,2,2,2,2,3,3,3,2,3,3,3,2,3,3,3,6],cat:"Cyber Threats"},
-  {kw:"Common Vulnerability Scoring System",url:"https://www.fortinet.com/resources/cyberglossary/common-vulnerability-scoring-systemCVSS",sv:18100,kd:77,wk44:13,wk45:16,wk46:16,wk47:24,wk48:21,aio:false,trend:[11,10,10,11,11,11,10,10,11,13,13,9,10,8,10,15,14,13,17,12,16,20,19,19,19,17,21,19,18,4,4,3,3,4,5,4,27,24,24,22,26,26,25,13,16,16,24,21],cat:"Cyber Security"},
-  {kw:"Bitcoin Mining",url:"https://www.fortinet.com/resources/cyberglossary/what-is-bitcoin-miningBitcoin Mining",sv:12100,kd:94,wk44:6,wk45:7,wk46:7,wk47:7,wk48:6,aio:false,trend:[6,7,4,3,4,5,4,4,4,5,4,5,6,5,5,6,6,6,6,6,7,6,6,6,6,6,6,6,6,2,2,2,2,2,2,6,6,4,6,7,7,7,6,6,7,7,7,6],cat:"Cyber Security"},
-  {kw:"Business Email Compromise",url:"https://www.fortinet.com/resources/cyberglossary/business-email-compromiseBusiness EmAIl Compromise",sv:2900,kd:58,wk44:13,wk45:11,wk46:13,wk47:14,wk48:13,aio:false,trend:[19,15,10,6,11,13,10,13,17,13,18,16,19,13,10,24,25,27,25,23,15,23,23,25,25,23,24,24,23,25,28,2,5,9,7,7,25,22,20,19,19,16,16,13,11,13,14,13],cat:"Email Security"},
-  {kw:"What Is Dmarc",url:"https://www.fortinet.com/resources/cyberglossary/dmarcDmarc",sv:12100,kd:78,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[9,11,3,13,6,11,7,9,6,4,8,5,7,7,6,9,7,6,8,10,5,7,10,9,1,2,16,2,2,2,2,2,3,3,2,2,3,3,2,2,2,1,2,1,1,1,1,1],cat:"Email Security"},
-  {kw:"ISO/IEC 27001",url:"https://www.fortinet.com/resources/cyberglossary/iso-iec-27001Iso/Iec 27001",sv:2900,kd:62,wk44:20,wk45:22,wk46:22,wk47:12,wk48:13,aio:false,trend:[9,9,5,5,16,2,2,2,2,4,2,4,2,6,6,4,4,9,11,8,13,12,15,15,9,11,16,13,12,6,6,5,5,6,6,2,13,13,9,11,11,12,13,20,22,22,12,13],cat:"Cyber Compliance"},
-  {kw:"Managed Security Service Provider",url:"https://www.fortinet.com/resources/cyberglossary/what-is-msspMSSP",sv:12100,kd:61,wk44:2,wk45:4,wk46:5,wk47:7,wk48:10,aio:true,trend:[5,6,7,7,5,7,6,5,4,3,2,2,2,3,2,3,5,4,3,4,4,4,4,4,3,2,5,3,2,1,1,1,2,2,2,2,2,2,1,1,1,2,2,2,4,5,7,10],cat:"Cyber Security"},
-  {kw:"Sandboxing",url:"https://www.fortinet.com/resources/cyberglossary/what-is-sandboxingSandboxing",sv:1900,kd:56,wk44:3,wk45:2,wk46:2,wk47:3,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,5,6,5,5,7,6,6,2,6,6,6,5,4,5,4,4,4,4,4,4,3,3,2,2,3,3],cat:"SecOps"},
-  {kw:"Web Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-web-securityWeb Security",sv:2400,kd:43,wk44:5,wk45:5,wk46:5,wk47:6,wk48:4,aio:true,trend:[2,3,3,3,3,3,3,3,4,5,3,2,2,3,3,3,3,3,2,3,7,7,7,10,9,9,8,8,7,21,21,29,20,24,2,19,7,4,4,5,5,5,6,5,5,5,6,4],cat:"Cloud Security"},
-  {kw:"Cybersecurity Management",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-managementCybersecurity Management",sv:720,kd:28,wk44:3,wk45:6,wk46:10,wk47:7,wk48:10,aio:true,trend:[10,7,11,10,5,10,8,11,5,4,3,4,6,4,1,3,2,2,2,4,12,9,7,9,7,4,3,3,3,3,2,2,2,3,2,2,2,1,1,2,2,3,3,3,6,10,7,10],cat:"Cyber Security"},
-  {kw:"Endpoint Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-endpoint-securityWhat Is Endpoint Security",sv:1600,kd:49,wk44:4,wk45:4,wk46:2,wk47:5,wk48:4,aio:true,trend:[10,12,11,12,10,9,6,5,5,4,5,5,5,3,3,3,3,3,3,4,2,3,2,3,2,4,3,4,4,2,3,3,4,3,5,3,3,3,2,2,2,4,4,4,4,2,5,4],cat:"Endpoint Security"},
-  {kw:"What Is Encryption",url:"https://www.fortinet.com/resources/cyberglossary/encryptionWhat Is Encryption",sv:3600,kd:75,wk44:5,wk45:4,wk46:4,wk47:7,wk48:11,aio:true,trend:[9,10,10,11,12,12,7,10,9,6,4,5,8,5,6,7,5,4,4,4,4,7,5,8,9,8,5,8,5,6,9,5,7,9,6,13,4,2,3,2,2,4,3,5,4,4,7,11],cat:"Data Security"},
-  {kw:"LDAP Authentication",url:"https://www.fortinet.com/resources/cyberglossary/ldap-authenticationLdap Authentication",sv:880,kd:24,wk44:3,wk45:3,wk46:2,wk47:2,wk48:3,aio:false,trend:[6,6,9,11,7,7,4,5,5,3,2,4,3,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,3,2,2,2,4,4,3,3,2,2,3],cat:"Network Security"},
-  {kw:"Privileged Identity Management",url:"https://www.fortinet.com/resources/cyberglossary/privileged-identity-managementPrivileged Identity Management",sv:6600,kd:33,wk44:8,wk45:12,wk46:12,wk47:12,wk48:13,aio:true,trend:[10,16,11,11,10,11,10,5,7,10,13,14,16,15,11,11,11,9,11,11,13,12,11,15,13,11,8,8,8,2,3,4,4,3,2,2,12,9,8,9,9,8,8,8,12,12,12,13],cat:"SASE"},
-  {kw:"DMZ",url:"https://www.fortinet.com/resources/cyberglossary/what-is-dmzDMZ",sv:22200,kd:80,wk44:7,wk45:8,wk46:6,wk47:6,wk48:8,aio:false,trend:[5,5,4,5,4,5,5,3,5,5,4,5,4,4,6,7,7,7,5,6,6,8,7,10,7,8,6,6,5,3,3,4,3,4,4,3,6,7,6,5,5,5,8,7,8,6,6,8],cat:"Network Security"},
-  {kw:"Does VPN Affect Internet Speed",url:"https://www.fortinet.com/resources/cyberglossary/does-vpn-decrease-internet-speedDoes VPN Affect Internet Speed",sv:90,kd:43,wk44:1,wk45:5,wk46:1,wk47:1,wk48:1,aio:false,trend:[3,3,7,4,3,1,1,1,2,3,3,4,3,3,3,3,3,3,3,3,2,2,5,5,3,5,5,1,1,3,4,4,4,5,5,5,5,2,1,1,1,1,1,1,5,1,1,1],cat:"VPN"},
-  {kw:"Are VPNs Safe",url:"https://www.fortinet.com/resources/cyberglossary/are-vpns-safeAre VPNs Safe",sv:1300,kd:34,wk44:3,wk45:5,wk46:8,wk47:6,wk48:4,aio:false,trend:[6,11,9,8,7,10,9,6,3,4,5,5,4,4,2,5,11,5,6,6,7,6,6,7,6,7,7,6,6,5,5,5,5,6,6,7,6,6,4,6,6,5,4,3,5,8,6,4],cat:"VPN"},
-  {kw:"Threat Modeling",url:"https://www.fortinet.com/resources/cyberglossary/threat-modelingThreat Modeling",sv:2900,kd:60,wk44:9,wk45:10,wk46:10,wk47:10,wk48:10,aio:false,trend:[11,13,11,11,7,12,10,10,10,10,7,9,9,8,10,10,10,6,13,11,13,14,13,12,17,11,12,12,11,2,2,2,2,2,2,2,11,11,11,10,10,12,13,9,10,10,10,10],cat:"Data Security"},
-  {kw:"Is VPN Safe",url:"https://www.fortinet.com/resources/cyberglossary/are-vpns-safeIs VPN Safe",sv:1300,kd:45,wk44:4,wk45:6,wk46:9,wk47:7,wk48:6,aio:false,trend:[3,3,4,3,3,6,5,4,2,4,3,4,4,3,2,5,5,4,5,5,6,6,6,6,6,6,6,6,5,2,2,2,2,2,2,2,7,6,4,7,7,5,4,4,6,9,7,6],cat:"VPN"},
-  {kw:"Attack Vector",url:"https://www.fortinet.com/resources/cyberglossary/attack-vectorAttack Vector",sv:1600,kd:48,wk44:3,wk45:3,wk46:2,wk47:2,wk48:2,aio:true,trend:[5,4,2,6,3,1,2,4,4,5,2,4,5,3,4,4,4,6,4,3,3,3,3,5,7,7,6,6,6,8,5,4,5,6,5,6,5,4,5,3,3,3,2,3,3,2,2,2],cat:"Cyber Threats"},
-  {kw:"Service Set Identifier",url:"https://www.fortinet.com/resources/cyberglossary/service-set-identifier-ssidService Set Identifier",sv:1300,kd:21,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"Digital Rights Management",url:"https://www.fortinet.com/resources/cyberglossary/digital-rights-management-drmDigital Rights Management",sv:5400,kd:49,wk44:2,wk45:3,wk46:2,wk47:3,wk48:3,aio:false,trend:[2,2,4,3,2,2,1,2,3,2,2,3,2,2,2,2,2,2,2,1,2,2,3,3,3,3,3,3,3,6,6,6,6,4,4,6,3,3,3,3,3,3,3,2,3,2,3,3],cat:"Data Security"},
-  {kw:"Content Filtering",url:"https://www.fortinet.com/resources/cyberglossary/content-filteringContent Filtering",sv:2400,kd:35,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2],cat:"SecOps"},
-  {kw:"What Is Splunk",url:"https://www.fortinet.com/resources/cyberglossary/what-is-splunkWhat Is Splunk",sv:4400,kd:44,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[5,5,5,4,2,3,3,3,2,5,4,3,4,3,2,2,2,3,2,1,2,2,2,2,2,2,2,2,2,5,5,2,2,3,5,5,4,2,1,2,2,2,2,1,1,1,1,1],cat:"Data Security"},
-  {kw:"What Is Proxy Server",url:"https://www.fortinet.com/resources/cyberglossary/proxy-serverWhat Is Proxy Server",sv:1600,kd:63,wk44:2,wk45:2,wk46:2,wk47:4,wk48:5,aio:true,trend:[3,4,5,4,6,5,4,1,1,1,1,1,1,2,6,2,3,3,3,3,2,2,2,3,2,2,2,3,3,14,14,12,15,17,20,18,3,2,3,3,3,2,2,2,2,2,4,5],cat:"SASE"},
-  {kw:"Data Egress",url:"https://www.fortinet.com/resources/cyberglossary/data-egressData Egress",sv:320,kd:35,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
-  {kw:"IOT EDGE",url:"https://www.fortinet.com/resources/cyberglossary/iot-edgeIOT EDGE",sv:390,kd:50,wk44:7,wk45:6,wk46:6,wk47:5,wk48:7,aio:false,trend:[5,3,1,3,4,4,4,5,3,5,4,3,2,4,2,3,5,5,4,6,8,9,8,9,10,7,8,8,7,2,2,2,3,3,2,2,7,6,6,7,7,7,7,7,6,6,5,7],cat:"OT Security"},
-  {kw:"Http Proxy",url:"https://www.fortinet.com/resources/cyberglossary/http-proxyHttp Proxy",sv:1900,kd:59,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"SASE"},
-  {kw:"Web Security Threats",url:"https://www.fortinet.com/resources/cyberglossary/web-security-threatsWeb Security Threats",sv:110,kd:49,wk44:1,wk45:1,wk46:18,wk47:1,wk48:1,aio:true,trend:[3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,5,3,5,4,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,18,1,1],cat:"Cyber Threats"},
-  {kw:"Email Encryption",url:"https://www.fortinet.com/resources/cyberglossary/email-encryptionEmAIl Encryption",sv:2900,kd:51,wk44:3,wk45:3,wk46:5,wk47:5,wk48:6,aio:false,trend:[6,8,6,5,7,7,6,6,4,5,4,3,2,3,2,3,2,4,3,3,5,4,5,4,3,3,2,2,2,9,7,5,7,7,6,4,3,3,3,3,3,3,3,3,3,5,5,6],cat:"Email Security"},
-  {kw:"Brute Force Attack",url:"https://www.fortinet.com/resources/cyberglossary/brute-force-attackBrute Force Attack",sv:1900,kd:66,wk44:4,wk45:4,wk46:4,wk47:5,wk48:4,aio:true,trend:[8,9,9,8,7,10,7,3,4,4,3,6,2,2,2,4,4,4,4,5,5,7,7,7,9,7,6,5,5,2,2,2,1,1,1,1,6,4,5,4,4,4,3,4,4,4,5,4],cat:"Cyber Threats"},
-  {kw:"Defense In Depth",url:"https://www.fortinet.com/resources/cyberglossary/defense-in-depthDefense In Depth",sv:2900,kd:60,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[3,3,2,2,3,3,2,3,3,6,2,2,2,2,2,1,1,2,2,1,1,1,1,1,1,1,2,2,2,5,4,4,5,3,1,2,2,2,2,2,2,1,2,2,2,2,2,2],cat:"Data Security"},
-  {kw:"Honey Tokens",url:"https://www.fortinet.com/resources/cyberglossary/honey-tokensHoney Tokens",sv:320,kd:23,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,2,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1],cat:"Data Security"},
-  {kw:"Attack Surface",url:"https://www.fortinet.com/resources/cyberglossary/attack-surfaceAttack Surface",sv:1900,kd:55,wk44:3,wk45:5,wk46:6,wk47:4,wk48:6,aio:false,trend:[3,2,4,3,3,2,3,3,3,3,4,3,3,2,2,2,2,2,2,2,2,2,2,2,3,2,2,2,2,5,6,5,6,6,5,4,2,2,4,4,4,4,4,3,5,6,4,6],cat:"Data Security"},
-  {kw:"Types Of Cyber Attacks",url:"https://www.fortinet.com/resources/cyberglossary/types-of-cyber-attacksTypes Of Cyber Attacks",sv:2900,kd:68,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
-  {kw:"Active Defense",url:"https://www.fortinet.com/resources/cyberglossary/active-defenseActive Defense",sv:170,kd:20,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[4,2,2,4,3,2,3,3,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,2,4,3,1,1,1,1,1,2,7,7,9,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"Nist Compliance",url:"https://www.fortinet.com/resources/cyberglossary/nist-complianceNist Compliance",sv:1900,kd:32,wk44:2,wk45:2,wk46:1,wk47:2,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,2,2,2,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,2,2,1,2,2],cat:"Cyber Compliance"},
-  {kw:"Remote Access Trojan",url:"https://www.fortinet.com/resources/cyberglossary/remote-access-trojanRemote Access Trojan",sv:4400,kd:42,wk44:1,wk45:2,wk46:2,wk47:2,wk48:3,aio:true,trend:[2,2,1,1,2,1,2,2,2,2,3,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,3,3,3,2,2,2,2,2,2,2,5,4,4,5,4,4,2,1,2,2,2,3],cat:"Cyber Threats"},
-  {kw:"Malware Analysis",url:"https://www.fortinet.com/resources/cyberglossary/malware-analysisMalware Analysis",sv:1300,kd:24,wk44:4,wk45:5,wk46:5,wk47:5,wk48:7,aio:true,trend:[10,8,9,7,10,11,8,7,5,7,7,6,8,4,1,4,4,6,5,7,7,8,10,10,12,9,9,8,5,4,10,11,9,3,2,4,8,7,8,7,7,6,6,4,5,5,5,7],cat:"Cyber Threats"},
-  {kw:"Fake Hacking",url:"https://www.fortinet.com/resources/cyberglossary/fake-hackingFake Hacking",sv:5400,kd:51,wk44:5,wk45:5,wk46:5,wk47:4,wk48:5,aio:true,trend:[7,5,8,6,7,7,5,6,6,5,3,4,4,5,2,5,8,7,6,5,5,4,4,4,5,5,4,4,4,8,7,8,13,14,10,12,4,4,4,4,4,3,4,5,5,5,4,5],cat:"Cyber Threats"},
-  {kw:"Pos Security",url:"https://www.fortinet.com/resources/cyberglossary/pos-securityPos Security",sv:480,kd:20,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
-  {kw:"IOT Security Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/iot-best-practicesIOT Security Best Practices",sv:210,kd:37,wk44:2,wk45:3,wk46:2,wk47:1,wk48:2,aio:false,trend:[5,5,15,16,16,22,16,18,22,22,3,2,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,2,2,3,2,1,2],cat:"OT Security"},
-  {kw:"What Is EDR",url:"https://www.fortinet.com/resources/cyberglossary/what-is-edrWhat Is EDR",sv:2400,kd:63,wk44:9,wk45:10,wk46:9,wk47:10,wk48:9,aio:false,trend:[10,6,6,10,9,10,8,5,4,6,7,5,6,3,5,4,6,7,6,7,6,6,5,5,5,6,6,6,6,3,3,3,3,3,2,3,6,4,5,10,10,8,8,9,10,9,10,9],cat:"Endpoint Security"},
-  {kw:"Types Of Endpoint Security",url:"https://www.fortinet.com/resources/cyberglossary/types-of-endpoint-securityTypes Of Endpoint Security",sv:110,kd:26,wk44:3,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,3,1,1,1,1],cat:"Endpoint Security"},
-  {kw:"WAN Aggregation",url:"https://www.fortinet.com/resources/cyberglossary/what-is-wan-aggregationWan Aggregation",sv:260,kd:18,wk44:7,wk45:4,wk46:5,wk47:2,wk48:3,aio:true,trend:[2,3,3,2,2,1,1,1,1,1,1,1,1,2,1,1,2,6,4,6,7,11,8,8,10,8,5,8,1,1,1,2,4,5,5,5,5,5,3,1,1,3,11,7,4,5,2,3],cat:"Network Security"},
-  {kw:"UEBA",url:"https://www.fortinet.com/resources/cyberglossary/what-is-uebaWhat Is Ueba",sv:590,kd:44,wk44:2,wk45:3,wk46:3,wk47:3,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,3,3,1,2,4,4,2,2,2,2,1,1,1,2,3,5,3,3,7,7,3,3,5,4,5,4,3,3,5,5,3,3,2,3,3,3,3],cat:"SecOps"},
-  {kw:"What Is A Pst File",url:"https://www.fortinet.com/resources/cyberglossary/pst-filePst File",sv:2400,kd:33,wk44:1,wk45:1,wk46:2,wk47:3,wk48:1,aio:true,trend:[6,3,2,3,2,3,3,3,5,5,4,2,2,2,2,5,5,2,2,3,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,1,2,3,1],cat:"Email Security"},
-  {kw:"SAML Vs OAUTH",url:"https://www.fortinet.com/resources/cyberglossary/saml-vs-oauthSaml Vs Oauth",sv:1000,kd:31,wk44:1,wk45:2,wk46:2,wk47:2,wk48:1,aio:true,trend:[2,5,9,9,5,5,4,3,2,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,2,2,1],cat:"Access Control"},
-  {kw:"What Is Traceroute",url:"https://www.fortinet.com/resources/cyberglossary/traceroutesWhat Is Traceroute",sv:390,kd:21,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"Authentication Token",url:"https://www.fortinet.com/resources/cyberglossary/authentication-tokenAuthentication Token",sv:590,kd:51,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[3,3,4,4,3,3,4,4,3,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,9,9,2,2,1,1,1,1,1,1,1,1,1,1],cat:"SASE"},
-  {kw:"Network Traffic",url:"https://www.fortinet.com/resources/cyberglossary/network-trafficNetwork Traffic",sv:720,kd:41,wk44:1,wk45:2,wk46:2,wk47:2,wk48:4,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,4],cat:"Network Security"},
-  {kw:"Internet Fraud",url:"https://www.fortinet.com/resources/cyberglossary/internet-fraudInternet Fraud",sv:1300,kd:78,wk44:5,wk45:3,wk46:3,wk47:4,wk48:4,aio:false,trend:[5,4,6,5,6,3,4,4,6,8,3,5,5,3,2,2,2,2,2,2,3,4,3,3,4,4,5,5,3,2,1,2,2,4,3,3,3,3,4,4,4,4,5,5,3,3,4,4],cat:"Cyber Threats"},
-  {kw:"802.1X Authentication",url:"https://www.fortinet.com/resources/cyberglossary/802-1x-authentication802.1X Authentication",sv:1300,kd:24,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:true,trend:[2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,1],cat:"Cyber Threats"},
-  {kw:"Network Access Control List",url:"https://www.fortinet.com/resources/cyberglossary/network-access-control-listNetwork Access Control List",sv:480,kd:38,wk44:5,wk45:4,wk46:6,wk47:4,wk48:4,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,2,2,8,5,4,6,4,4],cat:"Network Security"},
-  {kw:"What Is An Open Proxy",url:"https://www.fortinet.com/resources/cyberglossary/what-is-an-open-proxyWhat Is An Open Proxy",sv:110,kd:17,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"What Is An API Key",url:"https://www.fortinet.com/resources/cyberglossary/api-keyWhat Is An Api Key",sv:8100,kd:44,wk44:3,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[3,4,4,4,4,4,3,3,3,4,3,3,3,2,1,1,2,2,2,2,3,3,2,3,2,3,2,2,2,2,1,1,2,2,2,2,2,1,1,2,2,2,3,3,2,2,2,2],cat:"Cloud Security"},
-  {kw:"Radius Protocol",url:"https://www.fortinet.com/resources/cyberglossary/radius-protocolRadius Protocol",sv:1900,kd:44,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:true,trend:[3,2,1,2,3,2,2,2,4,2,3,2,2,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,1,1,2,1,1,1,1,1,2],cat:"Access Control"},
-  {kw:"Transparent Proxy",url:"https://www.fortinet.com/resources/cyberglossary/transparent-proxyTransparent Proxy",sv:480,kd:25,wk44:2,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1],cat:"Cyber Security"},
-  {kw:"OCSP",url:"https://www.fortinet.com/resources/cyberglossary/ocspOCSP",sv:2900,kd:49,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[4,2,3,4,4,4,4,4,3,3,2,2,2,2,2,2,2,2,3,2,1,2,2,1,1,2,3,3,3,4,4,2,3,3,4,3,2,2,1,3,2,2,2,2,2,2,2,2],cat:"Cyber Security"},
-  {kw:"Centralized Management",url:"https://www.fortinet.com/resources/cyberglossary/centralized-managementCentralized Management",sv:590,kd:24,wk44:1,wk45:2,wk46:7,wk47:5,wk48:8,aio:true,trend:[6,5,2,4,3,7,4,7,5,4,3,4,2,4,2,4,3,5,4,3,4,2,2,1,4,6,3,1,1,4,9,9,10,9,8,9,2,2,2,2,2,2,1,1,2,7,5,8],cat:"Network Security"},
-  {kw:"Benefits Of VPN",url:"https://www.fortinet.com/resources/cyberglossary/benefits-of-vpnBenefits Of VPN",sv:1900,kd:62,wk44:3,wk45:3,wk46:7,wk47:4,wk48:4,aio:false,trend:[7,7,6,5,7,7,6,2,2,5,3,1,3,3,4,3,4,5,3,3,3,2,3,2,2,2,3,2,2,11,11,10,10,10,10,4,4,2,2,1,1,2,3,3,3,7,4,4],cat:"VPN"},
-  {kw:"VPN Split Tunneling",url:"https://www.fortinet.com/resources/cyberglossary/vpn-split-tunnelingVPN Split Tunneling",sv:880,kd:42,wk44:1,wk45:3,wk46:3,wk47:3,wk48:5,aio:true,trend:[4,2,7,4,4,3,6,2,3,4,7,2,3,5,2,2,2,2,2,2,3,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,2,1,3,3,3,5],cat:"VPN"},
-  {kw:"Proxy Vs VPN",url:"https://www.fortinet.com/resources/cyberglossary/proxy-vs-vpnProxy Vs VPN",sv:4400,kd:53,wk44:2,wk45:3,wk46:6,wk47:5,wk48:4,aio:true,trend:[3,2,1,2,2,9,6,3,4,4,4,3,4,5,2,4,5,4,5,4,3,3,2,4,4,3,3,2,2,1,2,2,2,2,2,2,3,2,1,2,2,2,2,2,3,6,5,4],cat:"VPN"},
-  {kw:"AAA Security",url:"https://www.fortinet.com/resources/cyberglossary/aaa-securityAaa Security",sv:880,kd:51,wk44:6,wk45:5,wk46:5,wk47:4,wk48:5,aio:false,trend:[4,5,4,4,3,5,4,4,4,6,5,6,5,6,4,3,5,6,6,5,6,7,6,5,5,5,5,5,4,4,5,4,5,5,5,4,4,4,5,5,5,6,5,6,5,5,4,5],cat:"Access Control"},
-  {kw:"Network EDGE",url:"https://www.fortinet.com/resources/cyberglossary/network-edgeNetwork EDGE",sv:480,kd:49,wk44:5,wk45:5,wk46:1,wk47:4,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,3,3,2,2,4,3,5,5,1,4,2],cat:"OT Security"},
-  {kw:"Operational Security",url:"https://www.fortinet.com/resources/cyberglossary/operational-securityOperational Security",sv:1600,kd:37,wk44:3,wk45:4,wk46:3,wk47:2,wk48:4,aio:false,trend:[2,2,3,3,4,4,3,4,2,4,3,2,3,2,2,2,2,3,2,2,2,2,2,2,2,2,2,2,2,3,3,3,4,4,4,4,3,2,1,2,2,2,3,3,4,3,2,4],cat:"OT Security"},
-  {kw:"Hybrid Data Center",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-data-centerHybrid Data Center",sv:170,kd:16,wk44:2,wk45:2,wk46:4,wk47:8,wk48:14,aio:true,trend:[2,2,1,2,2,2,4,12,2,2,2,3,3,2,2,3,2,2,2,1,1,2,5,2,2,4,3,2,2,8,9,9,9,9,8,7,1,1,1,1,1,1,1,2,2,4,8,14],cat:"Cloud Security"},
-  {kw:"How To Setup A Proxy Server",url:"https://www.fortinet.com/resources/cyberglossary/how-to-setup-a-proxy-serverHow To Setup A Proxy Server",sv:590,kd:34,wk44:8,wk45:5,wk46:4,wk47:5,wk48:8,aio:false,trend:[9,8,5,8,7,5,5,4,4,3,3,6,5,6,7,7,7,7,7,2,1,1,5,8,7,12,15,11,11,6,4,2,3,3,3,4,6,5,7,8,6,1,5,8,5,4,5,8],cat:"SASE"},
-  {kw:"Message Authentication Code",url:"https://www.fortinet.com/resources/cyberglossary/message-authentication-codeMessage Authentication Code",sv:390,kd:39,wk44:4,wk45:2,wk46:1,wk47:1,wk48:1,aio:false,trend:[2,2,3,3,3,3,3,3,3,3,4,3,3,3,2,2,3,2,2,2,2,2,2,1,2,2,4,3,3,7,7,8,8,8,7,11,3,3,1,2,3,3,5,4,2,1,1,1],cat:"Cyber Security"},
-  {kw:"DNS Security",url:"https://www.fortinet.com/resources/cyberglossary/dns-securityDNS Security",sv:1300,kd:39,wk44:8,wk45:7,wk46:7,wk47:9,wk48:8,aio:true,trend:[2,2,1,2,2,2,4,6,6,6,7,5,3,5,7,3,2,4,4,6,3,3,3,3,3,6,8,6,4,7,7,8,9,8,10,11,11,10,8,11,11,7,9,8,7,7,9,8],cat:"Network Security"},
-  {kw:"Healthcare Data Security",url:"https://www.fortinet.com/resources/cyberglossary/healthcare-data-securityHealthcare Data Security",sv:590,kd:20,wk44:1,wk45:1,wk46:1,wk47:1,wk48:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,3],cat:"Data Security"},
-  {kw:"Data Center Security",url:"https://www.fortinet.com/resources/cyberglossary/data-center-securityData Center Security",sv:2400,kd:36,wk44:2,wk45:2,wk46:3,wk47:2,wk48:2,aio:true,trend:[11,16,13,13,12,13,9,8,7,5,7,4,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,2,2],cat:"Data Security"},
-  {kw:"Cybersecurity Mesh",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cybersecurity-meshCybersecurity Mesh",sv:210,kd:34,wk44:2,wk45:2,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1],cat:"Cyber Security"},
-  {kw:"Hacking",url:"https://www.fortinet.com/resources/cyberglossary/what-is-hackingHacking",sv:18100,kd:54,wk44:2,wk45:2,wk46:2,wk47:4,wk48:3,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,4,3],cat:"Cyber Threats"},
-  {kw:"How Does A VPN Work",url:"https://www.fortinet.com/resources/cyberglossary/how-does-vpn-workHow Does A VPN Work",sv:5400,kd:64,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,2,2,2,2,2,2,2,2,2],cat:"VPN"},
-  {kw:"CIA Triad",url:"https://www.fortinet.com/resources/cyberglossary/cia-triadCia Triad",sv:9900,kd:46,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"Security-As-A-Service",url:"https://www.fortinet.com/resources/cyberglossary/security-as-a-serviceSecurity-As-A-Service",sv:50,kd:23,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"SecOps"},
-  {kw:"Compliance Automation",url:"https://www.fortinet.com/resources/cyberglossary/compliance-automationCompliance Automation",sv:1000,kd:31,wk44:2,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,1,1,1,1],cat:"Cyber Compliance"},
-  {kw:"Data Deduplication",url:"https://www.fortinet.com/resources/cyberglossary/data-deduplicationData Deduplication",sv:480,kd:43,wk44:11,wk45:9,wk46:11,wk47:9,wk48:10,aio:false,trend:[13,15,16,13,11,13,8,10,8,12,8,3,11,11,11,12,11,10,8,9,12,7,13,14,13,11,12,12,11,9,8,9,8,9,8,7,9,7,9,10,10,10,10,11,9,11,9,10],cat:"Data Security"},
-  {kw:"Tcp Ip Model Vs Osi Model",url:"https://www.fortinet.com/resources/cyberglossary/tcp-ip-model-vs-osi-modelTcp Ip Model Vs Osi Model",sv:880,kd:23,wk44:1,wk45:1,wk46:2,wk47:1,wk48:2,aio:true,trend:[1,1,1,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,1,2],cat:"Cyber Security"},
-  {kw:"Tailgating Attack",url:"https://www.fortinet.com/resources/cyberglossary/tailgating-attackTAIlgating Attack",sv:1600,kd:35,wk44:2,wk45:2,wk46:2,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,3,2,2,2,3,2,2,3,2,2,3,2,2,3,2,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1],cat:"Cyber Threats"},
-  {kw:"Data Security",url:"https://www.fortinet.com/resources/cyberglossary/data-securityData Security",sv:9900,kd:70,wk44:2,wk45:2,wk46:2,wk47:4,wk48:3,aio:true,trend:[6,11,12,12,10,10,9,6,6,4,5,6,7,5,2,3,5,2,2,2,3,3,3,3,2,3,3,3,3,5,5,5,7,6,5,5,4,4,2,2,2,2,3,2,2,2,4,3],cat:"Data Security"},
-  {kw:"Phishing Email Analysis",url:"https://www.fortinet.com/resources/cyberglossary/phishing-email-analysisPhishing EmAIl Analysis",sv:50,kd:25,wk44:2,wk45:1,wk46:23,wk47:3,wk48:3,aio:true,trend:[1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,1,23,3,3],cat:"Email Security"},
-  {kw:"Data Exfiltration",url:"https://www.fortinet.com/resources/cyberglossary/data-exfiltrationData Exfiltration",sv:1300,kd:20,wk44:5,wk45:4,wk46:4,wk47:3,wk48:4,aio:true,trend:[11,15,13,14,16,14,14,11,5,6,5,5,7,3,5,6,3,4,2,2,4,2,2,2,2,2,2,2,2,4,1,1,1,1,1,1,6,5,2,3,3,4,4,5,4,4,3,4],cat:"Data Security"},
-  {kw:"PGP Encryption",url:"https://www.fortinet.com/resources/cyberglossary/pgp-encryptionPgp Encryption",sv:3600,kd:57,wk44:2,wk45:2,wk46:2,wk47:2,wk48:3,aio:true,trend:[3,3,2,5,4,4,5,2,1,1,6,3,6,5,3,3,2,3,1,3,3,3,3,3,2,3,2,3,3,5,4,3,5,5,4,4,2,2,2,3,3,2,3,2,2,2,2,3],cat:"Email Security"},
-  {kw:"Unified Threat Management",url:"https://www.fortinet.com/resources/cyberglossary/unified-threat-managementUnified Threat Management",sv:4400,kd:32,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Network Security"},
-  {kw:"URL Phishing",url:"https://www.fortinet.com/resources/cyberglossary/url-phishingUrl Phishing",sv:210,kd:57,wk44:14,wk45:6,wk46:14,wk47:3,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,28,1,1,1,1,1,1,1,1,1,1,4,4,4,7,1,14,6,14,3,1],cat:"Cyber Threats"},
-  {kw:"It Security Policy",url:"https://www.fortinet.com/resources/cyberglossary/it-security-policyIt Security Policy",sv:720,kd:41,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"DNS Hijacking",url:"https://www.fortinet.com/resources/cyberglossary/dns-hijackingDNS Hijacking",sv:720,kd:40,wk44:1,wk45:1,wk46:2,wk47:2,wk48:2,aio:true,trend:[3,3,1,1,2,3,2,3,4,4,4,3,4,3,3,3,2,2,2,2,3,4,3,3,2,3,4,4,4,5,8,7,7,7,6,7,3,4,5,1,2,2,2,1,1,2,2,2],cat:"Cyber Threats"},
-  {kw:"DOS Vs DDOS",url:"https://www.fortinet.com/resources/cyberglossary/dos-vs-ddosDos Vs Ddos",sv:880,kd:20,wk44:2,wk45:2,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,2,2,1,1,1],cat:"Cyber Threats"},
-  {kw:"Whaling Attack",url:"https://www.fortinet.com/resources/cyberglossary/whaling-attackWhaling Attack",sv:1300,kd:22,wk44:3,wk45:3,wk46:2,wk47:2,wk48:2,aio:false,trend:[2,2,2,2,2,2,2,3,4,3,2,2,3,3,2,3,2,4,4,4,4,4,3,2,2,3,2,2,2,6,7,6,6,6,4,5,3,3,3,4,4,3,4,3,3,2,2,2],cat:"Cyber Threats"},
-  {kw:"Botnet",url:"https://www.fortinet.com/resources/cyberglossary/what-is-botnetBotnet",sv:6600,kd:60,wk44:3,wk45:4,wk46:3,wk47:3,wk48:3,aio:true,trend:[2,5,5,5,6,4,3,4,6,6,7,6,5,6,2,4,3,3,5,5,3,5,7,7,6,5,4,4,4,3,3,3,3,5,5,3,4,4,3,4,4,4,4,3,4,3,3,3],cat:"Cyber Threats"},
-  {kw:"Port Scan",url:"https://www.fortinet.com/resources/cyberglossary/what-is-port-scanPort Scan",sv:2400,kd:68,wk44:4,wk45:5,wk46:4,wk47:4,wk48:5,aio:true,trend:[6,6,6,6,4,4,5,6,6,6,5,7,6,6,5,4,3,4,4,4,4,3,3,4,4,4,4,4,4,10,11,8,6,8,9,10,6,6,5,5,5,5,6,4,5,4,4,5],cat:"Cyber Threats"},
-  {kw:"Digital Certificates",url:"https://www.fortinet.com/resources/cyberglossary/digital-certificatesDigital Certificates",sv:1000,kd:50,wk44:2,wk45:2,wk46:1,wk47:2,wk48:2,aio:true,trend:[1,1,1,1,1,1,2,2,2,4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,2,1,2,2],cat:"Network Security"},
-  {kw:"Eavesdropping Attack",url:"https://www.fortinet.com/resources/cyberglossary/eavesdroppingEavesdropping Attack",sv:70,kd:26,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"Border Gateway Protocol",url:"https://www.fortinet.com/resources/cyberglossary/bgp-border-gateway-protocolBorder Gateway Protocol",sv:2400,kd:40,wk44:21,wk45:8,wk46:11,wk47:10,wk48:9,aio:false,trend:[7,10,8,8,5,8,7,7,5,7,7,7,8,6,5,9,6,2,6,7,8,8,7,6,10,14,9,18,16,3,3,3,4,4,3,3,14,8,21,8,21,23,22,21,8,11,10,9],cat:"Network Security"},
-  {kw:"SSPM",url:"https://www.fortinet.com/resources/cyberglossary/saas-security-posture-managementWhat Is Sspm",sv:320,kd:33,wk44:2,wk45:2,wk46:2,wk47:1,wk48:3,aio:true,trend:[1,2,1,2,1,2,3,3,3,7,1,2,4,1,2,4,2,2,1,1,1,1,1,1,5,5,5,4,2,8,9,10,9,9,7,3,5,4,4,3,3,4,4,2,2,2,1,3],cat:"SASE"},
-  {kw:"Cyber Extortion",url:"https://www.fortinet.com/resources/cyberglossary/cyber-extortionCyber Extortion",sv:590,kd:25,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"Devops Security",url:"https://www.fortinet.com/resources/cyberglossary/devops-securityDevops Security",sv:1300,kd:41,wk44:3,wk45:2,wk46:2,wk47:3,wk48:2,aio:false,trend:[3,2,2,2,2,2,2,2,2,2,2,1,1,2,1,1,2,3,2,2,2,2,2,3,2,2,5,2,2,2,2,3,4,3,2,2,4,4,2,4,4,3,3,3,2,2,3,2],cat:"Cyber Security"},
-  {kw:"Confidential Computing",url:"https://www.fortinet.com/resources/cyberglossary/confidential-computingConfidential Computing",sv:880,kd:66,wk44:10,wk45:13,wk46:17,wk47:12,wk48:8,aio:false,trend:[19,17,16,20,16,18,15,9,14,13,10,8,14,13,2,12,13,10,9,12,6,10,11,10,11,11,14,14,14,3,4,4,5,5,5,4,19,19,13,10,10,11,12,10,13,17,12,8],cat:"Data Security"},
-  {kw:"Scareware",url:"https://www.fortinet.com/resources/cyberglossary/scarewareScareware",sv:2400,kd:44,wk44:5,wk45:2,wk46:2,wk47:3,wk48:3,aio:false,trend:[2,3,4,3,2,4,3,3,5,2,3,3,2,2,2,2,4,5,8,10,5,7,8,8,10,9,8,8,5,10,9,8,8,8,8,8,7,3,4,5,5,4,6,5,2,2,3,3],cat:"Cyber Threats"},
-  {kw:"Trojan Horse Virus",url:"https://www.fortinet.com/resources/cyberglossary/trojan-horse-virusTrojan Horse Virus",sv:2900,kd:62,wk44:2,wk45:1,wk46:1,wk47:2,wk48:2,aio:true,trend:[1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,1,1,2,2],cat:"Cyber Threats"},
-  {kw:"Canary In Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/what-is-canary-in-cybersecurityCanary In Cybersecurity",sv:40,kd:35,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"Email Security",url:"https://www.fortinet.com/resources/cyberglossary/email-securityEmAIl Security",sv:5400,kd:50,wk44:9,wk45:8,wk46:11,wk47:8,wk48:12,aio:false,trend:[8,9,9,12,13,12,8,7,4,8,8,8,10,8,2,3,3,5,6,7,11,13,12,12,11,8,5,6,5,8,9,10,9,8,8,10,6,6,6,6,6,6,8,9,8,11,8,12],cat:"Email Security"},
-  {kw:"Cybersecurity Tools For Small Business",url:"https://www.fortinet.com/resources/cyberglossary/smb-cybersecurity-toolsSmb Cybersecurity Tools",sv:10,kd:50,wk44:2,wk45:1,wk46:1,wk47:2,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,3,3,3,1,1,1,2,2,1,2,2,1,1,2,1],cat:"Cyber Security"},
-  {kw:"Ransomware Settlement",url:"https://www.fortinet.com/resources/cyberglossary/recent-ransomware-settlementsRansomware Settlement",sv:40,kd:43,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,2,2,2,2,2,2,2,2,2,12,12,16,13,10,10,10,1,2,1,1,1,1,7,1,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"Fileless Malware",url:"https://www.fortinet.com/resources/cyberglossary/fileless-malwareFileless Malware",sv:1000,kd:39,wk44:5,wk45:6,wk46:5,wk47:4,wk48:5,aio:true,trend:[5,9,2,4,5,6,3,5,5,6,4,4,6,5,3,4,3,4,4,4,4,5,5,7,7,6,8,6,5,6,4,7,5,7,8,13,5,5,4,3,4,6,5,5,6,5,4,5],cat:"Cyber Threats"},
-  {kw:"Keyloggers",url:"https://www.fortinet.com/resources/cyberglossary/what-is-keyloggersKeyloggers",sv:1900,kd:53,wk44:1,wk45:1,wk46:1,wk47:2,wk48:2,aio:true,trend:[3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,2],cat:"Cyber Threats"},
-  {kw:"Microsegmentation",url:"https://www.fortinet.com/resources/cyberglossary/microsegmentationMicrosegmentation",sv:1900,kd:50,wk44:7,wk45:7,wk46:7,wk47:4,wk48:7,aio:false,trend:[9,9,11,9,7,10,9,9,11,11,7,8,6,6,2,8,9,9,10,9,6,8,10,8,9,8,8,8,6,5,5,4,4,5,3,3,9,7,6,7,7,7,7,7,7,7,4,7],cat:"Network Security"},
-  {kw:"Cybersquatting",url:"https://www.fortinet.com/resources/cyberglossary/cybersquattingCybersquatting",sv:1000,kd:46,wk44:9,wk45:9,wk46:12,wk47:10,wk48:11,aio:false,trend:[8,12,11,12,13,15,12,8,7,7,12,8,7,8,8,11,8,13,12,13,10,9,12,13,13,12,13,14,12,16,14,15,18,12,11,15,12,12,12,10,10,10,11,9,9,12,10,11],cat:"Cyber Security"},
-  {kw:"What Is Firmware",url:"https://www.fortinet.com/resources/cyberglossary/what-is-firmwareWhat Is Firmware",sv:9900,kd:47,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,3,2,2,3,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,13,13,13,14,14,12,15,2,2,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"User Datagram Protocol",url:"https://www.fortinet.com/resources/cyberglossary/user-datagram-protocol-udpUser Datagram Protocol",sv:8100,kd:64,wk44:6,wk45:7,wk46:6,wk47:8,wk48:6,aio:false,trend:[12,13,13,12,10,10,10,8,8,7,4,5,5,7,3,2,2,6,4,3,4,3,4,4,6,1,6,3,2,4,6,5,9,8,7,7,7,4,9,5,5,7,4,6,7,6,8,6],cat:"Cyber Security"},
-  {kw:"Certificate Management",url:"https://www.fortinet.com/resources/cyberglossary/certificate-managementCertificate Management",sv:720,kd:28,wk44:10,wk45:6,wk46:6,wk47:5,wk48:4,aio:false,trend:[7,15,11,2,7,8,3,2,7,3,2,3,5,5,5,2,2,3,6,3,9,5,4,7,7,8,6,7,6,3,2,3,4,3,2,2,12,12,11,14,13,16,13,10,6,6,5,4],cat:"Network Security"},
-  {kw:"What Is Url Filtering",url:"https://www.fortinet.com/resources/cyberglossary/what-is-url-filteringUrl Filtering",sv:1000,kd:35,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[3,2,1,2,2,2,5,6,5,4,3,4,6,5,2,5,2,4,3,5,2,3,2,2,1,1,2,2,2,4,9,10,8,5,7,7,2,2,1,1,1,1,1,1,1,1,1,1],cat:"Network Security"},
-  {kw:"Diy Vs Managed SD WAN",url:"https://www.fortinet.com/resources/cyberglossary/diy-vs-managed-sd-wanDiy Vs Managed SD WAN",sv:70,kd:7,wk44:1,wk45:2,wk46:1,wk47:10,wk48:35,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,10,35],cat:"SD-WAN"},
-  {kw:"QOS",url:"https://www.fortinet.com/resources/cyberglossary/qos-quality-of-serviceQos",sv:9900,kd:50,wk44:2,wk45:3,wk46:3,wk47:3,wk48:2,aio:true,trend:[1,1,1,1,1,1,2,2,4,2,2,3,3,2,2,2,3,3,3,3,2,3,4,3,3,3,4,3,3,2,2,2,2,3,3,2,3,2,2,2,2,2,2,2,3,3,3,2],cat:"Network Security"},
-  {kw:"Branch Networking",url:"https://www.fortinet.com/resources/cyberglossary/what-is-branch-networkingBranch Networking",sv:50,kd:24,wk44:4,wk45:4,wk46:4,wk47:4,wk48:8,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,3,2,2,2,2,3,3,3,3,3,2,2,2,3,2,2,5,4,5,5,5,4,4,4,4,4,4,8],cat:"SASE"},
-  {kw:"MPLS",url:"https://www.fortinet.com/resources/cyberglossary/mplsMPLs",sv:18100,kd:50,wk44:11,wk45:9,wk46:9,wk47:8,wk48:10,aio:false,trend:[8,5,4,3,5,5,3,7,8,6,3,4,4,6,5,3,4,4,4,7,3,5,7,8,5,6,9,11,9,8,8,8,9,10,9,9,10,8,7,6,6,8,9,11,9,9,8,10],cat:"Network Security"},
-  {kw:"Failover",url:"https://www.fortinet.com/resources/cyberglossary/failoverFAIlover",sv:1600,kd:44,wk44:2,wk45:3,wk46:3,wk47:3,wk48:3,aio:true,trend:[12,13,11,10,6,2,2,5,6,4,5,2,3,3,4,3,2,4,3,3,3,2,4,4,4,3,3,4,4,2,2,2,2,3,2,3,4,4,4,3,3,2,2,2,3,3,3,3],cat:"Cyber Security"},
-  {kw:"Lateral Movement",url:"https://www.fortinet.com/resources/cyberglossary/lateral-movementLateral Movement",sv:5400,kd:45,wk44:6,wk45:6,wk46:6,wk47:6,wk48:7,aio:false,trend:[8,8,9,8,6,8,8,7,7,6,5,9,9,7,6,4,6,5,6,7,7,6,8,6,7,7,7,6,6,11,11,11,13,8,12,11,7,7,7,7,7,6,9,6,6,6,6,7],cat:"Cyber Threats"},
-  {kw:"Site To Site VPN",url:"https://www.fortinet.com/resources/cyberglossary/what-is-site-to-site-vpnSite To Site VPN",sv:6600,kd:66,wk44:2,wk45:4,wk46:5,wk47:4,wk48:6,aio:false,trend:[8,5,7,7,5,6,6,2,3,2,4,3,3,2,3,2,3,3,2,2,2,2,2,2,5,3,2,2,2,18,16,9,5,12,15,10,3,3,2,1,1,2,2,2,4,5,4,6],cat:"VPN"},
-  {kw:"Ransomware Removal",url:"https://www.fortinet.com/resources/cyberglossary/ransomware-removalRansomware Removal",sv:880,kd:60,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:true,trend:[2,3,3,3,6,2,2,3,3,3,2,2,2,1,2,4,5,4,2,7,6,12,6,12,4,6,5,3,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2],cat:"Cyber Threats"},
-  {kw:"Endpoint Security For Mobile Devices",url:"https://www.fortinet.com/resources/cyberglossary/endpoint-security-for-mobile-devicesEndpoint Security For Mobile Devices",sv:20,kd:14,wk44:2,wk45:1,wk46:1,wk47:17,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,17,17,1,1,1,1,1,2,1,1,17,2],cat:"Endpoint Security"},
-  {kw:"Shift Left Security",url:"https://www.fortinet.com/resources/cyberglossary/shift-left-securityShift Left Security",sv:880,kd:39,wk44:2,wk45:3,wk46:3,wk47:2,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,3,2,2],cat:"SecOps"},
-  {kw:"What Is An Ip Address",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ip-addressWhat Is An Ip Address",sv:135000,kd:57,wk44:1,wk45:1,wk46:1,wk47:2,wk48:2,aio:true,trend:[4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,1,1,1,2,2],cat:"Cyber Security"},
-  {kw:"SPAM Filtering",url:"https://www.fortinet.com/resources/cyberglossary/spam-filtersSpam Filtering",sv:590,kd:45,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Email Security"},
-  {kw:"IOT Device Vulnerabilities",url:"https://www.fortinet.com/resources/cyberglossary/iot-device-vulnerabilitiesIOT Device Vulnerabilities",sv:70,kd:31,wk44:1,wk45:1,wk46:1,wk47:7,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,1],cat:"OT Security"},
-  {kw:"DDOS Mitigation",url:"https://www.fortinet.com/resources/cyberglossary/implement-ddos-mitigation-strategyDdos Mitigation Strategy",sv:90,kd:33,wk44:11,wk45:5,wk46:8,wk47:9,wk48:9,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,11,11,11,9,8,9,9,13,11,10,6,4,11,9,5,9,9,8,8,11,5,8,9,9],cat:"Cloud Security"},
-  {kw:"What Is Time To Live",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ttlTtl",sv:8100,kd:63,wk44:6,wk45:13,wk46:7,wk47:7,wk48:6,aio:false,trend:[10,9,10,10,10,9,7,9,7,9,7,6,8,7,5,6,6,7,6,8,6,5,6,4,1,11,5,11,11,11,14,13,12,11,12,12,4,3,7,7,7,7,7,6,13,7,7,6],cat:"Cyber Security"},
-  {kw:"Malware Vs Virus Vs Worm",url:"https://www.fortinet.com/resources/cyberglossary/malware-vs-virus-vs-wormMalware Vs Virus Vs Worm",sv:20,kd:30,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,1],cat:"Cyber Threats"},
-  {kw:"Login Credentials",url:"https://www.fortinet.com/resources/cyberglossary/login-credentialsLogin Credentials",sv:1300,kd:35,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,1,1],cat:"Cyber Security"},
-  {kw:"Ransomware Jargon",url:"https://www.fortinet.com/resources/cyberglossary/definitions-of-jargon-ransomwareRansomware Jargon",sv:10,kd:39,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1],cat:"Cyber Threats"},
-  {kw:"Pretexting",url:"https://www.fortinet.com/resources/cyberglossary/pretextingPretexting",sv:4400,kd:43,wk44:3,wk45:5,wk46:4,wk47:5,wk48:5,aio:false,trend:[1,1,1,5,4,4,6,6,6,7,6,4,6,4,4,4,6,6,5,10,4,6,8,9,10,5,9,6,5,2,2,2,1,2,2,2,5,3,5,5,5,4,4,3,5,4,5,5],cat:"Cyber Threats"},
-  {kw:"ICS Security",url:"https://www.fortinet.com/resources/cyberglossary/ics-securityIcs Security",sv:1600,kd:63,wk44:10,wk45:10,wk46:10,wk47:8,wk48:12,aio:false,trend:[14,17,15,16,14,11,9,8,8,9,8,8,6,7,3,6,6,9,6,8,6,6,5,5,5,8,9,9,9,10,8,5,5,6,6,4,8,7,8,10,9,7,6,10,10,10,8,12],cat:"OT Security"},
-  {kw:"Fortinet DOJ",url:"https://www.fortinet.com/resources/cyberglossary/definitions-of-jargonFortinet Doj",sv:20,kd:22,wk44:1,wk45:101,wk46:1,wk47:1,wk48:2,aio:false,trend:[2,3,3,3,3,2,2,2,2,3,2,3,2,2,2,2,2,2,1,1,1,2,1,1,1,2,2,3,2,5,5,5,5,7,7,7,2,2,2,2,2,1,3,1,101,1,1,2],cat:"Cyber Security"},
-  {kw:"Wireless Network",url:"https://www.fortinet.com/resources/cyberglossary/wireless-networkWireless Network",sv:2400,kd:43,wk44:1,wk45:1,wk46:2,wk47:2,wk48:2,aio:true,trend:[5,4,2,6,6,6,5,5,3,3,5,4,4,5,3,3,4,3,2,3,3,3,3,3,2,2,3,3,2,2,3,3,3,2,2,2,2,2,3,3,3,2,1,1,1,2,2,2],cat:"Network Security"},
-  {kw:"What Is DNS",url:"https://www.fortinet.com/resources/cyberglossary/what-is-dnsWhat Is DNS",sv:18100,kd:59,wk44:7,wk45:8,wk46:7,wk47:6,wk48:9,aio:false,trend:[7,7,8,9,9,8,7,8,8,6,5,5,5,4,4,6,4,3,4,6,4,4,5,7,3,7,5,6,4,6,3,6,6,1,1,1,6,6,5,4,5,7,6,7,8,7,6,9],cat:"Cyber Security"},
-  {kw:"What Is Https",url:"https://www.fortinet.com/resources/cyberglossary/what-is-httpsWhat Is Https",sv:2900,kd:54,wk44:8,wk45:9,wk46:8,wk47:6,wk48:7,aio:false,trend:[7,7,7,8,8,9,8,7,7,6,5,5,4,6,3,8,8,9,9,9,9,10,9,8,9,8,7,9,9,15,13,15,14,27,26,23,7,7,8,8,8,7,8,8,9,8,6,7],cat:"Cyber Security"},
-  {kw:"Ransomware As A Service",url:"https://www.fortinet.com/resources/cyberglossary/ransomware-as-a-service-raasRansomware As A Service",sv:720,kd:47,wk44:5,wk45:5,wk46:5,wk47:5,wk48:5,aio:false,trend:[5,5,4,4,4,4,4,4,4,3,4,4,5,5,5,4,5,5,5,4,5,5,4,4,5,4,4,4,4,4,4,4,4,1,2,4,5,5,5,5,5,5,5,5,5,5,5,5],cat:"Cyber Threats"},
-  {kw:"TCP/IP",url:"https://www.fortinet.com/resources/cyberglossary/tcp-ipTcp/Ip",sv:8100,kd:66,wk44:3,wk45:2,wk46:2,wk47:3,wk48:2,aio:false,trend:[4,2,3,5,7,5,5,3,3,4,4,3,4,4,5,2,3,4,3,2,2,2,3,3,2,2,2,2,2,3,4,3,2,3,3,3,3,2,2,2,2,3,1,3,2,2,3,2],cat:"Cyber Security"},
-  {kw:"What Is An Insider Threat",url:"https://www.fortinet.com/resources/cyberglossary/insider-threatsWhat Is An Insider Threat",sv:4400,kd:48,wk44:6,wk45:8,wk46:7,wk47:8,wk48:6,aio:false,trend:[3,3,5,4,3,4,3,4,5,2,3,3,4,3,3,2,3,4,3,4,3,3,3,3,2,2,5,4,4,9,6,6,7,5,5,5,5,5,6,6,7,6,6,6,8,7,8,6],cat:"Cyber Threats"},
-  {kw:"Static Vs Dynamic Ip Address",url:"https://www.fortinet.com/resources/cyberglossary/static-vs-dynamic-ipStatic Vs Dynamic Ip Address",sv:1300,kd:36,wk44:1,wk45:1,wk46:2,wk47:2,wk48:1,aio:true,trend:[3,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,2,1],cat:"Network Security"},
-  {kw:"Smurf Attack",url:"https://www.fortinet.com/resources/cyberglossary/smurf-attackSmurf Attack",sv:1600,kd:41,wk44:3,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,3,3,4,4,2,3,3,2,4,4,3,3,4,3,2,2,2,5,5,3,5,5,4,5,5,5,21,8,7,21,22,11,9,5,5,2,4,4,5,3,3,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"Cybersecurity TIPS For Small Businesses",url:"https://www.fortinet.com/resources/cyberglossary/10-cybersecurity-tips-small-businessCybersecurity TIPS For Small Businesses",sv:390,kd:58,wk44:4,wk45:4,wk46:3,wk47:3,wk48:4,aio:false,trend:[5,5,4,3,4,3,3,2,2,2,5,6,5,5,2,3,3,3,3,3,2,2,2,2,4,2,4,4,4,8,9,6,3,4,7,9,3,3,3,3,3,3,4,4,4,3,3,4],cat:"Cyber Security"},
-  {kw:"Data Loss Prevention",url:"https://www.fortinet.com/resources/cyberglossary/dlpWhat Is DLP",sv:1900,kd:48,wk44:20,wk45:17,wk46:23,wk47:19,wk48:18,aio:false,trend:[2,2,1,2,2,2,2,2,3,4,4,3,3,3,2,2,2,2,3,2,2,2,2,2,11,12,2,13,12,14,15,17,15,15,12,14,10,7,8,9,9,14,17,20,17,23,19,18],cat:"Cyber Security"},
-  {kw:"Network Access Control",url:"https://www.fortinet.com/resources/cyberglossary/what-is-network-access-controlWhat Is Network Access Control",sv:390,kd:39,wk44:6,wk45:2,wk46:3,wk47:3,wk48:3,aio:true,trend:[3,2,3,3,3,1,2,7,3,2,2,2,4,1,1,1,1,1,1,1,1,1,1,1,2,5,2,7,6,5,4,5,4,5,4,4,7,4,4,5,5,4,5,6,2,3,3,3],cat:"Access Control"},
-  {kw:"Dark Web Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/dark-web-monitoringWhat Is Dark Web Monitoring",sv:590,kd:41,wk44:5,wk45:7,wk46:7,wk47:5,wk48:6,aio:false,trend:[2,6,6,3,5,2,3,3,5,5,2,3,3,3,3,4,2,5,4,3,6,5,5,4,8,7,4,7,7,3,2,3,2,2,2,2,6,6,6,7,7,6,5,5,7,7,5,6],cat:"Cyber Threats"},
-  {kw:"Caching",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cachingCaching",sv:8100,kd:74,wk44:17,wk45:12,wk46:11,wk47:10,wk48:13,aio:false,trend:[9,7,8,10,11,3,7,4,7,3,9,8,6,7,2,10,12,12,12,12,13,11,11,13,11,10,9,9,9,20,21,23,19,28,22,25,11,9,9,11,11,13,10,17,12,11,10,13],cat:"Cyber Security"},
-  {kw:"What Is Spyware",url:"https://www.fortinet.com/resources/cyberglossary/spywareWhat Is Spyware",sv:2900,kd:63,wk44:2,wk45:2,wk46:3,wk47:3,wk48:3,aio:true,trend:[9,4,7,5,6,7,4,2,3,2,2,4,4,3,8,2,2,4,3,3,4,5,4,4,5,3,2,2,2,35,44,44,41,38,39,37,2,1,2,1,1,1,1,2,2,3,3,3],cat:"Cyber Threats"},
-  {kw:"Code Scanning",url:"https://www.fortinet.com/resources/cyberglossary/code-scanningCode Scanning",sv:720,kd:52,wk44:2,wk45:2,wk46:2,wk47:2,wk48:4,aio:false,trend:[4,4,3,4,3,2,3,3,4,3,2,3,4,3,2,3,3,2,3,3,3,3,3,3,3,4,3,3,3,13,38,38,25,38,30,30,4,4,4,4,4,3,3,2,2,2,2,4],cat:"Cyber Security"},
-  {kw:"Cybersecurity Statistics",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-statisticsCybersecurity Statistics",sv:590,kd:61,wk44:3,wk45:5,wk46:4,wk47:5,wk48:4,aio:false,trend:[1,1,1,2,2,3,3,3,2,2,3,3,3,4,3,4,4,4,5,7,3,4,5,3,5,3,5,3,3,11,10,12,12,13,12,11,2,5,2,1,1,3,3,3,5,4,5,4],cat:"Cyber Security"},
-  {kw:"Pharming",url:"https://www.fortinet.com/resources/cyberglossary/pharmingPharming",sv:3600,kd:56,wk44:4,wk45:4,wk46:4,wk47:4,wk48:5,aio:false,trend:[4,3,5,4,4,5,4,4,3,5,3,2,2,3,4,2,2,3,3,3,3,4,3,5,4,3,3,3,3,9,10,9,8,8,7,9,4,5,3,4,4,4,4,4,4,4,4,5],cat:"Cyber Security"},
-  {kw:"What Is An Exploit",url:"https://www.fortinet.com/resources/cyberglossary/exploitWhat Is An Exploit",sv:480,kd:38,wk44:14,wk45:14,wk46:14,wk47:10,wk48:14,aio:false,trend:[6,8,9,6,7,6,7,9,8,8,8,8,5,5,2,7,2,4,3,3,4,8,6,7,10,7,8,8,8,26,20,10,16,4,3,9,8,8,8,8,8,17,18,14,14,14,10,14],cat:"Cyber Threats"},
-  {kw:"Vulnerability Assessment",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-assessmentVulnerability Assessment",sv:9900,kd:47,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[2,2,2,2,3,3,2,3,4,5,6,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,3,4,2,2,2,2,2],cat:"Cyber Security"},
-  {kw:"What Is A Bot",url:"https://www.fortinet.com/resources/cyberglossary/botWhat Is A Bot",sv:8100,kd:47,wk44:8,wk45:8,wk46:8,wk47:8,wk48:7,aio:false,trend:[3,3,3,3,3,5,4,3,3,3,4,3,2,3,4,4,6,6,7,7,7,8,8,8,8,7,8,8,8,5,3,4,3,4,3,3,10,8,8,6,6,7,8,8,8,8,8,7],cat:"Cyber Threats"},
-  {kw:"DDOS Protection",url:"https://www.fortinet.com/resources/cyberglossary/ddos-protectionDdos Protection",sv:2900,kd:72,wk44:4,wk45:4,wk46:5,wk47:4,wk48:3,aio:true,trend:[2,2,1,2,2,6,6,4,4,4,3,5,7,5,4,4,4,4,5,4,4,4,4,5,5,5,5,5,5,3,3,3,2,3,4,2,3,2,3,3,4,3,3,4,4,5,4,3],cat:"Cyber Threats"},
-  {kw:"What Is Openstack",url:"https://www.fortinet.com/resources/cyberglossary/openstackWhat Is Openstack",sv:480,kd:54,wk44:9,wk45:9,wk46:9,wk47:9,wk48:9,aio:false,trend:[9,11,11,11,10,11,10,10,10,8,9,11,10,10,9,9,9,11,9,9,10,23,12,4,7,10,10,10,10,22,20,23,24,21,18,20,10,6,13,11,11,11,11,9,9,9,9,9],cat:"Cloud Security"},
-  {kw:"Hybrid It",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-itHybrid It",sv:720,kd:31,wk44:5,wk45:4,wk46:5,wk47:6,wk48:6,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,5,3,3,3,2,2,4,3,6,9,6,5,7,5,3,4,5,5,5,8,10,5,4,4,4,6,5,4,5,6,6],cat:"Cloud Security"},
-  {kw:"Krack Attack",url:"https://www.fortinet.com/resources/cyberglossary/krack-attackKrack Attack",sv:170,kd:28,wk44:5,wk45:4,wk46:4,wk47:5,wk48:4,aio:false,trend:[5,5,5,5,5,5,5,4,5,4,4,4,4,6,5,6,6,4,4,2,2,1,1,3,5,4,4,4,4,2,3,3,3,3,3,2,5,5,5,4,4,5,5,5,4,4,5,4],cat:"Cyber Threats"},
-  {kw:"Thin Client",url:"https://www.fortinet.com/resources/cyberglossary/thin-clientThin Client",sv:4400,kd:49,wk44:4,wk45:3,wk46:4,wk47:5,wk48:3,aio:true,trend:[2,3,3,6,2,1,1,2,5,3,3,2,4,3,9,2,4,4,3,2,3,3,4,3,3,3,3,3,3,10,11,10,11,10,8,9,4,4,6,4,4,5,6,4,3,4,5,3],cat:"Cyber Security"},
-  {kw:"CIAM",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ciamCiam",sv:3600,kd:55,wk44:12,wk45:11,wk46:13,wk47:12,wk48:16,aio:false,trend:[8,8,3,9,9,9,4,6,9,9,7,8,8,9,6,12,16,15,16,19,19,16,17,19,17,13,14,13,13,9,10,3,9,4,28,30,18,13,9,9,9,10,9,12,11,13,12,16],cat:"Access Control"},
-  {kw:"Spear Phishing",url:"https://www.fortinet.com/resources/cyberglossary/spear-phishingSpear Phishing",sv:12100,kd:51,wk44:10,wk45:17,wk46:18,wk47:16,wk48:17,aio:false,trend:[9,12,7,10,8,10,9,9,10,9,7,6,6,5,10,4,4,7,6,4,6,10,6,5,7,7,11,7,4,8,2,2,3,2,5,2,7,5,9,7,7,5,6,10,17,18,16,17],cat:"Cyber Threats"},
-  {kw:"Advanced Threat Protection",url:"https://www.fortinet.com/resources/cyberglossary/advanced-threat-protection-atpAdvanced Threat Protection",sv:1600,kd:33,wk44:2,wk45:2,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,3,2,2,2,2,1,1,1],cat:"Cyber Security"},
-  {kw:"Network As A Service",url:"https://www.fortinet.com/resources/cyberglossary/network-as-a-serviceNetwork As A Service",sv:1600,kd:10,wk44:3,wk45:13,wk46:10,wk47:7,wk48:11,aio:true,trend:[4,9,2,5,9,12,11,8,6,3,6,7,9,8,10,6,2,4,7,5,6,5,3,5,2,4,6,6,4,5,5,5,5,5,5,7,5,5,7,7,7,7,5,3,13,10,7,11],cat:"SASE"},
-  {kw:"Managed Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/managed-detection-and-responseManaged Detection And Response",sv:3600,kd:49,wk44:24,wk45:17,wk46:18,wk47:16,wk48:19,aio:false,trend:[11,13,15,15,16,15,12,12,9,5,6,11,14,12,12,15,19,24,24,20,11,16,27,30,31,28,26,25,25,11,10,10,9,9,8,8,27,28,24,26,27,32,31,24,17,18,16,19],cat:"Endpoint Security"},
-  {kw:"What Is SSO?",url:"https://www.fortinet.com/resources/cyberglossary/single-sign-onWhat Is Sso?",sv:5400,kd:61,wk44:2,wk45:2,wk46:3,wk47:3,wk48:1,aio:false,trend:[3,5,5,3,4,5,5,2,3,1,1,2,4,2,3,2,2,4,3,3,3,2,2,2,2,2,3,2,2,9,7,8,8,8,9,10,3,3,4,4,4,2,3,2,2,3,3,1],cat:"Access Control"},
-  {kw:"What Is Internet Security",url:"https://www.fortinet.com/resources/cyberglossary/internet-securityExamples Of Internet Security",sv:2900,kd:43,wk44:1,wk45:1,wk46:2,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2,4,5,2,1,1,1,1,1,1,1,1,2,1,1],cat:"Network Security"},
-  {kw:"Wireless Security TIPS",url:"https://www.fortinet.com/resources/cyberglossary/wireless-security-tipsWireless Security TIPS",sv:20,kd:46,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:false,trend:[4,2,2,2,2,3,3,3,3,4,2,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,3,1,1,2,1,1,1,1,1,2,2,2,1,1,2,2,1,1,1,1,1,2],cat:"Network Security"},
-  {kw:"What Is PCI Compliance",url:"https://www.fortinet.com/resources/cyberglossary/what-is-pci-complianceWhat Is Pci Compliance",sv:4400,kd:44,wk44:1,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[10,12,9,4,3,8,6,5,5,4,5,4,4,3,4,3,3,3,2,2,3,3,3,2,2,2,2,2,2,10,8,8,7,9,9,6,2,1,1,2,2,1,1,1,2,2,2,2],cat:"Cyber Compliance"},
-  {kw:"SQL Injection",url:"https://www.fortinet.com/resources/cyberglossary/sql-injectionSql Injection",sv:9900,kd:74,wk44:8,wk45:8,wk46:9,wk47:9,wk48:9,aio:false,trend:[8,12,14,13,16,16,14,13,15,12,11,11,12,10,9,15,12,13,17,25,15,10,13,20,29,14,15,13,12,9,10,10,9,6,4,5,13,10,14,15,15,11,11,8,8,9,9,9],cat:"Cyber Threats"},
-  {kw:"Sextortion",url:"https://www.fortinet.com/resources/cyberglossary/sextortionSextortion",sv:12100,kd:76,wk44:17,wk45:16,wk46:18,wk47:18,wk48:16,aio:false,trend:[2,6,6,5,8,13,8,8,13,14,19,18,16,5,4,2,3,12,10,10,14,11,11,16,15,15,15,15,15,8,9,7,9,8,8,8,8,4,15,17,17,16,14,17,16,18,18,16],cat:"Cyber Threats"},
-  {kw:"Web ScrAPIng",url:"https://www.fortinet.com/resources/cyberglossary/web-scrapingWeb Scraping",sv:1830000,kd:64,wk44:8,wk45:8,wk46:5,wk47:3,wk48:5,aio:false,trend:[12,4,2,6,5,5,4,4,6,6,4,6,6,7,10,9,9,8,10,8,8,8,6,10,10,10,8,9,4,5,6,2,2,2,2,2,6,4,7,6,6,8,5,8,8,5,3,5],cat:"Cyber Security"},
-  {kw:"Network Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/network-monitoringNetwork Monitoring",sv:3600,kd:52,wk44:17,wk45:14,wk46:13,wk47:9,wk48:9,aio:false,trend:[21,23,19,17,17,19,15,5,10,9,6,7,8,7,8,8,8,10,10,13,12,13,11,13,16,18,11,14,11,10,10,8,8,10,8,10,6,5,4,5,5,17,17,17,14,13,9,9],cat:"Network Security"},
-  {kw:"PKI",url:"https://www.fortinet.com/resources/cyberglossary/public-key-infrastructurePki",sv:22200,kd:78,wk44:2,wk45:101,wk46:7,wk47:101,wk48:101,aio:false,trend:[4,8,8,3,11,8,8,7,7,8,7,7,6,6,8,8,9,10,9,8,11,12,11,11,10,10,9,10,9,2,3,4,3,4,3,3,3,2,3,2,2,2,101,2,101,7,101,101],cat:"Access Control"},
-  {kw:"PAAS",url:"https://www.fortinet.com/resources/cyberglossary/platform-as-a-servicePaas",sv:14800,kd:71,wk44:7,wk45:9,wk46:8,wk47:8,wk48:8,aio:false,trend:[7,9,9,9,10,11,9,10,9,7,6,6,7,6,10,6,10,9,11,11,11,13,11,11,11,9,9,9,9,2,2,3,2,3,2,2,11,11,10,10,10,8,7,7,9,8,8,8],cat:"Cloud Security"},
-  {kw:"Mobile Device Management",url:"https://www.fortinet.com/resources/cyberglossary/mobile-device-managementMobile Device Management",sv:6600,kd:64,wk44:10,wk45:10,wk46:12,wk47:5,wk48:4,aio:true,trend:[5,4,4,3,6,8,5,5,7,7,3,4,4,5,8,5,8,7,5,9,6,7,5,7,4,4,7,3,3,2,3,2,4,7,4,8,5,5,4,2,2,2,4,10,10,12,5,4],cat:"Cyber Security"},
-  {kw:"How To Prevent Ransomware",url:"https://www.fortinet.com/resources/cyberglossary/how-to-prevent-ransomwareHow To Prevent Ransomware",sv:1300,kd:54,wk44:2,wk45:3,wk46:8,wk47:5,wk48:5,aio:true,trend:[2,2,12,11,13,13,9,10,6,5,3,5,4,5,10,3,6,7,5,5,2,2,2,3,2,2,3,2,2,2,1,1,2,4,4,3,2,2,1,2,2,2,3,2,3,8,5,5],cat:"Cyber Threats"},
-  {kw:"Remote Desktop Protocol",url:"https://www.fortinet.com/resources/cyberglossary/remote-desktop-protocolRemote Desktop Protocol",sv:2900,kd:49,wk44:3,wk45:4,wk46:3,wk47:3,wk48:6,aio:false,trend:[7,5,3,5,6,6,3,5,6,6,7,5,2,2,3,5,5,5,5,7,6,6,6,6,7,6,9,8,8,10,18,14,13,17,20,19,5,4,6,5,5,7,4,3,4,3,3,6],cat:"Network Security"},
-  {kw:"Cyber Glossary",url:"https://www.fortinet.com/resources/cyberglossaryCyber Glossary",sv:20,kd:42,wk44:13,wk45:13,wk46:14,wk47:10,wk48:12,aio:false,trend:[9,10,3,8,8,8,8,9,11,7,8,9,4,6,8,5,4,20,20,20,20,20,15,11,11,2,8,2,2,12,17,6,9,9,6,3,7,3,4,8,8,8,11,13,13,14,10,12],cat:"Cyber Compliance"},
-  {kw:"Solarwinds Cyber Attack",url:"https://www.fortinet.com/resources/cyberglossary/solarwinds-cyber-attackSolarwinds Cyber Attack",sv:390,kd:61,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2],cat:"Cyber Threats"},
-  {kw:"Identity Theft",url:"https://www.fortinet.com/resources/cyberglossary/identity-theftIdentity Theft",sv:22200,kd:89,wk44:101,wk45:101,wk46:101,wk47:101,wk48:9,aio:false,trend:[42,55,54,40,49,58,56,9,9,5,10,14,8,5,3,9,19,11,10,16,32,20,11,21,15,15,15,17,13,1,11,7,5,3,7,7,14,28,8,8,101,101,101,101,101,101,101,9],cat:"Cyber Threats"},
-  {kw:"Sarbanes-Oxley Act",url:"https://www.fortinet.com/resources/cyberglossary/sox-sarbanes-oxley-actSarbanes-Oxley Act",sv:6600,kd:65,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[6,7,6,2,7,11,8,6,6,5,8,8,2,2,2,2,1,4,3,56,3,2,1,5,4,4,5,5,3,9,19,17,18,17,17,20,101,101,101,101,101,101,101,101,101,101,101,101],cat:"Cyber Compliance"},
-  {kw:"SSL Certificate",url:"https://www.fortinet.com/resources/cyberglossary/ssl-certificateSSL Certificate",sv:14800,kd:95,wk44:9,wk45:7,wk46:6,wk47:5,wk48:4,aio:false,trend:[14,5,7,11,9,7,9,9,11,10,7,8,9,9,8,8,11,11,10,12,12,9,11,11,11,10,9,9,9,33,29,31,28,32,31,25,9,9,8,8,7,10,10,9,7,6,5,4],cat:"Cyber Security"},
-  {kw:"Data Classification",url:"https://www.fortinet.com/resources/cyberglossary/data-classificationData Classification",sv:2400,kd:42,wk44:26,wk45:17,wk46:16,wk47:9,wk48:20,aio:false,trend:[11,11,14,8,10,7,8,9,9,7,4,8,15,17,14,13,15,17,17,14,14,15,14,15,15,15,14,13,13,20,20,20,19,12,14,18,18,16,16,23,23,26,35,26,17,16,9,20],cat:"Data Security"},
-  {kw:"What Is SOAR",url:"https://www.fortinet.com/resources/cyberglossary/what-is-soarSoar Meaning",sv:9900,kd:45,wk44:7,wk45:5,wk46:5,wk47:5,wk48:5,aio:false,trend:[7,7,7,8,7,8,7,7,7,7,4,6,7,7,6,7,5,7,7,9,9,7,6,4,5,5,5,4,4,2,2,2,2,4,2,2,4,3,4,7,7,6,4,7,5,5,5,5],cat:"SecOps"},
-  {kw:"What Is Mobile Security",url:"https://www.fortinet.com/resources/cyberglossary/mobile-securityMobile Security",sv:2900,kd:61,wk44:2,wk45:2,wk46:1,wk47:2,wk48:2,aio:true,trend:[6,10,12,12,12,13,12,11,8,8,7,8,11,7,13,12,12,13,9,8,12,14,12,15,1,2,10,4,4,5,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2],cat:"Access Control"},
-  {kw:"Devsecops",url:"https://www.fortinet.com/resources/cyberglossary/devsecopsDevsecops",sv:9900,kd:59,wk44:26,wk45:24,wk46:25,wk47:18,wk48:15,aio:false,trend:[28,30,32,29,30,34,28,26,23,23,15,13,8,12,14,18,22,25,27,21,20,29,32,26,35,29,31,45,37,9,9,7,9,8,8,11,37,37,39,33,33,32,29,26,24,25,18,15],cat:"Cyber Security"},
-  {kw:"Dynamic DNS",url:"https://www.fortinet.com/resources/cyberglossary/dynamic-dnsDynamic DNS",sv:3600,kd:57,wk44:9,wk45:9,wk46:8,wk47:9,wk48:8,aio:false,trend:[10,8,6,7,4,7,6,7,9,2,6,8,9,8,8,9,9,10,9,10,10,11,9,10,9,9,9,10,9,2,2,9,8,7,7,9,9,7,7,8,8,9,10,9,9,8,9,8],cat:"Cyber Security"},
-  {kw:"Infrastructure As Code",url:"https://www.fortinet.com/resources/cyberglossary/infrastructure-as-codeWhat Is Infrastructure As Code",sv:880,kd:52,wk44:29,wk45:28,wk46:25,wk47:15,wk48:24,aio:false,trend:[38,41,39,41,29,37,34,12,4,7,5,8,14,5,3,14,7,15,21,19,18,21,25,14,19,16,25,23,23,6,4,4,8,9,7,6,26,22,22,12,20,24,20,29,28,25,15,24],cat:"Cloud Security"},
-  {kw:"What Is A Cyber Attack?",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cyber-attackWhat Is A Cyber Attack?",sv:2900,kd:61,wk44:2,wk45:3,wk46:3,wk47:3,wk48:3,aio:false,trend:[7,6,1,10,6,4,5,4,4,2,2,1,1,1,1,1,1,1,2,1,1,1,1,1,2,5,3,3,2,6,6,6,6,6,6,6,3,3,3,4,4,4,4,2,3,3,3,3],cat:"Cyber Threats"},
-  {kw:"Multi-Factor Authentication",url:"https://www.fortinet.com/resources/cyberglossary/multi-factor-authenticationMulti-Factor Authentication",sv:6600,kd:75,wk44:13,wk45:18,wk46:16,wk47:13,wk48:12,aio:false,trend:[25,23,24,24,26,29,24,19,7,21,17,16,14,16,17,20,23,24,24,20,7,11,22,24,22,24,24,26,24,5,5,4,5,4,5,5,23,20,24,25,24,19,21,13,18,16,13,12],cat:"Access Control"},
-  {kw:"Account Takeover",url:"https://www.fortinet.com/resources/cyberglossary/account-takeoverAccount Takeover",sv:1900,kd:38,wk44:8,wk45:8,wk46:8,wk47:7,wk48:8,aio:false,trend:[4,3,4,6,7,7,6,3,4,3,4,4,3,3,3,4,4,4,3,2,5,8,6,5,5,6,5,4,3,19,23,22,22,19,13,15,6,5,8,9,9,9,7,8,8,8,7,8],cat:"Cyber Security"},
-  {kw:"Colocation Data Center",url:"https://www.fortinet.com/resources/cyberglossary/colocation-data-centerColocation Data Center",sv:3600,kd:44,wk44:2,wk45:2,wk46:1,wk47:2,wk48:1,aio:true,trend:[2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,3,3,2,2,1,2,1],cat:"Cyber Security"},
-  {kw:"Cyber Espionage",url:"https://www.fortinet.com/resources/cyberglossary/cyber-espionageCyber Espionage",sv:880,kd:40,wk44:9,wk45:8,wk46:9,wk47:8,wk48:8,aio:false,trend:[6,6,6,7,3,8,8,5,3,5,6,2,5,6,5,6,7,8,8,8,8,9,9,9,9,9,9,10,10,10,11,12,10,7,13,16,9,9,9,9,9,9,10,9,8,9,8,8],cat:"Cyber Threats"},
-  {kw:"Deception Technology",url:"https://www.fortinet.com/resources/cyberglossary/what-is-deception-technologyDeception Technology",sv:390,kd:25,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:true,trend:[2,3,3,3,3,4,3,4,4,4,3,4,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1],cat:"SecOps"},
-  {kw:"Deep Packet Inspection",url:"https://www.fortinet.com/resources/cyberglossary/dpi-deep-packet-inspectionDeep Packet Inspection",sv:1600,kd:50,wk44:2,wk45:1,wk46:1,wk47:2,wk48:3,aio:true,trend:[6,5,5,4,4,6,3,3,3,2,3,4,3,2,2,2,2,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,2,3],cat:"Network Security"},
-  {kw:"Network Automation",url:"https://www.fortinet.com/resources/cyberglossary/network-automationNetwork Automation",sv:1900,kd:41,wk44:6,wk45:6,wk46:11,wk47:11,wk48:10,aio:false,trend:[6,9,8,7,5,5,5,5,2,5,6,5,4,4,5,5,5,5,5,5,7,12,12,11,9,10,10,11,9,2,2,3,3,3,2,2,8,7,10,13,12,7,6,6,6,11,11,10],cat:"Network Security"},
-  {kw:"DNS Leak",url:"https://www.fortinet.com/resources/cyberglossary/dns-leakDNS Leak",sv:8100,kd:69,wk44:6,wk45:6,wk46:5,wk47:4,wk48:5,aio:true,trend:[5,5,5,6,6,6,6,5,5,5,4,6,7,6,7,6,6,6,7,6,6,6,6,6,7,6,7,7,6,2,2,3,5,6,5,6,8,6,7,7,7,7,8,6,6,5,4,5],cat:"Cyber Threats"},
-  {kw:"Swatting",url:"https://www.fortinet.com/resources/cyberglossary/swattingSwatting",sv:18100,kd:62,wk44:11,wk45:10,wk46:8,wk47:8,wk48:9,aio:false,trend:[9,9,8,9,6,8,8,8,8,9,3,4,6,8,4,6,11,9,9,9,10,10,10,10,11,10,11,9,9,8,9,8,10,11,7,8,10,9,9,9,9,6,8,11,10,8,8,9],cat:"Cyber Threats"},
-  {kw:"What Is A Honeypot",url:"https://www.fortinet.com/resources/cyberglossary/what-is-honeypotWhat Is A Honeypot",sv:3600,kd:57,wk44:4,wk45:4,wk46:4,wk47:3,wk48:7,aio:false,trend:[5,5,6,7,9,7,7,8,8,9,6,3,3,2,2,7,10,8,8,9,11,10,10,11,9,8,10,10,10,9,11,11,11,12,11,9,7,7,6,5,5,5,5,4,4,4,3,7],cat:"Cyber Security"},
-  {kw:"What Is A Data Breach",url:"https://www.fortinet.com/resources/cyberglossary/data-breachWhat Is A Data Breach",sv:6600,kd:52,wk44:2,wk45:3,wk46:5,wk47:5,wk48:4,aio:false,trend:[7,4,4,5,6,5,4,4,3,4,3,3,6,3,5,4,3,5,4,3,3,3,3,3,3,3,5,4,3,3,4,4,4,4,3,4,6,5,3,4,4,3,2,2,3,5,5,4],cat:"Data Security"},
-  {kw:"What Is Remote Access",url:"https://www.fortinet.com/resources/cyberglossary/remote-accessWhat Is Remote Access",sv:210,kd:35,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Access Control"},
-  {kw:"Incident Response",url:"https://www.fortinet.com/resources/cyberglossary/incident-responseWhat Is Incident Response",sv:590,kd:45,wk44:6,wk45:4,wk46:3,wk47:6,wk48:5,aio:true,trend:[2,2,1,2,2,3,12,4,6,10,8,7,15,12,5,4,2,5,4,5,5,9,9,10,8,10,9,8,8,10,10,11,10,11,9,10,7,7,7,7,7,7,6,6,4,3,6,5],cat:"SecOps"},
-  {kw:"Cyber Warfare",url:"https://www.fortinet.com/resources/cyberglossary/most-notorious-attacks-in-the-history-of-cyber-warfareHistory Of Cyber Warfare",sv:2400,kd:54,wk44:6,wk45:36,wk46:5,wk47:3,wk48:18,aio:false,trend:[2,2,1,1,1,1,1,1,1,1,1,1,4,2,3,4,2,4,5,5,5,4,3,1,101,31,34,40,20,9,9,10,9,10,9,8,74,101,101,101,101,101,53,6,36,5,3,18],cat:"Cyber Threats"},
-  {kw:"Remote Work Cyber Security Risks",url:"https://www.fortinet.com/resources/cyberglossary/work-from-home-cybersecurity-risksWork From Home Cybersecurity",sv:40,kd:40,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:false,trend:[5,7,2,7,8,8,8,8,3,3,3,5,5,4,5,4,4,4,4,4,101,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1],cat:"Cyber Threats"},
-  {kw:"What Is Deepfake",url:"https://www.fortinet.com/resources/cyberglossary/deepfakeWhat Is Deepfake",sv:2400,kd:72,wk44:8,wk45:7,wk46:10,wk47:8,wk48:9,aio:false,trend:[3,3,1,2,3,4,3,3,2,6,3,5,4,3,5,4,6,4,5,5,6,7,6,4,4,5,6,9,8,29,33,44,43,46,29,21,10,8,9,8,8,6,8,8,7,10,8,9],cat:"Cyber Threats"},
-  {kw:"Critical Infrastructure Protection",url:"https://www.fortinet.com/resources/cyberglossary/critical-infrastructure-protectionCritical Infrastructure Protection",sv:4400,kd:46,wk44:4,wk45:3,wk46:3,wk47:2,wk48:3,aio:true,trend:[1,1,1,6,6,6,6,6,5,6,2,2,2,3,5,3,2,3,2,2,2,3,2,3,3,3,3,4,4,6,10,9,6,9,8,9,3,3,2,3,3,3,2,4,3,3,2,3],cat:"OT Security"},
-  {kw:"Watering Hole Attack",url:"https://www.fortinet.com/resources/cyberglossary/watering-hole-attackWatering Hole Attack",sv:1900,kd:49,wk44:2,wk45:2,wk46:2,wk47:2,wk48:3,aio:false,trend:[3,2,2,2,2,2,3,3,3,3,3,3,2,2,3,2,3,3,3,2,2,2,2,2,2,2,2,2,2,8,2,2,10,3,3,2,2,2,2,1,2,2,2,2,2,2,2,3],cat:"Cyber Threats"},
-  {kw:"Rootkit",url:"https://www.fortinet.com/resources/cyberglossary/rootkitRootkit",sv:5400,kd:51,wk44:2,wk45:2,wk46:2,wk47:3,wk48:1,aio:false,trend:[2,2,4,4,3,3,2,3,3,2,3,2,2,2,2,2,3,3,3,2,3,3,2,2,2,2,3,2,2,12,13,14,13,12,14,11,3,3,2,2,2,2,2,2,2,2,3,1],cat:"Cyber Threats"},
-  {kw:"OIDC",url:"https://www.fortinet.com/resources/cyberglossary/oidcOidc",sv:9900,kd:55,wk44:11,wk45:18,wk46:14,wk47:9,wk48:8,aio:false,trend:[7,3,4,5,3,4,3,4,5,6,7,5,6,8,4,7,10,10,3,7,9,15,12,8,6,14,11,16,16,9,6,9,9,68,68,68,18,19,17,14,13,17,13,11,18,14,9,8],cat:"Access Control"},
-  {kw:"Intrusion Detection System",url:"https://www.fortinet.com/resources/cyberglossary/intrusion-detection-systemIntrusion Detection System",sv:5400,kd:57,wk44:11,wk45:13,wk46:13,wk47:12,wk48:13,aio:false,trend:[4,11,12,13,14,14,11,10,8,6,8,7,10,6,3,6,5,8,11,16,8,9,10,12,11,11,13,15,13,8,8,8,9,9,8,9,11,11,8,18,19,18,16,11,13,13,12,13],cat:"Network Security"},
-  {kw:"Heuristic Analysis",url:"https://www.fortinet.com/resources/cyberglossary/heuristic-analysisHeuristic Analysis",sv:720,kd:44,wk44:1,wk45:7,wk46:6,wk47:6,wk48:4,aio:false,trend:[8,3,8,2,6,3,1,3,9,6,6,3,6,2,8,6,3,6,6,4,7,6,5,6,6,6,8,7,5,2,6,7,5,3,7,7,7,6,2,4,4,3,3,1,7,6,6,4],cat:"Cyber Security"},
-  {kw:"Serverless Computing",url:"https://www.fortinet.com/resources/cyberglossary/serverless-computingServerless Computing",sv:4400,kd:71,wk44:21,wk45:24,wk46:25,wk47:30,wk48:32,aio:false,trend:[10,11,12,13,13,12,11,11,10,13,9,12,12,9,3,12,13,13,13,12,3,14,13,16,14,15,19,27,23,8,9,8,9,9,10,7,30,27,28,25,26,31,30,21,24,25,30,32],cat:"Cloud Security"},
-  {kw:"Hacktivism",url:"https://www.fortinet.com/resources/cyberglossary/what-is-hacktivismHacktivism",sv:1900,kd:49,wk44:3,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[2,3,2,3,4,4,3,2,3,3,3,3,3,2,6,2,2,3,2,3,2,5,3,5,5,4,4,5,3,5,12,14,15,11,11,15,2,2,4,3,3,3,2,3,2,2,2,2],cat:"Cyber Threats"},
-  {kw:"Types Of Phishing Attacks",url:"https://www.fortinet.com/resources/cyberglossary/types-of-phishing-attacksTypes Of Phishing Attacks",sv:1000,kd:44,wk44:1,wk45:1,wk46:1,wk47:1,wk48:2,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,null,3,4,3,3,2,2,1,1,1,1,2,1,1,1,1,1,2],cat:"Cyber Threats"},
-  {kw:"Election Security",url:"https://www.fortinet.com/resources/cyberglossary/election-securityElection Security",sv:880,kd:57,wk44:10,wk45:9,wk46:9,wk47:8,wk48:9,aio:false,trend:[7,6,7,7,9,8,9,9,9,8,7,9,7,9,9,8,3,6,6,6,8,7,8,7,8,8,9,9,9,10,9,9,11,12,8,10,9,9,10,10,10,10,10,10,9,9,8,9],cat:"Cyber Threats"},
-  {kw:"ARP",url:"https://www.fortinet.com/resources/cyberglossary/what-is-arpArp",sv:90500,kd:63,wk44:6,wk45:5,wk46:5,wk47:6,wk48:6,aio:true,trend:[6,6,6,6,5,4,5,5,5,5,4,4,6,5,4,6,6,6,5,5,6,5,6,6,7,6,6,6,6,3,3,2,4,4,4,4,6,6,6,6,6,7,6,6,5,5,6,6],cat:"Cyber Threats"},
-  {kw:"Supply Chain Attacks",url:"https://www.fortinet.com/resources/cyberglossary/supply-chain-attacksSupply ChAIn Attacks",sv:720,kd:52,wk44:17,wk45:8,wk46:9,wk47:7,wk48:7,aio:false,trend:[9,10,11,11,11,11,11,8,6,9,8,8,9,11,10,11,13,13,13,20,15,19,18,23,19,19,20,21,21,4,5,5,5,6,4,4,16,15,16,8,9,20,20,17,8,9,7,7],cat:"Cyber Threats"},
-  {kw:"Emailsecurity Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/email-security-best-practicesEmAIl Security Best Practices",sv:590,kd:15,wk44:1,wk45:1,wk46:1,wk47:1,wk48:5,aio:false,trend:[10,9,6,9,10,10,2,3,3,2,2,2,3,2,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5],cat:"Email Security"},
-  {kw:"White Hat Hacking",url:"https://www.fortinet.com/resources/cyberglossary/whitehat-securityWhite Hat Hacker",sv:4400,kd:48,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[2,4,5,6,2,2,2,2,4,5,5,4,2,4,2,2,2,5,5,4,5,4,4,3,3,5,3,4,3,5,3,10,10,10,10,10,3,3,4,3,3,2,4,2,2,2,2,2],cat:"Cyber Security"},
-  {kw:"What Is DDOS Attack",url:"https://www.fortinet.com/resources/cyberglossary/ddos-attackWhat Is Ddos Attack",sv:2900,kd:73,wk44:6,wk45:7,wk46:7,wk47:8,wk48:8,aio:false,trend:[8,8,6,9,9,8,5,8,2,2,6,3,2,3,2,4,4,6,11,8,6,5,7,7,5,6,12,26,11,12,9,23,22,14,12,17,6,7,6,4,4,6,5,6,7,7,8,8],cat:"Cyber Threats"},
-  {kw:"Recent Cyber Attacks",url:"https://www.fortinet.com/resources/cyberglossary/recent-cyber-attacksRecent Cyber Attacks",sv:3600,kd:61,wk44:2,wk45:2,wk46:2,wk47:5,wk48:4,aio:false,trend:[8,8,4,6,3,4,3,2,3,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,29,28,31,27,2,2,2,2,2,2,3,2,2,2,5,4],cat:"Cyber Security"},
-  {kw:"Remote Access VPN",url:"https://www.fortinet.com/resources/cyberglossary/remote-access-vpnRemote Access VPN",sv:5400,kd:60,wk44:8,wk45:4,wk46:5,wk47:6,wk48:3,aio:true,trend:[4,2,6,7,9,6,2,3,3,2,2,4,16,3,2,2,2,2,3,3,2,2,3,3,2,2,2,3,3,7,12,4,12,11,9,7,7,3,4,8,7,5,2,8,4,5,6,3],cat:"VPN"},
-  {kw:"Fisma",url:"https://www.fortinet.com/resources/cyberglossary/fisma-and-fisma-complianceFisma",sv:6600,kd:57,wk44:8,wk45:7,wk46:8,wk47:8,wk48:7,aio:false,trend:[3,5,2,2,2,5,3,4,6,7,6,6,3,9,8,6,8,7,7,8,8,8,8,8,8,8,8,6,3,8,9,8,8,1,1,1,8,5,8,7,7,8,8,8,7,8,8,7],cat:"Cyber Compliance"},
-  {kw:"How To Detect Keylogger",url:"https://www.fortinet.com/resources/cyberglossary/how-to-detect-keylogger-on-phoneHow To Detect Keylogger",sv:320,kd:39,wk44:11,wk45:8,wk46:8,wk47:7,wk48:6,aio:false,trend:[11,10,9,7,11,9,9,9,9,5,4,9,10,6,3,7,12,10,11,11,7,7,2,9,11,7,7,11,10,19,22,23,28,23,25,29,12,8,11,11,11,11,13,11,8,8,7,6],cat:"Cyber Threats"},
-  {kw:"Network Segmentation",url:"https://www.fortinet.com/resources/cyberglossary/network-segmentationNetwork Segmentation",sv:2900,kd:45,wk44:5,wk45:4,wk46:5,wk47:4,wk48:5,aio:true,trend:[10,11,9,10,14,13,8,7,8,3,4,6,8,7,2,5,6,3,3,3,5,6,7,8,7,3,6,5,5,2,2,2,2,3,3,2,6,6,7,6,6,6,4,5,4,5,4,5],cat:"Network Security"},
-  {kw:"Intrusion Prevention System",url:"https://www.fortinet.com/resources/cyberglossary/what-is-an-ipsIntrusion Prevention System",sv:9900,kd:65,wk44:5,wk45:7,wk46:6,wk47:6,wk48:7,aio:true,trend:[15,15,14,17,18,11,8,6,7,6,6,6,8,9,7,7,7,7,8,6,6,8,7,10,11,11,12,11,9,3,4,6,2,3,4,2,10,9,7,7,8,6,6,5,7,6,6,7],cat:"Network Security"},
-  {kw:"SIEM",url:"https://www.fortinet.com/resources/cyberglossary/what-is-siemWhat Is Siem",sv:2900,kd:58,wk44:20,wk45:21,wk46:22,wk47:25,wk48:29,aio:false,trend:[16,13,15,15,14,19,13,5,9,5,6,9,8,10,8,8,10,10,10,11,11,11,11,16,30,37,16,40,36,10,10,6,7,10,9,9,19,27,36,30,30,30,24,20,21,22,25,29],cat:"SecOps"},
-  {kw:"XDR",url:"https://www.fortinet.com/resources/cyberglossary/what-is-XDRXDR",sv:6600,kd:58,wk44:8,wk45:8,wk46:8,wk47:8,wk48:8,aio:false,trend:[9,9,5,9,11,15,13,15,9,6,7,6,12,5,5,7,7,5,6,7,8,8,7,5,6,11,11,13,12,11,11,11,9,9,11,5,7,7,7,7,7,9,9,8,8,8,8,8],cat:"Endpoint Security"},
-  {kw:"VPN Routers",url:"https://www.fortinet.com/resources/cyberglossary/vpn-routersVPN Routers",sv:480,kd:36,wk44:5,wk45:9,wk46:2,wk47:3,wk48:5,aio:true,trend:[7,8,2,5,5,4,2,4,3,3,7,7,8,8,7,5,5,5,5,7,3,4,3,7,5,6,7,7,7,7,8,8,10,9,8,9,4,2,4,1,2,6,10,5,9,2,3,5],cat:"VPN"},
-  {kw:"Clickjacking",url:"https://www.fortinet.com/resources/cyberglossary/clickjackingClickjacking",sv:1600,kd:48,wk44:11,wk45:11,wk46:11,wk47:10,wk48:10,aio:false,trend:[9,11,11,10,10,11,9,9,10,8,8,10,6,9,5,8,10,10,11,12,11,11,12,11,11,11,12,13,12,11,12,13,11,15,13,12,12,12,15,12,12,10,10,11,11,11,10,10],cat:"Cyber Threats"},
-  {kw:"Bring Your Own Device",url:"https://www.fortinet.com/resources/cyberglossary/byodBring Your Own Device",sv:2400,kd:59,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[5,10,7,7,8,11,9,6,7,8,7,8,8,7,9,8,9,11,10,13,24,23,30,17,48,10,5,21,13,28,27,28,28,26,25,26,68,6,6,7,101,101,101,101,101,101,101,101],cat:"Cyber Security"},
-  {kw:"Cross Site Scripting",url:"https://www.fortinet.com/resources/cyberglossary/cross-site-scriptingCross Site Scripting",sv:5400,kd:71,wk44:9,wk45:8,wk46:8,wk47:7,wk48:9,aio:false,trend:[6,6,5,6,6,7,6,4,3,6,3,7,7,5,9,7,6,6,6,6,5,6,6,6,7,6,6,6,6,10,20,14,9,27,17,21,9,9,8,7,7,7,7,9,8,8,7,9],cat:"Cyber Threats"},
-  {kw:"Fast Flux Networks",url:"https://www.fortinet.com/resources/cyberglossary/fast-flux-networksFast Flux Networks",sv:20,kd:50,wk44:3,wk45:3,wk46:2,wk47:1,wk48:1,aio:false,trend:[2,2,1,2,2,2,2,2,3,2,1,2,2,2,5,2,2,2,2,2,2,2,2,2,2,3,3,3,2,12,12,12,12,12,12,12,3,2,2,3,3,3,3,3,3,2,1,1],cat:"Cyber Threats"},
-  {kw:"Phishing",url:"https://www.fortinet.com/resources/cyberglossary/phishingPhishing",sv:49500,kd:98,wk44:18,wk45:13,wk46:22,wk47:22,wk48:24,aio:false,trend:[7,8,15,9,12,17,9,14,10,11,10,7,7,11,8,8,10,10,9,5,11,9,9,9,7,9,8,9,8,22,19,15,32,35,29,30,8,7,8,7,8,16,16,18,13,22,22,24],cat:"Cyber Threats"},
-  {kw:"Malware",url:"https://www.fortinet.com/resources/cyberglossary/malwareMalware",sv:40500,kd:84,wk44:13,wk45:11,wk46:12,wk47:10,wk48:9,aio:false,trend:[8,8,8,9,10,9,9,6,6,8,6,8,9,9,17,7,5,9,11,9,4,7,12,9,10,12,9,9,6,7,9,8,9,10,10,11,19,13,10,12,12,14,10,13,11,12,10,9],cat:"Cyber Threats"},
-  {kw:"Unified Endpoint Management",url:"https://www.fortinet.com/resources/cyberglossary/unified-endpoint-management-uemUnified Endpoint Management",sv:1300,kd:43,wk44:8,wk45:7,wk46:8,wk47:8,wk48:4,aio:false,trend:[9,13,12,11,14,13,9,5,5,5,6,6,5,4,5,4,3,4,4,4,3,6,4,4,3,2,3,3,3,5,8,4,5,3,4,2,2,3,5,6,5,8,10,8,7,8,8,4],cat:"Endpoint Security"},
-  {kw:"Man In The Middle Attack",url:"https://www.fortinet.com/resources/cyberglossary/man-in-the-middle-attackMan In The Middle Attack",sv:5400,kd:71,wk44:6,wk45:6,wk46:6,wk47:5,wk48:4,aio:false,trend:[11,10,11,12,12,13,9,6,6,6,6,5,4,6,8,8,6,6,8,8,7,9,9,12,11,11,11,11,9,24,23,26,27,25,26,29,8,7,7,7,7,8,9,6,6,6,5,4],cat:"Cyber Threats"},
-  {kw:"Cyber Insurance",url:"https://www.fortinet.com/resources/cyberglossary/cyber-insuranceCyber Insurance",sv:9900,kd:61,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[4,4,3,2,3,3,3,3,3,4,3,3,2,2,6,2,2,3,2,2,3,2,2,3,2,2,2,3,3,4,7,2,2,2,2,2,4,3,3,3,3,2,3,2,2,2,2,2],cat:"Cyber Security"},
-  {kw:"Bloatware",url:"https://www.fortinet.com/resources/cyberglossary/bloatwareBloatware",sv:4400,kd:51,wk44:3,wk45:3,wk46:3,wk47:3,wk48:3,aio:true,trend:[2,2,1,2,2,1,1,2,3,3,2,2,2,2,3,3,2,4,3,3,3,5,4,3,4,4,3,3,3,29,30,32,29,30,30,29,5,3,2,3,3,3,3,3,3,3,3,3],cat:"Cyber Threats"},
-  {kw:"What Is Two Factor Authentication",url:"https://www.fortinet.com/resources/cyberglossary/two-factor-authenticationWhat Is Two Factor Authentication",sv:6600,kd:72,wk44:9,wk45:6,wk46:6,wk47:8,wk48:9,aio:false,trend:[10,9,9,12,11,9,10,10,9,10,10,10,8,9,9,11,10,10,11,10,9,10,11,10,10,10,10,11,8,4,4,3,4,4,5,7,11,10,9,12,12,12,10,9,6,6,8,9],cat:"Access Control"},
-  {kw:"Black Hat Security",url:"https://www.fortinet.com/resources/cyberglossary/black-hat-securityBlack Hat Security",sv:110,kd:52,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[7,6,8,8,8,8,4,5,5,5,5,5,4,7,5,7,7,6,6,11,15,15,15,15,5,11,11,11,11,11,6,9,9,9,9,10,12,4,8,10,11,8,1,1,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"DHCP",url:"https://www.fortinet.com/resources/cyberglossary/dynamic-host-configuration-protocol-dhcpWhat Is Dhcp",sv:8100,kd:47,wk44:8,wk45:9,wk46:8,wk47:7,wk48:6,aio:false,trend:[6,7,8,8,8,9,8,5,6,3,4,4,5,5,2,6,4,5,5,6,4,5,5,4,8,9,5,11,9,12,11,8,11,9,9,16,7,8,8,7,7,9,7,8,9,8,7,6],cat:"Network Security"},
-  {kw:"Machine Learning",url:"https://www.fortinet.com/resources/cyberglossary/what-is-machine-learningMachine Learning",sv:60500,kd:93,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[6,2,1,1,1,1,1,1,5,10,1,1,2,7,3,1,1,1,1,1,1,1,1,101,101,101,101,101,101,101,101,101,1,1,1,1,1,1,101,101,101,9,101,101,101,101,101,101],cat:"Cyber Security"},
-  {kw:"Cyber Threat Intelligence",url:"https://www.fortinet.com/resources/cyberglossary/cyber-threat-intelligenceCyber Threat Intelligence",sv:3600,kd:52,wk44:11,wk45:15,wk46:15,wk47:18,wk48:15,aio:false,trend:[15,18,15,19,19,20,19,13,13,10,7,8,11,12,7,19,16,20,19,14,8,13,18,19,23,26,28,25,24,3,3,4,3,3,2,3,26,20,8,7,7,25,13,11,15,15,18,15],cat:"Cyber Threats"},
-  {kw:"What Is A Qr Code",url:"https://www.fortinet.com/resources/cyberglossary/what-is-a-qr-codeWhat Is A Qr Code",sv:5400,kd:48,wk44:3,wk45:3,wk46:2,wk47:2,wk48:2,aio:true,trend:[2,2,2,2,2,2,2,2,2,3,4,3,3,3,2,4,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,2,3,2,2,3,3,3,3,3,3,3,3,3,2,2,2],cat:"Cyber Security"},
-  {kw:"Simple Network Management Protocol",url:"https://www.fortinet.com/resources/cyberglossary/simple-network-management-protocolSimple Network Management Protocol",sv:4400,kd:38,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[5,6,6,6,4,5,6,4,4,3,4,3,3,3,2,2,2,3,4,3,4,4,4,4,4,4,4,4,3,3,4,6,2,3,4,2,3,3,2,2,2,2,1,1,1,1,1,1],cat:"Network Security"},
-  {kw:"Federated Identity",url:"https://www.fortinet.com/resources/cyberglossary/federated-identityFederated Identity",sv:880,kd:49,wk44:6,wk45:10,wk46:11,wk47:5,wk48:9,aio:false,trend:[13,10,6,8,9,7,8,9,7,8,6,4,5,7,5,9,8,9,7,5,8,7,3,7,10,9,10,10,10,13,14,19,15,14,15,12,8,7,7,3,4,8,8,6,10,11,5,9],cat:"Access Control"},
-  {kw:"Ransomware",url:"https://www.fortinet.com/resources/cyberglossary/ransomwareRansomware",sv:33100,kd:84,wk44:9,wk45:9,wk46:9,wk47:8,wk48:8,aio:false,trend:[6,6,7,5,4,6,6,6,7,6,5,5,5,6,5,4,2,3,6,6,7,8,6,8,8,7,8,8,8,9,7,11,11,10,16,13,8,9,7,7,7,8,7,9,9,9,8,8],cat:"Cyber Threats"},
-  {kw:"SOC",url:"https://www.fortinet.com/resources/cyberglossary/what-is-socSOC",sv:40500,kd:73,wk44:9,wk45:29,wk46:21,wk47:17,wk48:22,aio:false,trend:[8,11,7,5,6,11,8,6,10,10,7,7,7,4,6,4,7,17,10,16,16,17,6,8,14,8,6,16,13,3,2,5,4,4,2,3,18,18,23,13,11,27,25,9,29,21,17,22],cat:"SecOps"},
-  {kw:"Wannacry",url:"https://www.fortinet.com/resources/cyberglossary/wannacry-ransomware-attackWannacry",sv:4400,kd:68,wk44:10,wk45:9,wk46:8,wk47:8,wk48:9,aio:false,trend:[7,7,7,8,9,8,8,8,9,9,6,7,8,7,12,12,11,12,11,8,12,11,12,15,14,11,12,12,11,6,5,6,5,6,6,5,13,12,13,8,8,11,11,10,9,8,8,9],cat:"Cyber Threats"},
-  {kw:"CI/CD Pipelines",url:"https://www.fortinet.com/resources/cyberglossary/ci-cd-pipelineCi/Cd Pipelines",sv:3600,kd:57,wk44:23,wk45:25,wk46:25,wk47:30,wk48:42,aio:false,trend:[19,19,19,20,17,16,15,9,6,4,3,5,3,3,3,3,3,23,11,14,2,10,5,2,2,2,2,14,13,12,12,11,11,12,12,12,23,67,99,2,25,101,22,23,25,25,30,42],cat:"Cyber Security"},
-  {kw:"How To Pick A Wifi Router",url:"https://www.fortinet.com/resources/cyberglossary/how-to-pick-a-work-from-home-wi-fi-routerHow To Pick A Wifi Router",sv:90,kd:38,wk44:2,wk45:101,wk46:101,wk47:101,wk48:6,aio:false,trend:[9,11,1,10,5,5,5,5,5,9,11,6,6,8,9,7,10,11,8,7,10,8,8,8,8,8,8,8,8,10,14,7,7,15,10,7,7,5,9,9,7,7,7,2,101,101,101,6],cat:"Network Security"},
-  {kw:"Mitre ATT&CK",url:"https://www.fortinet.com/resources/cyberglossary/mitre-attckMitre Att&Ck",sv:5400,kd:56,wk44:22,wk45:26,wk46:23,wk47:22,wk48:26,aio:false,trend:[10,9,10,10,9,14,11,12,10,13,15,8,7,7,6,11,13,16,15,16,15,22,24,21,27,26,21,21,21,20,20,25,26,25,26,29,31,27,26,25,25,24,28,22,26,23,22,26],cat:"Network Security"},
-  {kw:"What Is 5G?",url:"https://www.fortinet.com/resources/cyberglossary/what-is-5gWhat Is 5G?",sv:135000,kd:68,wk44:1,wk45:2,wk46:3,wk47:13,wk48:15,aio:false,trend:[9,9,9,11,10,7,4,3,2,2,5,7,7,6,7,3,1,1,2,4,2,5,8,6,6,8,8,7,6,16,17,17,15,15,15,18,10,7,8,7,6,1,1,1,2,3,13,15],cat:"Network Security"},
-  {kw:"Virtual Desktop Infrastructure",url:"https://www.fortinet.com/resources/cyberglossary/virtual-desktop-infrastructure-vdiVirtual Desktop Infrastructure",sv:1900,kd:40,wk44:30,wk45:28,wk46:28,wk47:28,wk48:28,aio:false,trend:[6,7,17,20,10,19,15,15,23,19,16,19,15,9,9,19,21,27,28,22,22,25,24,20,27,31,29,31,24,7,7,6,5,2,18,15,29,28,28,27,31,29,24,30,28,28,28,28],cat:"Cyber Security"},
-  {kw:"What Is A VPN",url:"https://www.fortinet.com/resources/cyberglossary/what-is-a-vpnWhat Is A VPN",sv:165000,kd:81,wk44:6,wk45:9,wk46:9,wk47:8,wk48:8,aio:false,trend:[12,11,11,9,10,8,8,7,9,9,6,8,7,7,7,6,6,6,6,4,3,3,4,3,2,2,4,4,4,20,23,24,26,26,27,29,7,6,5,6,6,6,7,6,9,9,8,8],cat:"VPN"},
-  {kw:"Fabric Of Security",url:"https://www.fortinet.com/resources/cyberglossary/fabric-of-securityFabric Of Security",sv:40,kd:31,wk44:5,wk45:5,wk46:5,wk47:2,wk48:5,aio:false,trend:[1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,14,1,7,7,6,5,5,5,2,5],cat:"Cyber Security"},
-  {kw:"Network Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ndrWhat Is Ndr",sv:1300,kd:33,wk44:7,wk45:12,wk46:7,wk47:7,wk48:5,aio:false,trend:[14,14,17,15,13,9,9,4,4,3,2,4,2,4,4,2,2,3,3,3,2,2,3,2,10,9,2,15,11,5,7,6,6,5,4,5,13,12,7,6,7,9,8,7,12,7,7,5],cat:"SecOps"},
-  {kw:"Cyber Physical Systems",url:"https://www.fortinet.com/resources/cyberglossary/cyber-physical-systemsCyber Physical Systems",sv:1300,kd:50,wk44:2,wk45:3,wk46:5,wk47:5,wk48:8,aio:true,trend:[3,3,4,5,2,4,4,4,5,2,4,4,3,3,4,4,5,3,6,5,4,4,7,7,4,6,6,5,3,3,2,5,6,5,4,3,3,3,4,3,4,7,3,2,3,5,5,8],cat:"OT Security"},
-  {kw:"Purdue Model",url:"https://www.fortinet.com/resources/cyberglossary/purdue-modelPurdue Model For Ics\u00a0Security",sv:70,kd:34,wk44:3,wk45:3,wk46:2,wk47:3,wk48:3,aio:true,trend:[5,2,3,3,3,3,3,3,2,2,2,2,3,2,2,2,2,3,2,2,3,3,2,2,2,3,2,3,2,21,25,33,33,30,31,30,2,3,2,3,3,4,4,3,3,2,3,3],cat:"OT Security"},
-  {kw:"What Is Air Gap",url:"https://www.fortinet.com/resources/cyberglossary/what-is-air-gapWhat Is AIr Gap",sv:210,kd:50,wk44:1,wk45:8,wk46:8,wk47:8,wk48:8,aio:false,trend:[11,11,3,8,8,8,8,8,7,7,7,7,7,11,9,11,7,8,9,9,9,9,6,4,14,13,13,13,13,13,15,16,13,16,11,4,11,9,11,6,22,7,23,1,8,8,8,8],cat:"AI Security"},
-  {kw:"Malware Protection",url:"https://www.fortinet.com/resources/cyberglossary/malware-protectionMalware Protection",sv:1830000,kd:62,wk44:17,wk45:13,wk46:13,wk47:11,wk48:11,aio:false,trend:[18,16,21,29,21,16,15,11,11,9,7,5,9,11,9,10,10,10,9,9,9,10,11,10,10,11,17,14,12,10,8,13,12,13,12,11,12,13,12,17,17,13,13,17,13,13,11,11],cat:"Cyber Threats"},
-  {kw:"Browser Security",url:"https://www.fortinet.com/resources/cyberglossary/browser-securityBrowser Security",sv:1000,kd:50,wk44:11,wk45:10,wk46:12,wk47:13,wk48:14,aio:false,trend:[11,11,14,16,8,10,7,8,8,9,5,4,6,4,6,3,5,6,5,8,7,6,3,6,6,6,12,9,7,9,7,11,11,8,16,14,14,14,11,10,11,10,9,11,10,12,13,14],cat:"Endpoint Security"},
-  {kw:"Types Of Malware",url:"https://www.fortinet.com/resources/cyberglossary/types-of-malwareTypes Of Malware",sv:2900,kd:43,wk44:3,wk45:3,wk46:3,wk47:5,wk48:4,aio:false,trend:[3,6,7,8,9,2,4,2,2,3,4,2,2,2,2,3,2,2,2,4,4,2,3,3,2,2,4,4,3,11,11,13,8,16,28,28,3,3,1,1,1,2,2,3,3,3,5,4],cat:"Cyber Threats"},
-  {kw:"Identity As A Service",url:"https://www.fortinet.com/resources/cyberglossary/identity-as-a-serviceIdentity As A Service",sv:880,kd:26,wk44:23,wk45:19,wk46:20,wk47:22,wk48:16,aio:false,trend:[15,9,15,13,13,13,13,11,9,10,4,8,11,12,10,8,13,13,14,14,16,17,15,14,13,15,13,12,12,2,2,1,11,8,5,4,13,12,9,12,12,12,8,23,19,20,22,16],cat:"Endpoint Security"},
-  {kw:"DFIR",url:"https://www.fortinet.com/resources/cyberglossary/dfirDFIR",sv:2900,kd:41,wk44:8,wk45:8,wk46:7,wk47:4,wk48:5,aio:false,trend:[9,11,14,16,25,17,18,2,2,3,3,3,2,4,14,5,4,5,9,13,10,13,5,5,7,6,6,14,11,11,13,10,14,12,11,12,6,5,8,8,7,5,6,8,8,7,4,5],cat:"Network Security"},
-  {kw:"Application Performance Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/application-performance-monitoringApplication Performance Monitoring",sv:6600,kd:54,wk44:15,wk45:13,wk46:17,wk47:24,wk48:23,aio:false,trend:[19,24,19,11,21,16,16,13,11,10,6,9,10,8,3,14,12,13,13,13,15,9,11,14,12,15,17,17,17,6,6,7,7,8,5,5,24,18,18,26,26,27,26,15,13,17,24,23],cat:"Network Security"},
-  {kw:"Soc 1 Compliance",url:"https://www.fortinet.com/resources/cyberglossary/soc1-complianceSOC 1 Compliance",sv:590,kd:21,wk44:2,wk45:1,wk46:3,wk47:2,wk48:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,3,2,1],cat:"Cyber Security"},
-  {kw:"Security Audit",url:"https://www.fortinet.com/resources/cyberglossary/security-auditSecurity Audit",sv:1300,kd:36,wk44:4,wk45:4,wk46:5,wk47:5,wk48:6,aio:true,trend:[2,2,12,12,12,11,9,5,3,3,5,3,8,6,5,4,3,4,3,5,4,6,5,6,5,6,9,7,7,40,46,53,60,60,60,63,4,4,3,3,3,3,3,4,4,5,5,6],cat:"Cyber Compliance"},
-  {kw:"Web Application Security",url:"https://www.fortinet.com/resources/cyberglossary/web-application-securityWeb Application Security",sv:1900,kd:35,wk44:13,wk45:18,wk46:20,wk47:18,wk48:20,aio:false,trend:[14,19,35,18,16,16,16,12,9,3,5,8,4,6,2,7,8,10,21,14,20,8,10,5,5,5,26,27,26,6,2,6,5,9,7,11,25,28,31,18,18,26,22,13,18,20,18,20],cat:"SecOps"},
-  {kw:"Server Virtualization",url:"https://www.fortinet.com/resources/cyberglossary/server-virtualizationServer Virtualization",sv:1600,kd:37,wk44:7,wk45:6,wk46:9,wk47:8,wk48:7,aio:false,trend:[6,4,7,2,4,10,6,4,7,5,5,1,2,2,4,8,8,9,10,9,8,10,5,8,12,17,15,14,6,2,5,3,7,2,8,4,8,8,6,10,10,10,9,7,6,9,8,7],cat:"Network Security"},
-  {kw:"Vulnerability Assessment Tools",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-assessment-toolsVulnerability Assessment Tools",sv:1300,kd:42,wk44:5,wk45:5,wk46:3,wk47:3,wk48:3,aio:false,trend:[12,13,12,16,18,14,9,3,9,12,7,8,11,10,9,9,12,13,12,12,12,9,13,8,10,8,10,12,11,4,7,7,7,10,8,3,10,8,7,7,7,6,7,5,5,3,3,3],cat:"Cyber Threats"},
-  {kw:"Neural Networks",url:"https://www.fortinet.com/resources/cyberglossary/neural-networkNeural Networks",sv:9900,kd:91,wk44:57,wk45:46,wk46:57,wk47:45,wk48:48,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,2,2,2,3,3,1,3,3,2,3,3,3,1,2,1,1,1,101,101,101,101,101,88,2,2,101,101,101,101,64,101,67,57,46,57,45,48],cat:"Data Security"},
-  {kw:"Shor's Algorithm",url:"https://www.fortinet.com/resources/cyberglossary/shors-grovers-algorithmsShor\u2019S And Grover\u2019S Algorithms",sv:3600,kd:67,wk44:2,wk45:10,wk46:10,wk47:7,wk48:10,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,6,6,8,6,10,8,9,6,2,2,3,5,1,2,4,5,2,1,2,10,10,7,10],cat:"Cyber Security"},
-  {kw:"Dark Web Vs Deep Web",url:"https://www.fortinet.com/resources/cyberglossary/dark-vs-deep-webDark Web Vs Deep Web",sv:1000,kd:33,wk44:13,wk45:10,wk46:10,wk47:8,wk48:9,aio:false,trend:[2,2,3,2,2,3,2,3,2,4,5,2,7,4,9,6,6,7,9,8,8,11,10,11,10,10,9,11,11,5,5,5,5,5,5,5,18,12,7,8,9,12,11,13,10,10,8,9],cat:"Cyber Threats"},
-  {kw:"Signs Of Malware",url:"https://www.fortinet.com/resources/cyberglossary/signs-of-malwareSigns Of Malware",sv:260,kd:41,wk44:2,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[3,2,5,3,3,6,6,2,4,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,6,5,2,1,2,1,1,1,1],cat:"Cyber Threats"},
-  {kw:"Vulnerability Management",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-managementVulnerability Management",sv:5400,kd:48,wk44:30,wk45:27,wk46:30,wk47:38,wk48:45,aio:false,trend:[93,93,48,48,48,57,57,57,57,45,44,40,40,45,33,20,19,20,22,22,24,28,24,30,32,37,44,51,47,41,49,53,9,9,9,9,67,63,53,53,54,54,55,30,27,30,38,45],cat:"Cyber Security"},
-  {kw:"Vulnerability Disclosure",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-disclosureVulnerability Disclosure",sv:140,kd:28,wk44:1,wk45:5,wk46:4,wk47:6,wk48:9,aio:false,trend:[1,1,1,4,5,4,5,5,4,6,3,1,1,1,7,2,2,3,2,3,3,5,4,3,7,7,4,3,2,1,4,8,10,8,6,7,5,5,1,2,2,4,4,1,5,4,6,9],cat:"Cyber Security"},
-  {kw:"Virtual Patching",url:"https://www.fortinet.com/resources/cyberglossary/virtual-patchingVirtual Patching",sv:260,kd:31,wk44:2,wk45:1,wk46:1,wk47:2,wk48:5,aio:true,trend:[5,7,7,7,8,8,8,2,2,2,5,8,6,1,7,2,2,11,8,9,4,1,4,6,2,4,5,3,3,3,3,3,5,6,5,2,3,3,1,1,1,2,3,2,1,1,2,5],cat:"OT Security"},
-  {kw:"NERC CIP",url:"https://www.fortinet.com/resources/cyberglossary/nerc-cipNerc Cip",sv:5400,kd:27,wk44:6,wk45:8,wk46:6,wk47:5,wk48:6,aio:true,trend:[2,3,2,2,4,9,3,6,4,4,6,7,4,7,4,4,9,8,5,8,5,5,6,5,5,3,5,5,3,29,29,7,7,9,8,3,6,6,6,5,5,7,6,6,8,6,5,6],cat:"OT Security"},
-  {kw:"Cyber Security Platform",url:"https://www.fortinet.com/resources/cyberglossary/cyber-security-platformCybersecurity Platform",sv:1000,kd:57,wk44:2,wk45:3,wk46:3,wk47:2,wk48:3,aio:true,trend:[6,3,5,4,4,3,3,4,2,2,2,2,2,2,2,2,2,2,1,2,2,1,1,1,1,1,1,1,1,3,3,5,2,3,2,2,2,2,2,1,1,2,2,2,3,3,2,3],cat:"Cyber Security"},
-  {kw:"Compensating Controls",url:"https://www.fortinet.com/resources/cyberglossary/compensating-controlsCompensating Controls",sv:720,kd:22,wk44:2,wk45:2,wk46:1,wk47:1,wk48:1,aio:true,trend:[2,3,2,3,4,5,4,3,1,3,2,2,2,3,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,2,4,5,4,5,2,2,2,1,1,1,2,2,2,1,1,1],cat:"OT Security"},
-  {kw:"Darkside Ransomware",url:"https://www.fortinet.com/resources/cyberglossary/darkside-ransomwareDarkside Ransomware",sv:260,kd:35,wk44:6,wk45:6,wk46:6,wk47:5,wk48:4,aio:false,trend:[7,5,5,5,3,4,4,4,5,3,4,3,3,3,2,2,2,4,4,5,4,4,4,4,4,4,5,5,5,16,18,18,17,16,15,14,5,4,5,1,1,1,6,6,6,6,5,4],cat:"Cyber Security"},
-  {kw:"Rugged Hardware",url:"https://www.fortinet.com/resources/cyberglossary/rugged-hardwareRugged Hardware",sv:50,kd:24,wk44:2,wk45:8,wk46:2,wk47:3,wk48:2,aio:true,trend:[5,7,9,9,9,9,9,9,4,6,7,7,7,7,4,9,9,9,9,3,4,1,1,4,4,3,3,3,3,13,16,12,17,17,16,6,9,9,6,5,2,6,19,2,8,2,3,2],cat:"OT Security"},
-  {kw:"Identity Based Attacks",url:"https://www.fortinet.com/resources/cyberglossary/identity-based-attacksIdentity-Based Attacks",sv:110,kd:25,wk44:7,wk45:7,wk46:6,wk47:4,wk48:5,aio:false,trend:[11,12,11,11,11,7,7,10,10,10,10,12,11,11,5,5,5,5,5,4,4,6,7,7,9,10,9,9,9,5,5,5,5,5,5,3,7,7,6,6,6,7,7,7,7,6,4,5],cat:"Cyber Security"},
-  {kw:"Enterprise VPN Solutions",url:"https://www.fortinet.com/resources/cyberglossary/enterprise-vpn-solutionsEnterprise VPN Solutions",sv:390,kd:50,wk44:6,wk45:5,wk46:6,wk47:2,wk48:2,aio:false,trend:[8,5,4,4,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,3,20,25,29,23,10,6,8,4,3,3,2,2,6,4,6,5,6,2,2],cat:"VPN"},
-  {kw:"Waf Owasp Top 10",url:"https://www.fortinet.com/resources/cyberglossary/owasp-web-application-firewallWeb Application Firewall Protection",sv:110,kd:58,wk44:26,wk45:8,wk46:7,wk47:8,wk48:19,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,23,25,29,29,11,11,11,11,12,12,11,7,3,4,4,3,4,5,26,8,7,8,19],cat:"NGFW"},
-  {kw:"Virtual Machine",url:"https://www.fortinet.com/resources/cyberglossary/virtual-machinesVirtual Machine",sv:40500,kd:69,wk44:29,wk45:49,wk46:35,wk47:24,wk48:101,aio:false,trend:[101,101,32,37,37,32,36,16,14,7,4,5,6,4,7,19,10,20,20,24,3,9,7,4,14,1,2,5,3,48,47,45,45,47,48,55,30,9,9,9,25,48,46,29,49,35,24,101],cat:"Cloud Security"},
-  {kw:"Agent Vs Agentless Security",url:"https://www.fortinet.com/resources/cyberglossary/agent-vs-agentless-securityAgent Vs Agentless Security",sv:90,kd:8,wk44:4,wk45:4,wk46:1,wk47:1,wk48:1,aio:true,trend:[101,null,null,3,3,4,4,6,6,6,6,1,1,1,1,5,1,1,2,4,3,4,4,3,3,3,4,3,3,9,10,11,11,11,12,12,5,3,5,5,5,4,5,4,4,1,1,1],cat:"Cloud Security"},
-  {kw:"Behavioral Analytics",url:"https://www.fortinet.com/resources/cyberglossary/behavioral-analyticsBehavioral Analytics",sv:1000,kd:41,wk44:11,wk45:17,wk46:18,wk47:19,wk48:15,aio:false,trend:[101,null,null,7,7,10,8,5,5,5,5,6,7,9,12,15,15,17,12,9,11,15,16,16,13,17,18,19,18,13,12,13,10,11,13,14,14,14,13,13,13,14,14,11,17,18,19,15],cat:"Data Security"},
-  {kw:"CI/CD",url:"https://www.fortinet.com/resources/cyberglossary/ci-cdCI CD",sv:9900,kd:63,wk44:6,wk45:5,wk46:7,wk47:4,wk48:5,aio:false,trend:[101,null,null,11,15,24,16,8,5,4,5,4,8,4,4,6,10,17,11,9,8,9,12,13,9,9,18,15,13,13,13,11,14,13,12,7,13,9,6,4,4,8,6,6,5,7,4,5],cat:"Cyber Security"},
-  {kw:"CSPM Vs DSPM",url:"https://www.fortinet.com/resources/cyberglossary/cspm-vs-dspmCspm Vs DSPM",sv:320,kd:14,wk44:6,wk45:8,wk46:9,wk47:3,wk48:4,aio:true,trend:[101,null,null,15,14,14,10,13,5,3,8,6,9,5,4,3,13,5,3,4,2,6,4,4,8,1,2,10,10,4,5,5,5,5,4,5,5,5,6,4,4,4,2,6,8,9,3,4],cat:"Data Security"},
-  {kw:"CTEM",url:"https://www.fortinet.com/resources/cyberglossary/ctemCtem",sv:1600,kd:29,wk44:7,wk45:5,wk46:5,wk47:4,wk48:3,aio:false,trend:[101,null,null,5,4,9,5,6,6,11,16,6,5,11,9,10,8,13,15,19,16,14,19,17,23,21,22,26,24,35,33,31,20,18,21,18,17,7,7,6,6,6,10,7,5,5,4,3],cat:"Data Security"},
-  {kw:"Data Discovery",url:"https://www.fortinet.com/resources/cyberglossary/data-discoveryData Discovery",sv:1900,kd:30,wk44:57,wk45:66,wk46:66,wk47:21,wk48:46,aio:false,trend:[101,null,null,53,54,51,52,54,67,45,59,52,54,53,54,53,87,81,76,78,78,57,58,58,58,58,48,48,48,79,2,2,72,2,78,51,23,30,21,51,51,50,52,57,66,66,21,46],cat:"Data Security"},
-  {kw:"Data Matching",url:"https://www.fortinet.com/resources/cyberglossary/data-matchingData Matching",sv:1300,kd:15,wk44:11,wk45:9,wk46:10,wk47:11,wk48:12,aio:false,trend:[101,null,null,11,11,12,9,9,11,10,6,8,9,5,6,11,8,8,7,7,7,7,8,7,9,10,9,8,8,3,4,4,4,2,4,3,10,11,10,9,9,11,10,11,9,10,11,12],cat:"Data Security"},
-  {kw:"Data Protection",url:"https://www.fortinet.com/resources/cyberglossary/data-protectionData Protection",sv:6600,kd:50,wk44:14,wk45:12,wk46:11,wk47:9,wk48:9,aio:false,trend:[101,null,null,1,1,1,1,1,1,1,1,2,4,4,4,8,9,20,19,15,9,12,12,12,13,14,11,11,10,10,12,3,3,3,2,2,14,14,14,15,15,13,14,14,12,11,9,9],cat:"Data Security"},
-  {kw:"DCAP",url:"https://www.fortinet.com/resources/cyberglossary/dcapDcap",sv:3600,kd:41,wk44:26,wk45:31,wk46:27,wk47:32,wk48:39,aio:false,trend:[101,null,null,101,101,101,101,101,101,101,101,2,2,2,2,2,5,6,6,8,8,4,4,8,7,7,3,101,101,101,101,101,20,20,2,2,22,8,8,7,17,16,20,26,31,27,32,39],cat:"Data Security"},
-  {kw:"Device Control",url:"https://www.fortinet.com/resources/cyberglossary/device-controlDevice Control",sv:720,kd:30,wk44:4,wk45:4,wk46:5,wk47:4,wk48:5,aio:false,trend:[101,null,null,2,6,6,4,5,6,3,3,4,2,3,1,1,2,4,4,4,4,4,3,4,5,5,4,5,5,42,38,44,43,44,43,45,5,5,5,4,4,5,5,4,4,5,4,5],cat:"Data Security"},
-  {kw:"Digital Operational Resilience Act",url:"https://www.fortinet.com/resources/cyberglossary/digital-operational-resilience-act-doraDigital Operational Resilience Act",sv:140,kd:51,wk44:29,wk45:20,wk46:30,wk47:25,wk48:15,aio:false,trend:[101,null,null,101,101,17,21,8,20,23,19,18,20,19,16,16,16,16,27,15,16,19,18,21,19,36,30,43,31,14,17,16,15,17,21,16,17,19,18,33,18,12,24,29,20,30,25,15],cat:"Cyber Compliance"},
-  {kw:"DLP Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/dlp-monitoringDLP Monitoring",sv:110,kd:27,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:true,trend:[101,null,null,2,2,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1],cat:"Data Security"},
-  {kw:"DLP Policy",url:"https://www.fortinet.com/resources/cyberglossary/dlp-policyDLP Policy",sv:720,kd:21,wk44:2,wk45:2,wk46:2,wk47:3,wk48:3,aio:true,trend:[101,null,null,7,7,7,7,8,8,7,6,8,2,6,8,6,2,6,5,5,6,5,5,3,5,4,3,2,2,16,14,16,12,7,9,9,3,2,2,2,2,2,2,2,2,2,3,3],cat:"Data Security"},
-  {kw:"DLP As A Service",url:"https://www.fortinet.com/resources/cyberglossary/dlpaas-and-dlp-as-a-managed-serviceDLPaas And DLP As A Managed Service",sv:50,kd:39,wk44:2,wk45:2,wk46:1,wk47:2,wk48:2,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,2,2,1,2,2],cat:"Data Security"},
-  {kw:"File Sharing Security",url:"https://www.fortinet.com/resources/cyberglossary/file-sharing-securityFile Sharing Security",sv:40,kd:25,wk44:1,wk45:1,wk46:2,wk47:2,wk48:2,aio:false,trend:[101,null,null,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,2],cat:"Data Security"},
-  {kw:"GDPR",url:"https://www.fortinet.com/resources/cyberglossary/gdprGdpr",sv:49500,kd:100,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[101,null,null,1,1,13,13,13,13,48,39,39,39,39,39,57,79,79,79,78,1,1,42,42,40,41,40,42,41,71,68,44,2,2,48,1,44,44,42,43,44,101,101,101,101,101,101,101],cat:"Cyber Compliance"},
-  {kw:"Hipaa Compliance",url:"https://www.fortinet.com/resources/cyberglossary/hipaa-complianceHipaa Compliance",sv:22200,kd:76,wk44:16,wk45:16,wk46:17,wk47:18,wk48:15,aio:false,trend:[101,null,null,14,16,18,17,17,5,2,13,14,9,10,10,16,12,15,21,19,18,17,18,18,22,20,19,19,17,16,15,14,14,15,16,13,17,17,16,11,11,14,16,16,16,17,18,15],cat:"Cyber Compliance"},
-  {kw:"Identity Risk",url:"https://www.fortinet.com/resources/cyberglossary/identity-risk-prioritizationIdentity Risk",sv:170,kd:16,wk44:12,wk45:9,wk46:5,wk47:7,wk48:8,aio:false,trend:[101,null,null,5,3,6,4,5,5,4,3,3,3,1,1,1,1,1,1,2,7,5,5,9,9,8,11,14,10,12,13,19,9,10,16,16,22,15,13,13,14,13,12,12,9,5,7,8],cat:"Access Control"},
-  {kw:"Living Off The Land Attack",url:"https://www.fortinet.com/resources/cyberglossary/living-off-the-land-lotlLiving Off The Land Lotl",sv:320,kd:37,wk44:1,wk45:3,wk46:3,wk47:2,wk48:2,aio:false,trend:[101,null,null,4,8,8,8,8,2,4,4,4,2,3,7,3,3,2,2,2,2,2,2,2,3,4,2,4,3,25,29,28,27,24,28,27,4,4,4,4,4,4,3,1,3,3,2,2],cat:"Cyber Threats"},
-  {kw:"National Vulnerability Database",url:"https://www.fortinet.com/resources/cyberglossary/national-vulnerability-database-nvdNational Vulnerability Database Nvd",sv:590,kd:25,wk44:5,wk45:5,wk46:5,wk47:5,wk48:5,aio:false,trend:[101,null,null,3,4,4,4,4,7,3,4,4,4,4,6,8,8,4,5,5,5,5,5,3,4,5,3,6,5,5,5,5,5,5,5,5,5,5,5,6,6,6,5,5,5,5,5,5],cat:"Cyber Security"},
-  {kw:"Network DLP",url:"https://www.fortinet.com/resources/cyberglossary/network-dlpNetwork DLP",sv:320,kd:23,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
-  {kw:"Private 5G Warehousing",url:"https://www.fortinet.com/resources/cyberglossary/private-5g-warehousingPrivate 5G Warehousing",sv:0,kd:6,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[101,null,null,3,3,3,2,2,1,3,2,1,1,2,3,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"OT Security"},
-  {kw:"SAAS Security",url:"https://www.fortinet.com/resources/cyberglossary/saas-securitySAAS Security",sv:1600,kd:40,wk44:12,wk45:10,wk46:13,wk47:10,wk48:10,aio:false,trend:[101,null,null,22,18,30,17,14,13,10,9,11,10,10,9,10,11,14,11,10,10,10,10,10,11,11,10,10,9,10,11,10,3,4,3,3,11,9,9,8,9,11,11,12,10,13,10,10],cat:"Cloud Security"},
-  {kw:"Secret Management",url:"https://www.fortinet.com/resources/cyberglossary/secret-managementSecret Management",sv:590,kd:39,wk44:10,wk45:11,wk46:11,wk47:12,wk48:14,aio:false,trend:[101,null,null,42,42,42,8,16,16,16,16,28,28,23,20,25,23,17,17,17,17,17,21,21,24,27,24,14,11,18,27,27,25,27,25,23,24,24,27,9,9,22,18,10,11,11,12,14],cat:"Data Security"},
-  {kw:"Security Misconfiguration",url:"https://www.fortinet.com/resources/cyberglossary/security-misconfigurationSecurity Misconfiguration",sv:720,kd:30,wk44:7,wk45:2,wk46:2,wk47:2,wk48:2,aio:true,trend:[101,null,null,5,4,2,2,3,6,3,2,2,3,6,8,5,4,4,5,5,6,5,8,9,10,9,10,9,8,4,8,10,9,8,7,7,6,6,6,6,6,6,6,7,2,2,2,2],cat:"Cyber Threats"},
-  {kw:"Software Defined Perimeter",url:"https://www.fortinet.com/resources/cyberglossary/what-is-a-software-defined-perimeterSoftware Defined Perimeter",sv:590,kd:27,wk44:7,wk45:1,wk46:7,wk47:5,wk48:5,aio:true,trend:[101,null,null,7,7,6,6,2,3,4,2,5,4,3,3,3,3,3,4,6,5,5,4,4,3,2,6,6,5,5,5,5,6,6,5,7,7,5,8,3,2,7,7,7,1,7,5,5],cat:"Access Control"},
-  {kw:"Threat Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/threat-detection-and-responseThreat Detection And Response",sv:1300,kd:31,wk44:17,wk45:16,wk46:15,wk47:11,wk48:11,aio:false,trend:[101,null,null,3,7,6,6,3,7,6,5,3,6,7,7,8,9,8,9,9,6,8,9,9,9,10,10,10,10,9,10,10,12,13,12,12,12,12,14,17,17,15,14,17,16,15,11,11],cat:"SecOps"},
-  {kw:"Remote Code Execution",url:"https://www.fortinet.com/resources/cyberglossary/remote-code-executionRCE",sv:4400,kd:84,wk44:7,wk45:6,wk46:6,wk47:7,wk48:6,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,6,6,6,6,6,11,8,7,7,7,7,8,8,22,8,7,11,11,7,7,3,3,2,5,4,6,3,6,6,6,5,8,7,6,6,7,6],cat:"Cyber Threats"},
-  {kw:"Data Poisoning",url:"https://www.fortinet.com/resources/cyberglossary/data-poisoningData Poisoning",sv:590,kd:39,wk44:28,wk45:26,wk46:26,wk47:26,wk48:25,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,5,5,4,6,5,5,5,10,19,18,14,18,30,31,29,23,28,28,24,27,27,27,30,24,26,26,26,26,27,27,27,27,28,26,26,26,25],cat:"Cyber Threats"},
-  {kw:"Data Privacy",url:"https://www.fortinet.com/resources/cyberglossary/data-privacyData Privacy",sv:6600,kd:88,wk44:101,wk45:51,wk46:50,wk47:51,wk48:51,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,51,50,51,51],cat:"Data Security"},
-  {kw:"Cloud Migration",url:"https://www.fortinet.com/resources/cyberglossary/cloud-migrationCloud Migration",sv:480,kd:40,wk44:101,wk45:101,wk46:101,wk47:48,wk48:48,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,69,68,81,101,74,84,84,69,101,79,101,101,101,48,48],cat:"Cloud Security"},
-  {kw:"Cloud Workload Security",url:"https://www.fortinet.com/resources/cyberglossary/cloud-workload-securitycloud workload security",sv:480,kd:23,wk44:10,wk45:11,wk46:14,wk47:12,wk48:8,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,7,7,8,6,10,14,12,18,10,5,7,8,8,8,8,9,9,10,10,9,10,10,8,10,10,9,10,10,11,14,12,8],cat:"Cloud Security"},
-  {kw:"Rise Of Cybersecurity Mesh",url:"https://www.fortinet.com/resources/cyberglossary/rise-of-cybersecurity-meshcybersecurity mesh architecture",sv:170,kd:27,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,27,29,29,24,20,19,56,56,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
-  {kw:"SAML",url:"https://www.fortinet.com/resources/cyberglossary/samlSAML",sv:18100,kd:66,wk44:6,wk45:7,wk46:12,wk47:10,wk48:13,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,9,15,14,14,13,16,15,16,16,15,16,21,17,17,17,17,21,21,21,14,16,17,17,14,14,16,16,6,7,12,10,13],cat:"Access Control"},
-  {kw:"NGFW Vs UTM",url:"https://www.fortinet.com/resources/cyberglossary/ngfw-vs-utmNGFW vs UTM",sv:170,kd:7,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"NGFW"},
-  {kw:"Cybersecurity Trends",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-trends-2026Cybersecurity Trends",sv:1300,kd:58,wk44:1,wk45:1,wk46:2,wk47:1,wk48:2,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,2,2,3,5,2,2,2,1,1,1,1,2,2,2,1,2,1,1,2,1,2],cat:"Cyber Security"},
-  {kw:"Cybersecurity Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-best-practicesCybersecurity Best Practices",sv:40500,kd:67,wk44:13,wk45:12,wk46:13,wk47:11,wk48:11,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,18,7,10,12,4,6,6,6,8,9,9,8,10,13,12,13,11,11],cat:"Cyber Security"},
-  {kw:"Mlsecops",url:"https://www.fortinet.com/resources/cyberglossary/what-is-mlsecopsMLOps",sv:100,kd:9,wk44:10,wk45:2,wk46:6,wk47:1,wk48:1,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,15,10,2,6,1,1],cat:"SecOps"},
-  {kw:"Quantum Cryptanalysis",url:"https://www.fortinet.com/resources/cyberglossary/quantum-cryptanalysisQuantum Cryptanalysis",sv:20,kd:30,wk44:7,wk45:10,wk46:6,wk47:8,wk48:11,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,3,4,4,4,4,4,1,1,4,7,13,4,13,7,10,6,8,11],cat:"Quantum Security"},
-  {kw:"Cybersecurity Risks",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-riskCybersecurity Risks",sv:590,kd:54,wk44:5,wk45:4,wk46:2,wk47:9,wk48:18,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,18,18,16,19,6,8,5,5,7,7,5,4,2,9,18],cat:"Cyber Security"},
-  {kw:"Quantum Cryptography",url:"https://www.fortinet.com/resources/cyberglossary/quantum-cryptographyQuantum Cryptography",sv:18100,kd:70,wk44:14,wk45:13,wk46:22,wk47:12,wk48:10,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,65,42,101,101,13,4,28,9,5,11,13,101,20,20,14,13,22,12,10],cat:"Quantum Security"},
-  {kw:"Red Teaming",url:"https://www.fortinet.com/resources/cyberglossary/red-teamingred teaming",sv:6600,kd:60,wk44:4,wk45:10,wk46:12,wk47:5,wk48:7,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,19,17,24,16,16,17,12,10,12,21,5,4,10,12,5,7],cat:"SecOps"},
-  {kw:"Prompt Injection Attack",url:"https://www.fortinet.com/resources/cyberglossary/prompt-injectionPrompt Injection Attack",sv:1000,kd:75,wk44:8,wk45:19,wk46:20,wk47:23,wk48:16,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,17,24,15,18,17,17,25,3,3,13,14,8,19,20,23,16],cat:"Data Security"},
-  {kw:"AI Risk Management",url:"https://www.fortinet.com/resources/cyberglossary/ai-risk-managementai risk management",sv:2800,kd:59,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101],cat:"Cyber Threats"},
-  {kw:"SASE Firewall",url:"https://www.fortinet.com/resources/cyberglossary/saseSASE Firewall",sv:40,kd:65,wk44:1,wk45:4,wk46:1,wk47:1,wk48:1,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,15,1,1,2,2,1,1,1,6,1,1,4,1,1,1],cat:"SASE"},
-  {kw:"Agentic AI",url:"https://www.fortinet.com/resources/cyberglossary/agentic-ai-securityAgentic AI",sv:94000,kd:68,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,4,101,101,101,101,101,101,101,101],cat:"AI Security"},
-  {kw:"Generative AI Security",url:"https://www.fortinet.com/resources/cyberglossary/generative-ai-securityGenerative AI Security",sv:600,kd:16,wk44:9,wk45:13,wk46:13,wk47:11,wk48:14,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,36,101,29,31,9,13,13,11,14],cat:"AI Security"},
-  {kw:"MCP security",url:"https://www.fortinet.com/resources/cyberglossary/mcp-securityMCP security",sv:900,kd:30,wk44:13,wk45:10,wk46:12,wk47:9,wk48:11,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,18,12,13,10,12,9,11],cat:"AI Security"},
-  {kw:"AI agent security",url:"https://www.fortinet.com/resources/cyberglossary/ai-agent-securityAI agent security",sv:1100,kd:21,wk44:16,wk45:17,wk46:20,wk47:19,wk48:14,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,24,16,17,20,19,14],cat:"AI Security"},
-  {kw:"industrial cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/industrial-cybersecurityindustrial cybersecurity",sv:1700,kd:47,wk44:11,wk45:15,wk46:16,wk47:16,wk48:17,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,11,15,16,16,17],cat:"OT Security"},
-  {kw:"Cloud security compliance",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-complianceCloud security compliance",sv:700,kd:15,wk44:101,wk45:7,wk46:7,wk47:8,wk48:9,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,7,7,8,9],cat:"Cloud Security"},
-  {kw:"AI Observability",url:"https://www.fortinet.com/resources/cyberglossary/ai-observabilityAI Observability",sv:1800,kd:38,wk44:101,wk45:34,wk46:24,wk47:36,wk48:35,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,34,24,36,35],cat:"AI Security"},
-  {kw:"Nist ai risk management framework",url:"https://www.fortinet.com/resources/cyberglossary/nist-ai-risk-management-frameworkNist ai risk management framework",sv:4100,kd:62,wk44:101,wk45:101,wk46:24,wk47:17,wk48:56,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,24,17,56],cat:"AI Security"},
-  {kw:"AI SPM",url:"https://www.fortinet.com/resources/cyberglossary/ai-security-posture-managementAI SPM",sv:350,kd:0,wk44:63,wk45:62,wk46:18,wk47:20,wk48:27,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,63,62,18,20,27],cat:"AI Security"},
-  {kw:"harvest now decrypt later",url:"https://www.fortinet.com/resources/cyberglossary/harvest-now-decrypt-later-hndlharvest now decrypt later",sv:320,kd:87,wk44:null,wk45:null,wk46:18,wk47:101,wk48:101,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,18,101,101],cat:"Quantum Security"},
-  {kw:"LLM Security",url:"https://www.fortinet.com/resources/cyberglossary/llm-securityLLM Security",sv:1600,kd:61,wk44:null,wk45:null,wk46:null,wk47:101,wk48:101,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101],cat:"AI Security"},
+  {kw:"AIOPS",url:"https://www.fortinet.com/resources/cyberglossary/aiops-future-of-it-operationsWhat Is AIops",sv:1300,kd:69,wk45:27,wk46:25,wk47:26,wk48:24,wk49:21,aio:false,trend:[16,16,17,17,18,13,14,16,23,13,8,16,15,17,17,19,16,23,27,21,19,25,24,21,17,18,13,17,24,20,23,25,26,24,12,28,34,22,18,22,23,27,26,26,27,25,26,24,21],cat:"AI Security"},
+  {kw:"AI Data Center",url:"https://www.fortinet.com/resources/cyberglossary/ai-data-centersAI Data Center",sv:2900,kd:36,wk45:15,wk46:26,wk47:25,wk48:26,wk49:21,aio:false,trend:[65,65,70,72,58,58,58,58,58,52,61,61,61,19,6,22,23,20,23,21,14,12,11,28,20,13,13,15,24,2,2,2,2,2,2,2,26,24,14,17,19,27,22,17,15,26,25,26,21],cat:"AI Security"},
+  {kw:"AWS Compliance",url:"https://www.fortinet.com/resources/cyberglossary/aws-complianceAWS Compliance",sv:590,kd:69,wk45:7,wk46:5,wk47:9,wk48:9,wk49:8,aio:true,trend:[15,12,11,11,23,19,23,13,8,7,10,11,13,10,9,6,5,5,5,6,8,5,5,5,5,7,8,6,8,2,3,4,3,3,2,2,16,9,8,8,8,8,9,9,7,5,9,9,8],cat:"Cloud Security"},
+  {kw:"Virtual Cloud Network",url:"https://www.fortinet.com/resources/cyberglossary/virtual-cloud-networkVirtual Cloud Network",sv:70,kd:49,wk45:1,wk46:1,wk47:1,wk48:1,wk49:6,aio:true,trend:[2,6,2,4,4,4,4,2,2,4,4,4,4,3,3,2,3,3,3,2,1,1,1,1,2,2,4,2,4,10,11,12,10,12,10,13,1,1,4,2,2,2,2,2,1,1,1,1,6],cat:"Cloud Security"},
+  {kw:"Cloud Infrastructure",url:"https://www.fortinet.com/resources/cyberglossary/cloud-infrastructureCloud Infrastructure",sv:3600,kd:57,wk45:18,wk46:25,wk47:23,wk48:23,wk49:20,aio:false,trend:[2,6,6,7,7,7,7,8,5,7,7,7,5,8,4,8,9,11,12,14,11,13,14,17,16,16,17,15,23,17,17,13,7,18,17,20,17,19,17,16,17,23,23,21,18,25,23,23,20],cat:"Cloud Security"},
+  {kw:"Hybrid Cloud",url:"https://www.fortinet.com/resources/cyberglossary/what-is-hybrid-cloudHybrid Cloud",sv:4400,kd:62,wk45:18,wk46:15,wk47:16,wk48:16,wk49:11,aio:false,trend:[13,20,21,18,18,16,14,11,11,13,13,11,16,13,9,12,15,14,13,13,13,17,12,14,16,18,18,18,20,17,22,24,23,22,21,28,17,16,15,15,15,16,16,18,18,15,16,16,11],cat:"Cloud Security"},
+  {kw:"Hybrid Cloud Security",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-cloud-securityHybrid Cloud Security",sv:1300,kd:31,wk45:15,wk46:14,wk47:10,wk48:11,wk49:10,aio:true,trend:[4,3,1,2,6,4,4,5,5,5,8,7,10,8,2,4,6,3,2,3,10,10,5,5,4,2,6,4,6,11,10,10,10,10,10,10,6,7,12,13,13,9,11,8,15,14,10,11,10],cat:"Cloud Security"},
+  {kw:"CSPM",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-posture-managementCspm",sv:5400,kd:26,wk45:8,wk46:11,wk47:10,wk48:11,wk49:10,aio:false,trend:[15,11,20,28,29,16,11,6,3,4,5,4,6,6,4,11,18,22,14,7,7,10,6,5,23,26,19,12,13,5,7,8,7,6,6,7,27,15,8,7,8,7,8,12,8,11,10,11,10],cat:"Cloud Security"},
+  {kw:"Cloud NATive",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cloud-nativeCloud Native",sv:2900,kd:81,wk45:44,wk46:38,wk47:49,wk48:39,wk49:41,aio:false,trend:[41,34,35,46,42,27,32,14,5,3,22,9,33,28,32,16,26,35,35,30,30,38,41,44,36,38,42,40,43,8,10,9,6,7,8,12,42,41,39,24,29,42,37,47,44,38,49,39,41],cat:"Cloud Security"},
+  {kw:"Secure Web Gateway",url:"https://www.fortinet.com/resources/cyberglossary/secure-web-gatewaysSecure Web Gateway",sv:4400,kd:60,wk45:11,wk46:14,wk47:10,wk48:13,wk49:4,aio:false,trend:[5,7,9,6,5,10,4,7,6,10,7,5,2,6,7,8,10,7,8,7,8,8,8,8,8,7,7,6,9,4,4,4,5,6,6,4,6,6,5,6,6,6,6,6,11,14,10,13,4],cat:"Cloud Security"},
+  {kw:"Cloud Security Tools",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-toolsCloud Security Tools",sv:2900,kd:23,wk45:3,wk46:4,wk47:3,wk48:1,wk49:2,aio:true,trend:[5,7,2,4,3,5,4,3,2,6,5,4,3,1,3,4,3,4,2,4,3,4,4,4,3,4,5,3,4,6,6,6,5,6,6,7,3,2,1,1,1,2,2,2,3,4,3,1,2],cat:"Cloud Security"},
+  {kw:"Cloud Security Architecture",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-architectureCloud Security Architecture",sv:2400,kd:33,wk45:11,wk46:13,wk47:12,wk48:12,wk49:20,aio:false,trend:[7,6,6,6,9,11,8,9,8,6,5,6,7,5,6,8,8,9,9,10,9,10,14,15,11,10,16,11,12,6,5,5,7,7,8,8,11,8,11,2,2,10,11,11,11,13,12,12,20],cat:"Cloud Security"},
+  {kw:"Cloud Security Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-best-practicesCloud Security Best Practices",sv:3600,kd:50,wk45:13,wk46:14,wk47:12,wk48:16,wk49:17,aio:false,trend:[6,8,8,12,17,14,14,8,4,3,4,10,4,4,8,4,6,20,18,18,18,21,20,13,8,5,22,10,18,17,17,14,16,19,18,21,16,20,20,19,19,9,6,14,13,14,12,16,17],cat:"Cloud Security"},
+  {kw:"Multi Cloud Security",url:"https://www.fortinet.com/resources/cyberglossary/multi-cloud-securityMulti-Cloud Security",sv:320,kd:27,wk45:9,wk46:9,wk47:7,wk48:7,wk49:6,aio:false,trend:[9,6,11,11,9,8,9,8,4,5,4,3,2,5,5,4,9,10,12,9,10,9,10,11,3,3,2,4,5,18,18,17,17,18,16,16,8,8,3,6,6,5,6,8,9,9,7,7,6],cat:"Cloud Security"},
+  {kw:"Cloud Native Firewall",url:"https://www.fortinet.com/resources/cyberglossary/cloud-native-firewallsCloud Native Firewall",sv:50,kd:38,wk45:30,wk46:1,wk47:1,wk48:1,wk49:4,aio:false,trend:[1,1,1,41,41,41,41,28,28,28,28,41,43,43,14,43,77,61,69,69,69,69,51,52,60,40,45,5,7,20,17,23,17,22,18,18,16,17,8,8,18,21,20,1,30,1,1,1,4],cat:"NGFW"},
+  {kw:"Cloud Application Security",url:"https://www.fortinet.com/resources/cyberglossary/cloud-application-securityCloud Application Security",sv:1000,kd:20,wk45:5,wk46:8,wk47:7,wk48:11,wk49:11,aio:true,trend:[101,null,null,1,1,1,1,1,2,3,3,2,3,3,3,2,2,2,2,2,3,2,3,3,3,5,6,5,7,8,6,10,6,8,4,4,3,2,2,3,3,3,3,3,5,8,7,11,11],cat:"Cloud Security"},
+  {kw:"Private Cloud Vs Public Cloud",url:"https://www.fortinet.com/resources/cyberglossary/public-vs-private-cloudPrivate Cloud",sv:3600,kd:28,wk45:12,wk46:25,wk47:16,wk48:16,wk49:6,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,38,32,33,22,24,21,18,9,23,20,11,15,10,11,12,18,20,23,20,14,12,25,16,16,6],cat:"Cloud Security"},
+  {kw:"Distributed Firewall",url:"https://www.fortinet.com/resources/cyberglossary/distributed-firewallDistributed Firewall",sv:50,kd:22,wk45:7,wk46:1,wk47:1,wk48:10,wk49:5,aio:true,trend:[2,2,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,1,2,3,2,2,2,2,2,2,4,3,6,22,23,27,26,27,24,26,1,1,6,6,6,3,1,1,7,1,1,10,5],cat:"NGFW"},
+  {kw:"Stateful Firewall",url:"https://www.fortinet.com/resources/cyberglossary/stateful-firewallStateful Firewall",sv:1600,kd:31,wk45:2,wk46:2,wk47:3,wk48:3,wk49:1,aio:true,trend:[2,2,1,1,1,2,2,4,5,4,4,3,4,6,3,3,3,2,3,4,3,3,3,3,5,5,7,4,6,34,38,42,44,45,41,37,4,2,4,3,4,3,3,3,2,2,3,3,1],cat:"NGFW"},
+  {kw:"DNS Firewall",url:"https://www.fortinet.com/resources/cyberglossary/dns-firewallDNS Firewall",sv:320,kd:30,wk45:12,wk46:4,wk47:13,wk48:7,wk49:1,aio:true,trend:[4,3,14,4,3,3,5,3,2,16,3,15,18,18,5,20,20,1,3,13,10,5,10,6,3,6,10,9,10,10,7,9,7,6,6,6,9,11,3,2,2,1,1,5,12,4,13,7,1],cat:"NGFW"},
+  {kw:"Firewall Design Principles",url:"https://www.fortinet.com/resources/cyberglossary/firewall-design-principlesFirewall Design Principles",sv:20,kd:21,wk45:2,wk46:2,wk47:2,wk48:101,wk49:12,aio:false,trend:[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,7,5,3,8,5,7,6,3,6,2,2,2,19,9,9,15,12,12,11,9,6,7,2,2,2,2,2,2,2,2,2,101,12],cat:"NGFW"},
+  {kw:"Network Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-network-securityWhat Is Network Security",sv:1300,kd:48,wk45:6,wk46:5,wk47:8,wk48:8,wk49:1,aio:true,trend:[6,9,10,11,13,14,6,5,3,4,5,3,3,3,2,3,2,3,2,2,2,2,3,7,11,8,5,11,14,2,2,4,4,3,8,2,7,6,8,9,8,6,7,7,6,5,8,8,1],cat:"Network Security"},
+  {kw:"OT Security Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/ot-security-best-practicesOT Security Best Practices",sv:140,kd:19,wk45:10,wk46:5,wk47:15,wk48:17,wk49:1,aio:false,trend:[7,7,8,1,1,1,1,2,2,2,5,1,2,2,2,2,1,2,1,1,1,1,1,1,1,1,2,8,19,3,3,2,2,3,3,4,11,9,9,20,20,5,8,14,10,5,15,17,1],cat:"OT Security"},
+  {kw:"OT Network Segmentation",url:"https://www.fortinet.com/resources/cyberglossary/ot-network-segmentation-and-microsegmentationOt Network Segmentation",sv:140,kd:6,wk45:2,wk46:3,wk47:4,wk48:1,wk49:1,aio:false,trend:[1,1,1,13,6,6,3,3,4,4,3,3,3,2,2,2,2,2,2,2,3,25,2,2,2,2,2,2,3,8,14,10,13,11,10,4,2,1,2,2,2,1,2,2,2,3,4,1,1],cat:"Cyber Compliance"},
+  {kw:"ICS SCADA",url:"https://www.fortinet.com/resources/cyberglossary/ics-scadaScada Vs Ics",sv:90,kd:14,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[4,5,1,1,1,1,1,1,1,1,1,1,2,7,7,7,3,5,4,2,4,4,4,5,3,3,3,3,5,9,19,21,25,24,25,23,1,1,1,2,2,1,1,2,1,1,1,1,1],cat:"OT Security"},
+  {kw:"Quantum Security",url:"https://www.fortinet.com/resources/cyberglossary/quantum-securityQuantum Security",sv:720,kd:41,wk45:6,wk46:6,wk47:7,wk48:6,wk49:3,aio:true,trend:[7,6,7,8,8,8,8,6,6,5,6,5,5,6,6,4,5,4,3,4,4,3,2,2,2,3,6,4,6,5,4,4,4,6,7,7,6,4,6,6,6,2,3,5,6,6,7,6,3],cat:"Quantum Security"},
+  {kw:"SASE Benefits",url:"https://www.fortinet.com/resources/cyberglossary/sase-benefitsSASE Benefits",sv:720,kd:17,wk45:2,wk46:1,wk47:1,wk48:5,wk49:2,aio:true,trend:[6,5,8,8,6,2,3,3,2,1,1,1,1,2,3,4,11,3,2,2,2,2,2,2,2,2,8,5,7,1,1,1,1,1,1,1,6,3,1,4,5,5,6,4,2,1,1,5,2],cat:"SASE"},
+  {kw:"SD WAN Architecture",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-architectureSD-WAN Architecture",sv:320,kd:19,wk45:3,wk46:6,wk47:4,wk48:3,wk49:1,aio:true,trend:[7,6,1,2,2,2,2,5,10,4,2,2,5,6,1,1,1,2,2,1,1,1,1,1,4,4,2,4,5,6,6,24,11,6,11,5,5,4,5,6,6,2,4,3,3,6,4,3,1],cat:"SASE"},
+  {kw:"SD WAN Cost",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-costsSD-WAN Cost",sv:110,kd:9,wk45:13,wk46:13,wk47:11,wk48:17,wk49:11,aio:false,trend:[3,3,1,1,1,1,1,2,3,5,7,8,8,8,7,4,4,5,4,3,3,4,14,14,6,1,4,3,7,5,7,7,4,7,7,11,6,2,1,3,3,10,4,4,13,13,11,17,11],cat:"SASE"},
+  {kw:"Zero Trust Architecture",url:"https://www.fortinet.com/resources/cyberglossary/zero-trust-architectureZero Trust Architecture",sv:6600,kd:78,wk45:55,wk46:48,wk47:32,wk48:37,wk49:22,aio:false,trend:[42,45,45,39,34,24,32,4,19,17,14,15,13,8,9,13,14,35,46,24,22,32,36,51,53,55,53,42,50,6,6,6,4,4,3,3,42,26,26,55,58,29,42,61,55,48,32,37,22],cat:"ZTNA"},
+  {kw:"Zero Trust Cloud",url:"https://www.fortinet.com/resources/cyberglossary/zero-trust-for-the-cloudZero Trust Cloud",sv:390,kd:48,wk45:9,wk46:9,wk47:9,wk48:11,wk49:8,aio:false,trend:[101,null,null,11,9,10,10,14,15,2,8,6,6,6,3,10,11,9,9,7,6,17,11,22,21,19,36,26,36,5,3,4,6,4,5,11,9,9,9,6,6,9,13,20,9,9,9,11,8],cat:"ZTNA"},
+  {kw:"Public Wifi",url:"https://www.fortinet.com/resources/cyberglossary/vpn-wifiPublic Wifi",sv:1000,kd:52,wk45:7,wk46:9,wk47:8,wk48:10,wk49:1,aio:false,trend:[6,12,9,9,7,9,6,3,5,3,5,4,4,4,5,5,6,7,5,3,4,3,4,4,6,7,7,7,9,6,3,4,7,10,9,11,6,5,6,7,7,7,6,7,7,9,8,10,1],cat:"VPN"},
+  {kw:"Threat Hunting",url:"https://www.fortinet.com/resources/cyberglossary/threat-huntingThreat Hunting",sv:4400,kd:40,wk45:11,wk46:11,wk47:9,wk48:12,wk49:15,aio:false,trend:[19,22,23,26,25,17,20,18,20,21,20,19,18,19,14,8,7,7,12,19,24,13,9,12,11,15,12,14,17,4,4,20,19,16,17,20,27,21,25,12,12,14,12,10,11,11,9,12,15],cat:"Cyber Threats"},
+  {kw:"Information Security",url:"https://www.fortinet.com/resources/cyberglossary/information-securityWhat Is Information Security",sv:1000,kd:52,wk45:29,wk46:24,wk47:22,wk48:26,wk49:30,aio:false,trend:[10,12,17,13,9,12,13,17,19,10,11,11,10,10,10,15,19,14,23,26,21,25,21,32,29,25,31,27,30,25,25,28,27,13,7,18,29,29,36,24,24,15,22,29,29,24,22,26,30],cat:"Cyber Security"},
+  {kw:"OAUTH",url:"https://www.fortinet.com/resources/cyberglossary/oauthOauth",sv:12100,kd:71,wk45:9,wk46:9,wk47:8,wk48:11,wk49:1,aio:true,trend:[6,5,4,7,4,5,3,4,5,5,7,8,5,6,5,5,7,8,6,8,3,7,3,4,4,4,5,6,22,2,13,2,2,2,2,17,12,7,4,7,7,11,7,9,9,9,8,11,1],cat:"Access Control"},
+  {kw:"Credential Stuffing",url:"https://www.fortinet.com/resources/cyberglossary/credential-stuffingCredential Stuffing",sv:3600,kd:55,wk45:6,wk46:5,wk47:5,wk48:4,wk49:4,aio:true,trend:[5,8,5,8,7,4,6,3,5,5,2,3,5,2,4,5,4,5,7,9,5,6,4,6,4,5,5,4,6,4,3,4,4,2,4,4,5,5,3,3,3,4,5,6,6,5,5,4,4],cat:"Cyber Security"},
+  {kw:"Malvertising",url:"https://www.fortinet.com/resources/cyberglossary/malvertisingMalvertising",sv:1900,kd:53,wk45:7,wk46:7,wk47:7,wk48:7,wk49:8,aio:false,trend:[11,11,10,11,15,9,4,5,5,2,5,3,4,2,2,2,3,2,1,2,4,6,7,9,10,9,11,9,10,2,6,5,5,5,5,5,10,10,9,9,9,10,9,9,7,7,7,7,8],cat:"Cyber Threats"},
+  {kw:"EDGE Computing",url:"https://www.fortinet.com/resources/cyberglossary/edge-computingWhat Is EDGE Computing",sv:3600,kd:67,wk45:18,wk46:22,wk47:20,wk48:24,wk49:19,aio:false,trend:[22,20,16,19,21,20,20,12,11,11,8,8,9,9,12,15,18,21,22,19,11,21,19,7,20,23,16,23,28,29,30,19,25,2,28,28,33,13,36,34,34,31,33,22,18,22,20,24,19],cat:"OT Security"},
+  {kw:"Wannacry Ransomware Attack",url:"https://www.fortinet.com/resources/cyberglossary/wannacry-ransomware-attackWannacry Ransomware Attack",sv:2900,kd:65,wk45:6,wk46:6,wk47:5,wk48:7,wk49:1,aio:false,trend:[6,8,8,8,8,8,7,7,8,6,6,6,8,8,8,9,9,10,9,9,9,10,9,10,10,10,10,8,9,12,7,8,2,1,1,1,9,5,8,6,6,8,6,6,6,6,5,7,1],cat:"Cyber Threats"},
+  {kw:"Authentication Vs Authorization",url:"https://www.fortinet.com/resources/cyberglossary/authentication-vs-authorizationAuthentication Vs Authorization",sv:3600,kd:47,wk45:8,wk46:8,wk47:4,wk48:6,wk49:6,aio:false,trend:[7,4,10,10,6,4,3,5,4,6,3,3,2,2,4,3,4,5,5,3,7,10,7,5,8,7,5,7,9,15,6,3,3,2,3,3,7,6,7,5,5,9,7,8,8,8,4,6,6],cat:"Access Control"},
+  {kw:"Email Spoofing",url:"https://www.fortinet.com/resources/cyberglossary/email-spoofingEmAIl Spoofing",sv:2400,kd:56,wk45:4,wk46:7,wk47:5,wk48:6,wk49:1,aio:true,trend:[10,10,12,8,7,9,7,6,5,5,5,5,2,2,4,5,3,5,5,5,7,7,7,7,6,8,5,6,7,2,2,2,1,2,2,2,7,6,6,4,4,5,5,3,4,7,5,6,1],cat:"Email Security"},
+  {kw:"Cybersecurity Analytics",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-analyticsCybersecurity Analytics",sv:480,kd:28,wk45:8,wk46:8,wk47:5,wk48:7,wk49:1,aio:false,trend:[16,20,21,20,10,8,17,10,10,4,3,6,2,4,2,2,2,3,4,5,2,5,5,7,8,14,11,4,6,2,2,2,1,1,1,1,6,8,12,9,10,8,6,17,8,8,5,7,1],cat:"Data Security"},
+  {kw:"Worm Virus",url:"https://www.fortinet.com/resources/cyberglossary/worm-virusWorm Virus",sv:1300,kd:38,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[3,3,1,1,1,2,1,2,2,2,3,2,3,3,2,2,2,2,2,2,2,2,2,3,2,2,2,2,3,3,3,3,3,6,4,3,2,2,2,2,2,2,2,2,2,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"Computer Viruses",url:"https://www.fortinet.com/resources/cyberglossary/computer-virusComputer Viruses",sv:2400,kd:49,wk45:3,wk46:4,wk47:3,wk48:5,wk49:1,aio:true,trend:[4,4,3,4,5,3,3,2,5,4,4,3,5,5,2,2,2,3,3,3,3,3,4,4,5,4,4,3,5,6,31,12,6,3,6,7,5,4,4,4,4,5,5,3,3,4,3,5,1],cat:"Cyber Threats"},
+  {kw:"VPN Blocker",url:"https://www.fortinet.com/resources/cyberglossary/vpn-blockerVPN Blocker",sv:2900,kd:68,wk45:2,wk46:3,wk47:3,wk48:6,wk49:1,aio:true,trend:[2,4,5,5,5,4,3,3,5,7,4,2,2,3,4,3,2,4,2,2,3,3,3,3,3,4,5,4,5,6,5,4,3,3,2,3,6,3,3,2,2,2,3,2,2,3,3,6,1],cat:"VPN"},
+  {kw:"DNS Poisioning",url:"https://www.fortinet.com/resources/cyberglossary/dns-poisoningDNS Poisioning",sv:20,kd:42,wk45:1,wk46:5,wk47:5,wk48:5,wk49:5,aio:false,trend:[2,3,2,3,2,2,1,2,3,2,3,2,2,2,2,2,2,2,2,3,3,3,3,3,2,2,2,2,4,2,2,2,4,4,4,5,2,2,4,4,4,1,1,1,1,5,5,5,5],cat:"Cyber Threats"},
+  {kw:"Cyberwarfare",url:"https://www.fortinet.com/resources/cyberglossary/cyber-warfareCyberwarfare",sv:1600,kd:55,wk45:4,wk46:3,wk47:4,wk48:4,wk49:2,aio:false,trend:[5,7,5,4,6,6,5,6,7,5,4,6,4,5,4,3,3,3,3,2,2,2,3,4,6,5,6,4,5,2,2,2,2,4,4,3,3,4,4,4,4,3,3,4,4,3,4,4,2],cat:"Cyber Threats"},
+  {kw:"Indicators Of Compromise",url:"https://www.fortinet.com/resources/cyberglossary/indicators-of-compromiseIndicators Of Compromise",sv:4400,kd:51,wk45:3,wk46:3,wk47:4,wk48:4,wk49:4,aio:true,trend:[2,1,1,2,2,3,2,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,1,1,1,2,1,2,2,2,3,2,2,3,4,3,3,3,4,4,2,3,3,4,4,4],cat:"Cyber Threats"},
+  {kw:"File Transfer Protocol",url:"https://www.fortinet.com/resources/cyberglossary/file-transfer-protocol-ftp-meaningFile Transfer Protocol",sv:1600,kd:49,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:false,trend:[3,3,3,3,2,2,2,2,3,3,3,3,3,3,2,2,2,2,2,2,3,3,4,3,3,4,4,3,4,2,2,2,5,5,5,5,5,2,5,5,5,4,4,3,2,2,2,2,1],cat:"Cyber Security"},
+  {kw:"Kerberos Authentication",url:"https://www.fortinet.com/resources/cyberglossary/kerberos-authenticationKerberos Authentication",sv:1900,kd:43,wk45:1,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,2,3,2,2,1,1,1,1,2,2,3,2,1,1,1,2,3,1,1,3,4,3,1,2,1,1,1,2,14,5,14,14,10,7,13,3,2,1,1,1,2,2,1,1,1,2,2,1],cat:"Network Security"},
+  {kw:"What Is NAT",url:"https://www.fortinet.com/resources/cyberglossary/network-address-translationWhat Is Nat",sv:4400,kd:48,wk45:3,wk46:2,wk47:2,wk48:3,wk49:2,aio:true,trend:[2,2,6,6,5,5,4,2,6,2,3,2,2,3,2,5,6,7,4,6,6,7,6,5,4,5,4,5,6,2,4,2,2,3,2,2,5,4,5,3,3,3,3,3,3,2,2,3,2],cat:"Cyber Security"},
+  {kw:"What Is An IPS",url:"https://www.fortinet.com/resources/cyberglossary/what-is-an-ipsWhat Is An IPS",sv:720,kd:38,wk45:5,wk46:3,wk47:4,wk48:6,wk49:1,aio:true,trend:[2,13,11,14,15,12,15,12,6,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,4,14,6,7,3,3,5,5,8,4,4,6,3,5,4,4,3,4,5,5,3,4,6,1],cat:"Network Security"},
+  {kw:"What Is HSM",url:"https://www.fortinet.com/resources/cyberglossary/hardware-security-moduleHSM",sv:14800,kd:71,wk45:1,wk46:1,wk47:1,wk48:2,wk49:1,aio:true,trend:[9,7,7,10,11,8,6,8,6,13,13,12,11,10,9,11,11,15,14,15,1,6,15,5,1,2,6,2,3,2,2,2,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,2,1],cat:"Network Security"},
+  {kw:"Ethernet Switching",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ethernet-switchingEthernet Switching",sv:260,kd:33,wk45:4,wk46:1,wk47:4,wk48:5,wk49:1,aio:true,trend:[6,5,3,6,9,6,5,3,5,4,4,5,7,7,3,1,1,1,1,1,3,4,5,7,6,3,9,9,14,19,19,19,9,7,6,6,7,7,10,4,4,5,5,6,4,1,4,5,1],cat:"Network Security"},
+  {kw:"Buffer Overflow",url:"https://www.fortinet.com/resources/cyberglossary/buffer-overflowBuffer Overflow",sv:2900,kd:56,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,3,2,2,2,2,3,2,3,3,3,4,3,3,3,2,3,3,3,2,2,2,2,2,2,1,1,1,2,2,2,2,2,3,2,2,3,3,2,2,2,2,2,2,2,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"ICMP",url:"https://www.fortinet.com/resources/cyberglossary/internet-control-message-protocol-icmpIcmp",sv:12100,kd:75,wk45:5,wk46:4,wk47:5,wk48:6,wk49:1,aio:false,trend:[3,4,4,4,5,2,2,3,5,4,4,2,3,3,4,2,2,4,4,5,2,2,3,4,2,2,3,5,6,6,6,6,6,5,6,5,4,4,5,5,5,4,3,3,5,4,5,6,1],cat:"Cyber Security"},
+  {kw:"Fault Tolerance",url:"https://www.fortinet.com/resources/cyberglossary/fault-toleranceFault Tolerance",sv:2400,kd:44,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[3,2,1,2,2,2,2,3,6,4,3,4,3,4,3,3,3,3,3,3,3,3,2,2,2,2,2,3,4,2,2,2,4,3,2,2,5,3,3,4,4,2,2,2,2,2,2,2,1],cat:"Cyber Security"},
+  {kw:"DNS Protection",url:"https://www.fortinet.com/resources/cyberglossary/dns-protectionDNS Protection",sv:590,kd:47,wk45:9,wk46:9,wk47:6,wk48:8,wk49:5,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,2,5,11,10,10,9,12,4,4,4,7,9,7,13,9,4,5,13,13,10,12,8,9,9,6,8,5],cat:"Network Security"},
+  {kw:"Data Leak",url:"https://www.fortinet.com/resources/cyberglossary/data-leakData Leak",sv:4400,kd:65,wk45:9,wk46:10,wk47:9,wk48:10,wk49:7,aio:false,trend:[6,5,9,6,7,7,7,8,8,8,7,6,6,7,8,5,4,6,6,7,7,5,6,7,8,8,6,6,7,4,8,4,4,4,4,7,8,7,10,8,8,8,9,9,9,10,9,10,7],cat:"Data Security"},
+  {kw:"Latency",url:"https://www.fortinet.com/resources/cyberglossary/latencyLatency",sv:33100,kd:67,wk45:6,wk46:7,wk47:7,wk48:5,wk49:1,aio:false,trend:[5,5,6,6,9,7,5,5,5,5,4,4,5,4,2,5,4,3,3,5,3,5,5,5,4,5,5,4,5,4,3,4,45,13,12,14,6,5,5,5,5,5,5,6,6,7,7,5,1],cat:"Network Security"},
+  {kw:"What Is Catfishing",url:"https://www.fortinet.com/resources/cyberglossary/catfishingWhat Is Catfishing",sv:8100,kd:48,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,3,4,3,3,2,3,2,2,2,2,2,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,2,2,2,2,3,2,2,3,2,2,2,2,2,2,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"Cyber Attacks On Small Business",url:"https://www.fortinet.com/resources/cyberglossary/smb-cyberattacksSmb Cyber Attacks",sv:0,kd:51,wk45:4,wk46:4,wk47:4,wk48:4,wk49:4,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,7,3,3,4,25,27,19,17,28,40,22,2,4,5,5,5,5,5,4,4,4,4,4,4],cat:"Cyber Threats"},
+  {kw:"Ping Of Death",url:"https://www.fortinet.com/resources/cyberglossary/ping-of-deathPing Of Death",sv:880,kd:30,wk45:5,wk46:5,wk47:4,wk48:4,wk49:4,aio:false,trend:[3,5,3,3,5,5,4,4,5,3,4,4,3,4,2,4,5,5,2,3,3,3,5,6,5,5,4,5,6,4,4,4,4,1,1,1,6,5,6,3,3,3,4,5,5,5,4,4,4],cat:"Cyber Threats"},
+  {kw:"What Is SSE",url:"https://www.fortinet.com/resources/cyberglossary/security-service-edge-sseWhat Is Sse",sv:1300,kd:20,wk45:6,wk46:6,wk47:7,wk48:8,wk49:24,aio:true,trend:[13,12,13,14,16,16,15,9,9,10,8,5,6,8,9,6,4,4,3,3,5,7,8,6,3,6,5,3,7,14,16,20,14,11,9,12,7,4,4,5,5,7,7,6,6,6,7,8,24],cat:"SASE"},
+  {kw:"Mobile App Security",url:"https://www.fortinet.com/resources/cyberglossary/mobile-app-securityMobile App Security",sv:1600,kd:20,wk45:2,wk46:2,wk47:3,wk48:3,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,2,2,2,3,3,4,4,4,5,5,3,5,4,5,2,2,2,3,3,2,2,8,5,3,2,2,3,2,2,2,2,3,3,1],cat:"Cyber Security"},
+  {kw:"P2P VPN",url:"https://www.fortinet.com/resources/cyberglossary/peer-to-peer-p2p-vpnP2P VPN",sv:3600,kd:43,wk45:7,wk46:7,wk47:8,wk48:9,wk49:9,aio:true,trend:[1,1,1,1,1,1,1,1,1,2,4,6,7,4,4,5,3,3,3,4,4,3,3,3,3,5,5,4,11,2,1,1,1,1,1,1,7,8,11,14,14,6,7,11,7,7,8,9,9],cat:"Cyber Threats"},
+  {kw:"Runtime Application Self-Protection",url:"https://www.fortinet.com/resources/cyberglossary/runtime-application-self-protection-raspRuntime Application Self-Protection",sv:320,kd:32,wk45:6,wk46:6,wk47:3,wk48:3,wk49:1,aio:false,trend:[6,5,3,6,6,6,6,5,6,3,5,1,1,4,5,5,5,4,4,6,8,9,7,8,9,9,8,8,9,3,7,8,8,8,8,7,9,9,1,1,1,7,8,6,6,6,3,3,1],cat:"Cyber Security"},
+  {kw:"Enterprise Security",url:"https://www.fortinet.com/resources/cyberglossary/enterprise-securityEnterprise Security",sv:2400,kd:43,wk45:3,wk46:3,wk47:3,wk48:3,wk49:2,aio:true,trend:[3,3,3,3,3,3,2,2,3,3,2,2,3,3,4,3,3,2,3,3,3,3,3,3,4,4,4,3,4,2,2,2,2,2,2,2,4,4,4,3,3,3,3,3,3,3,3,3,2],cat:"Cyber Security"},
+  {kw:"Cryptojacking",url:"https://www.fortinet.com/resources/cyberglossary/cryptojackingCryptojacking",sv:1600,kd:56,wk45:6,wk46:9,wk47:3,wk48:3,wk49:1,aio:false,trend:[3,2,5,5,5,8,6,6,5,6,6,2,5,4,5,3,2,3,6,8,6,7,8,9,8,7,8,7,8,5,10,7,6,6,9,15,10,9,10,6,6,7,6,9,6,9,3,3,1],cat:"Cyber Threats"},
+  {kw:"Smishing",url:"https://www.fortinet.com/resources/cyberglossary/smishingSmishing",sv:18100,kd:52,wk45:10,wk46:10,wk47:10,wk48:7,wk49:1,aio:false,trend:[4,8,7,5,6,5,5,5,7,5,6,4,4,4,3,5,5,8,8,10,11,11,11,11,11,9,8,8,9,5,5,7,3,3,3,3,11,10,11,10,10,10,11,11,10,10,10,7,1],cat:"Cyber Threats"},
+  {kw:"Shadow It",url:"https://www.fortinet.com/resources/cyberglossary/shadow-itShadow It",sv:3600,kd:50,wk45:10,wk46:10,wk47:9,wk48:7,wk49:8,aio:false,trend:[8,11,11,12,6,13,10,8,12,11,7,8,7,10,5,13,10,12,12,8,13,19,22,17,23,21,15,19,23,21,22,17,18,14,5,7,10,8,8,9,9,10,10,10,10,10,9,7,8],cat:"Cyber Threats"},
+  {kw:"What Is Data Center",url:"https://www.fortinet.com/resources/cyberglossary/data-centerWhat Is Data Center",sv:590,kd:52,wk45:10,wk46:10,wk47:8,wk48:6,wk49:21,aio:false,trend:[11,8,6,5,8,4,4,4,5,5,3,4,2,2,3,4,7,5,6,7,7,7,8,8,8,8,5,5,6,3,2,3,12,4,2,15,8,7,6,6,6,7,7,8,10,10,8,6,21],cat:"Cyber Security"},
+  {kw:"Data Integrity",url:"https://www.fortinet.com/resources/cyberglossary/data-integrityData Integrity",sv:5400,kd:55,wk45:3,wk46:4,wk47:3,wk48:3,wk49:1,aio:true,trend:[3,7,6,6,4,6,7,4,8,7,5,7,8,6,3,8,4,2,3,5,5,5,5,6,3,4,4,2,4,5,5,7,8,6,7,7,5,2,2,2,2,2,2,4,3,4,3,3,1],cat:"Network Security"},
+  {kw:"Wardriving",url:"https://www.fortinet.com/resources/cyberglossary/wardrivingWardriving",sv:1900,kd:44,wk45:4,wk46:4,wk47:3,wk48:3,wk49:1,aio:true,trend:[4,3,1,1,1,1,1,2,4,3,2,3,2,2,4,4,2,3,3,3,4,4,4,5,4,4,3,3,4,4,3,3,3,4,3,3,5,4,2,3,3,3,3,3,4,4,3,3,1],cat:"Cyber Threats"},
+  {kw:"SSL VPN",url:"https://www.fortinet.com/resources/cyberglossary/ssl-vpnSSL VPN",sv:4400,kd:55,wk45:5,wk46:4,wk47:4,wk48:6,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,2,5,4,3,3,3,3,3,4,3,3,2,2,2,1,1,1,1,4,5,4,6,5,5,4,4,4,6,4,6,4,4,5,3,3,5,4,4,6,1],cat:"VPN"},
+  {kw:"Snort",url:"https://www.fortinet.com/resources/cyberglossary/snortSnort",sv:6600,kd:66,wk45:9,wk46:9,wk47:8,wk48:7,wk49:8,aio:false,trend:[9,9,9,9,8,9,9,7,8,8,6,5,5,6,7,5,7,9,9,9,9,9,9,8,6,6,7,5,8,10,13,7,13,14,12,9,7,7,6,8,7,7,7,6,9,9,8,7,8],cat:"Network Security"},
+  {kw:"Zero-Day Attack",url:"https://www.fortinet.com/resources/cyberglossary/zero-day-attackZero-Day Attack",sv:1000,kd:50,wk45:5,wk46:4,wk47:3,wk48:2,wk49:1,aio:true,trend:[11,14,13,17,9,12,12,12,10,12,3,5,17,2,2,6,11,6,2,3,4,2,3,2,2,2,2,1,3,3,3,2,3,2,2,2,1,1,3,1,1,2,3,5,5,4,3,2,1],cat:"Cyber Threats"},
+  {kw:"Vulnerability Scanning Vs Penetration Testing",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-scanning-compareVulnerability Scanning Vs Penetration Testing",sv:390,kd:25,wk45:2,wk46:3,wk47:3,wk48:1,wk49:1,aio:true,trend:[4,3,3,3,3,3,3,3,3,5,2,3,3,2,5,2,1,1,1,1,1,1,1,2,2,1,1,1,2,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,2,3,3,1,1],cat:"Cyber Security"},
+  {kw:"API Security",url:"https://www.fortinet.com/resources/cyberglossary/api-securityApi Security",sv:3600,kd:55,wk45:2,wk46:2,wk47:2,wk48:3,wk49:1,aio:false,trend:[6,5,6,9,6,6,6,4,8,5,6,5,2,3,2,3,3,4,2,2,5,5,4,6,5,3,5,5,6,6,4,6,6,6,6,6,6,6,3,2,2,2,2,2,2,2,2,3,1],cat:"Cloud Security"},
+  {kw:"Cryptography",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cryptographyCryptography",sv:22200,kd:77,wk45:3,wk46:3,wk47:3,wk48:3,wk49:3,aio:true,trend:[3,4,2,3,3,2,2,2,6,5,4,4,3,3,3,3,3,3,2,3,3,3,4,4,5,5,5,3,4,2,2,2,4,5,4,4,4,3,2,2,2,3,3,3,3,3,3,3,3],cat:"Cyber Security"},
+  {kw:"Doxing",url:"https://www.fortinet.com/resources/cyberglossary/doxingDoxing",sv:27100,kd:56,wk45:6,wk46:5,wk47:6,wk48:7,wk49:1,aio:false,trend:[10,10,9,9,10,8,9,9,8,3,7,5,10,6,6,6,10,12,9,10,10,12,7,11,12,11,12,8,10,2,2,2,2,2,10,10,10,8,8,9,9,8,8,6,6,5,6,7,1],cat:"Cyber Threats"},
+  {kw:"Access Control",url:"https://www.fortinet.com/resources/cyberglossary/access-controlWhat Is Access Control",sv:1000,kd:66,wk45:5,wk46:4,wk47:3,wk48:5,wk49:1,aio:true,trend:[3,2,1,1,3,5,2,3,4,4,4,2,2,3,4,2,3,3,4,3,3,3,2,3,3,3,4,3,4,3,2,2,2,2,2,2,3,3,3,4,4,4,3,3,5,4,3,5,1],cat:"Access Control"},
+  {kw:"DKIM Record",url:"https://www.fortinet.com/resources/cyberglossary/dkim-recordDkim Record",sv:1300,kd:64,wk45:4,wk46:5,wk47:5,wk48:5,wk49:5,aio:true,trend:[37,25,17,12,10,9,9,4,3,2,5,6,5,6,3,4,4,7,7,9,7,7,5,5,6,6,7,9,10,3,3,4,2,5,4,3,7,6,7,6,6,6,6,3,4,5,5,5,5],cat:"Email Security"},
+  {kw:"SAML Vs OAUTH Vs Open Id",url:"https://www.fortinet.com/resources/cyberglossary/saml-vs-oauthSaml Vs Oauth Vs Open Id",sv:20,kd:18,wk45:23,wk46:7,wk47:7,wk48:101,wk49:101,aio:false,trend:[14,19,4,15,15,15,15,13,14,15,20,17,13,15,12,15,15,14,20,21,24,21,14,12,8,8,21,23,24,10,12,13,8,10,7,4,12,10,12,19,13,19,15,22,23,7,7,101,101],cat:"Access Control"},
+  {kw:"CSRF Attack",url:"https://www.fortinet.com/resources/cyberglossary/csrfCsrf Attack",sv:1300,kd:65,wk45:8,wk46:7,wk47:7,wk48:6,wk49:1,aio:false,trend:[6,7,2,5,5,8,5,6,9,8,8,6,8,6,3,10,10,13,12,11,12,12,11,14,14,11,13,12,13,3,3,11,13,13,5,9,15,13,11,10,10,9,8,9,8,7,7,6,1],cat:"Cyber Threats"},
+  {kw:"What Is Captcha?",url:"https://www.fortinet.com/resources/cyberglossary/captchaCaptcha",sv:33100,kd:81,wk45:4,wk46:4,wk47:10,wk48:10,wk49:10,aio:false,trend:[5,9,12,6,10,14,10,8,7,7,7,5,7,8,2,6,9,9,11,11,3,9,13,15,7,10,13,9,10,8,5,5,3,3,4,6,8,9,10,15,12,15,8,6,4,4,10,10,10],cat:"Cyber Security"},
+  {kw:"Common Vulnerabilities And Exposures",url:"https://www.fortinet.com/resources/cyberglossary/cveCommon Vulnerabilities And Exposures",sv:6600,kd:91,wk45:28,wk46:30,wk47:23,wk48:23,wk49:20,aio:false,trend:[18,19,8,22,25,22,18,12,15,19,10,9,19,14,9,10,13,20,18,19,13,14,26,21,18,19,18,20,22,21,20,21,2,2,19,19,26,28,17,22,22,27,21,20,28,30,23,23,20],cat:"Cyber Security"},
+  {kw:"Reverse Proxy",url:"https://www.fortinet.com/resources/cyberglossary/reverse-proxyReverse Proxy",sv:6600,kd:69,wk45:10,wk46:8,wk47:5,wk48:6,wk49:8,aio:false,trend:[3,4,7,8,9,6,7,2,11,6,6,5,7,10,3,8,11,13,9,11,9,10,9,6,6,3,11,7,15,5,7,7,7,8,5,4,9,6,6,6,6,6,7,8,10,8,5,6,8],cat:"Cyber Security"},
+  {kw:"What Is Scada",url:"https://www.fortinet.com/resources/cyberglossary/scada-and-scada-systemsWhat Is Scada / Scada System",sv:3600,kd:40,wk45:2,wk46:2,wk47:2,wk48:2,wk49:2,aio:true,trend:[4,3,2,3,3,4,3,2,2,2,3,3,3,2,8,2,3,2,2,4,4,4,4,4,6,5,5,2,3,2,2,4,6,6,5,5,6,5,4,5,5,3,4,3,2,2,2,2,2],cat:"OT Security"},
+  {kw:"Identity And Access Management",url:"https://www.fortinet.com/resources/cyberglossary/identity-and-access-managementIdentity And Access Management",sv:5400,kd:65,wk45:27,wk46:32,wk47:24,wk48:23,wk49:26,aio:false,trend:[11,11,14,17,14,12,15,14,8,11,9,9,8,9,13,8,9,9,7,8,13,9,10,9,7,7,25,10,24,2,4,4,4,4,4,2,19,7,9,9,8,15,20,25,27,32,24,23,26],cat:"Access Control"},
+  {kw:"What Is Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cybersecurityWhat Is Cybersecurity",sv:9900,kd:77,wk45:10,wk46:10,wk47:8,wk48:10,wk49:9,aio:false,trend:[9,9,12,13,16,14,10,9,9,10,10,8,7,7,11,11,9,10,9,9,10,11,11,9,9,9,10,10,12,6,6,6,9,10,18,8,11,11,11,10,10,12,9,10,10,10,8,10,9],cat:"Cyber Security"},
+  {kw:"What Is Soc 2 Compliance",url:"https://www.fortinet.com/resources/cyberglossary/soc-2-complianceWhat Is SOC 2 Compliance",sv:1000,kd:45,wk45:4,wk46:3,wk47:3,wk48:6,wk49:1,aio:true,trend:[5,5,7,4,3,2,3,2,2,3,3,3,3,2,5,3,3,3,2,2,4,4,4,3,5,3,5,4,6,2,3,3,3,2,2,2,7,6,7,5,5,5,5,4,4,3,3,6,1],cat:"Cyber Compliance"},
+  {kw:"Cobit",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cobitCobit",sv:3600,kd:41,wk45:3,wk46:3,wk47:4,wk48:3,wk49:1,aio:true,trend:[3,5,5,3,3,3,2,3,4,4,5,5,5,3,3,3,3,2,3,2,2,2,2,3,2,2,2,2,3,6,7,7,3,5,5,6,3,3,4,2,2,2,3,3,3,3,4,3,1],cat:"Cyber Compliance"},
+  {kw:"What Is IOT?",url:"https://www.fortinet.com/resources/cyberglossary/iotWhat Is IOT?",sv:9900,kd:75,wk45:15,wk46:9,wk47:13,wk48:101,wk49:101,aio:false,trend:[11,8,9,3,2,3,3,2,3,3,3,5,4,2,3,9,6,7,7,4,1,3,4,7,7,6,8,6,9,13,12,21,15,14,6,6,20,11,25,25,25,20,18,21,15,9,13,101,101],cat:"OT Security"},
+  {kw:"Enterprise Architecture",url:"https://www.fortinet.com/resources/cyberglossary/enterprise-architectureEnterprise Architecture",sv:3600,kd:46,wk45:11,wk46:9,wk47:8,wk48:11,wk49:10,aio:false,trend:[19,26,19,19,21,18,17,14,16,7,15,13,13,11,7,32,15,12,13,9,10,11,14,12,15,23,12,24,30,3,4,3,3,4,3,3,9,5,6,6,7,6,11,11,11,9,8,11,10],cat:"Cyber Security"},
+  {kw:"Disaster Recovery",url:"https://www.fortinet.com/resources/cyberglossary/disaster-recoveryDisaster Recovery",sv:8100,kd:74,wk45:13,wk46:12,wk47:9,wk48:9,wk49:40,aio:false,trend:[15,15,15,15,16,14,11,12,14,12,7,9,11,13,7,14,20,15,12,15,11,14,15,13,16,14,15,12,28,9,11,11,6,4,5,6,10,11,7,7,7,12,10,11,13,12,9,9,40],cat:"Cyber Security"},
+  {kw:"Personally Identifiable Information",url:"https://www.fortinet.com/resources/cyberglossary/piiPersonally Identifiable Information",sv:12100,kd:64,wk45:23,wk46:23,wk47:25,wk48:26,wk49:24,aio:false,trend:[23,13,30,9,11,24,13,13,10,5,6,6,13,12,7,18,16,26,26,23,21,25,25,28,29,25,23,24,26,8,6,6,6,6,4,3,25,25,31,27,26,26,28,27,23,23,25,26,24],cat:"Cyber Compliance"},
+  {kw:"OSI Model",url:"https://www.fortinet.com/resources/cyberglossary/osi-modelOsi Model",sv:33100,kd:59,wk45:21,wk46:15,wk47:24,wk48:28,wk49:24,aio:false,trend:[15,13,13,11,11,17,13,8,10,6,8,3,16,4,4,3,8,20,2,17,13,11,16,14,7,13,11,10,17,2,2,2,22,26,24,23,36,36,35,1,1,41,38,31,21,15,24,28,24],cat:"Network Security"},
+  {kw:"Owasp",url:"https://www.fortinet.com/resources/cyberglossary/owaspOwasp",sv:14800,kd:72,wk45:8,wk46:7,wk47:7,wk48:7,wk49:8,aio:false,trend:[8,8,8,9,8,10,9,8,9,8,8,7,7,7,6,14,17,15,11,10,9,10,10,9,12,12,11,13,14,15,20,11,3,3,16,16,12,12,7,6,6,6,7,8,8,7,7,7,8],cat:"Cyber Compliance"},
+  {kw:"RBAC",url:"https://www.fortinet.com/resources/cyberglossary/role-based-access-controlRbac",sv:9900,kd:79,wk45:19,wk46:16,wk47:20,wk48:19,wk49:19,aio:false,trend:[11,19,18,21,21,14,13,7,13,12,11,12,13,9,9,10,8,8,9,15,4,7,12,8,14,12,24,8,14,34,34,21,32,20,18,11,15,6,3,2,3,3,6,19,19,16,20,19,19],cat:"Cyber Security"},
+  {kw:"What Is A Cyber Attack",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cyber-attackWhat Is A Cyber Attack",sv:2900,kd:61,wk45:3,wk46:3,wk47:3,wk48:3,wk49:2,aio:true,trend:[8,9,4,11,11,10,7,7,2,2,2,3,4,6,7,2,2,2,2,2,3,4,4,4,5,3,3,3,5,11,8,21,11,14,9,8,3,3,4,5,5,3,4,3,3,3,3,3,2],cat:"Cyber Threats"},
+  {kw:"Vishing Attack",url:"https://www.fortinet.com/resources/cyberglossary/vishing-attackVishing Attack",sv:1600,kd:35,wk45:4,wk46:4,wk47:3,wk48:3,wk49:11,aio:false,trend:[5,5,7,8,9,7,5,8,6,5,5,5,5,6,13,2,3,3,2,4,5,4,5,5,7,6,8,4,8,4,4,4,6,5,4,5,5,5,6,5,5,4,5,4,4,4,3,3,11],cat:"Cyber Threats"},
+  {kw:"Endpoint Protection Platform",url:"https://www.fortinet.com/resources/cyberglossary/endpoint-protection-platformEndpoint Protection Platform",sv:1300,kd:39,wk45:6,wk46:7,wk47:5,wk48:6,wk49:1,aio:true,trend:[2,2,1,2,2,2,2,5,4,5,5,5,12,5,4,5,5,2,2,2,2,2,1,2,2,3,3,2,3,2,2,2,2,2,4,2,6,5,4,10,10,10,8,8,6,7,5,6,1],cat:"Endpoint Security"},
+  {kw:"What Is A WAN",url:"https://www.fortinet.com/resources/cyberglossary/wanWhat Is A Wan",sv:1600,kd:49,wk45:6,wk46:6,wk47:3,wk48:3,wk49:1,aio:false,trend:[9,10,8,10,8,12,9,8,9,6,6,8,6,4,3,8,9,3,3,2,3,8,7,14,2,3,9,12,25,2,3,2,2,2,2,11,4,3,6,7,7,7,7,9,6,6,3,3,1],cat:"Network Security"},
+  {kw:"Ransomware Statistics",url:"https://www.fortinet.com/resources/cyberglossary/ransomware-statisticsRansomware Statistics",sv:590,kd:44,wk45:22,wk46:23,wk47:19,wk48:18,wk49:18,aio:false,trend:[1,1,1,14,6,7,4,6,4,4,10,5,8,8,9,16,18,5,9,11,15,10,9,21,20,18,6,9,20,41,46,39,18,13,20,29,20,7,6,20,20,20,19,17,22,23,19,18,18],cat:"Cyber Threats"},
+  {kw:"CIEM",url:"https://www.fortinet.com/resources/cyberglossary/ciemCiem",sv:1900,kd:36,wk45:11,wk46:9,wk47:7,wk48:8,wk49:6,aio:false,trend:[6,2,4,3,4,4,5,5,4,4,9,4,9,10,7,8,9,8,9,10,13,16,15,17,17,18,16,20,21,16,12,19,19,11,15,17,14,15,15,15,16,13,13,16,11,9,7,8,6],cat:"Cloud Security"},
+  {kw:"Command And Control Attack",url:"https://www.fortinet.com/resources/cyberglossary/command-and-control-attacksCommand And Control Attack",sv:70,kd:19,wk45:1,wk46:1,wk47:1,wk48:15,wk49:1,aio:true,trend:[2,2,2,3,2,3,1,2,2,2,3,2,3,3,3,3,1,2,2,2,2,2,2,2,2,2,1,1,2,61,57,58,70,75,70,75,2,1,1,1,1,1,2,3,1,1,1,15,1],cat:"Cyber Threats"},
+  {kw:"IOT Security",url:"https://www.fortinet.com/resources/cyberglossary/iot-securityIOT Security",sv:3600,kd:52,wk45:4,wk46:4,wk47:4,wk48:4,wk49:1,aio:true,trend:[5,5,5,5,5,6,4,3,4,3,4,3,6,5,2,4,4,2,2,3,5,5,7,4,2,2,4,3,5,29,32,29,29,18,9,10,6,6,5,5,5,8,5,7,4,4,4,4,1],cat:"OT Security"},
+  {kw:"Packet Loss",url:"https://www.fortinet.com/resources/cyberglossary/what-is-packet-lossPacket Loss",sv:3600,kd:54,wk45:4,wk46:4,wk47:5,wk48:6,wk49:1,aio:false,trend:[5,6,4,4,6,6,5,3,5,4,4,4,5,3,2,2,3,4,4,3,2,3,6,4,5,4,5,3,5,7,4,5,4,5,7,7,6,5,5,5,6,6,5,5,4,4,5,6,1],cat:"Cyber Security"},
+  {kw:"Dynamic Application Security Testing",url:"https://www.fortinet.com/resources/cyberglossary/dynamic-application-security-testingDynamic Application Security Testing",sv:1300,kd:32,wk45:15,wk46:18,wk47:16,wk48:19,wk49:41,aio:false,trend:[17,14,16,12,21,9,7,5,2,2,3,8,4,8,3,11,14,10,10,11,11,15,14,18,13,10,12,18,19,18,25,26,23,20,18,23,15,12,6,6,6,12,12,13,15,18,16,19,41],cat:"Cyber Security"},
+  {kw:"Bluekeep",url:"https://www.fortinet.com/resources/cyberglossary/what-is-bluekeepBluekeep",sv:320,kd:22,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[3,3,4,4,4,4,4,3,3,3,3,3,2,3,3,2,3,2,3,2,1,1,1,1,2,1,1,1,2,11,17,13,10,9,11,11,3,3,3,2,2,4,3,1,2,1,1,1,1],cat:"Cyber Security"},
+  {kw:"It Operations",url:"https://www.fortinet.com/resources/cyberglossary/it-operationsIt Operations",sv:2400,kd:32,wk45:9,wk46:10,wk47:11,wk48:11,wk49:10,aio:false,trend:[10,10,9,14,10,14,11,9,8,8,8,6,7,5,7,5,7,6,6,6,8,7,8,8,7,7,8,8,9,8,8,8,8,9,8,7,9,8,8,9,9,9,9,9,9,10,11,11,10],cat:"SecOps"},
+  {kw:"Advanced Persistent Threat",url:"https://www.fortinet.com/resources/cyberglossary/advanced-persistent-threatAdvanced Persistent Threat",sv:2900,kd:72,wk45:13,wk46:12,wk47:8,wk48:7,wk49:7,aio:false,trend:[13,15,15,16,16,17,13,14,14,13,13,13,19,14,15,16,19,18,19,17,14,16,21,22,18,20,19,18,20,16,27,26,20,21,15,16,14,14,11,10,10,11,12,14,13,12,8,7,7],cat:"Cyber Threats"},
+  {kw:"CNapp",url:"https://www.fortinet.com/resources/cyberglossary/cnappCnapp",sv:5400,kd:44,wk45:14,wk46:12,wk47:9,wk48:11,wk49:15,aio:false,trend:[21,31,38,30,20,27,27,12,10,13,13,11,20,18,11,12,14,28,16,12,15,27,14,12,13,21,12,10,18,25,29,29,28,33,29,29,15,14,10,12,12,13,11,12,14,12,9,11,15],cat:"Cloud Security"},
+  {kw:"Social Engineering",url:"https://www.fortinet.com/resources/cyberglossary/social-engineeringSOCial Engineering",sv:14800,kd:74,wk45:28,wk46:27,wk47:23,wk48:25,wk49:26,aio:false,trend:[9,10,10,9,12,10,10,10,10,10,10,9,8,7,6,8,16,24,23,21,24,24,21,23,23,25,24,22,24,16,20,26,3,9,20,12,27,27,24,25,25,25,26,27,28,27,23,25,26],cat:"Cyber Threats"},
+  {kw:"SAAS",url:"https://www.fortinet.com/resources/cyberglossary/software-as-a-serviceSAAS",sv:90500,kd:92,wk45:18,wk46:12,wk47:10,wk48:12,wk49:17,aio:false,trend:[12,12,12,12,7,5,5,4,6,5,3,2,2,3,2,3,7,10,13,18,7,7,13,6,5,10,10,10,11,3,3,3,3,3,2,4,5,5,7,10,11,14,10,19,18,12,10,12,17],cat:"SecOps"},
+  {kw:"Privileged Access Management",url:"https://www.fortinet.com/resources/cyberglossary/privileged-access-managementPrivileged Access Management",sv:6600,kd:62,wk45:7,wk46:7,wk47:9,wk48:8,wk49:1,aio:false,trend:[10,13,12,15,20,22,17,11,15,9,9,9,10,14,13,13,11,18,21,20,7,11,11,13,13,11,13,12,13,16,18,17,19,25,21,25,12,12,11,10,10,10,10,8,7,7,9,8,1],cat:"SASE"},
+  {kw:"IAAS",url:"https://www.fortinet.com/resources/cyberglossary/infrastructure-as-a-serviceIaas",sv:9900,kd:65,wk45:23,wk46:22,wk47:23,wk48:24,wk49:23,aio:false,trend:[6,9,9,3,13,13,7,9,12,12,11,8,8,8,11,19,22,24,26,17,16,17,23,28,28,26,26,27,29,6,6,6,6,6,6,6,101,101,101,101,12,19,20,22,23,22,23,24,23],cat:"Cloud Security"},
+  {kw:"Data Governance",url:"https://www.fortinet.com/resources/cyberglossary/data-governanceData Governance",sv:12100,kd:65,wk45:13,wk46:18,wk47:23,wk48:22,wk49:34,aio:false,trend:[22,21,25,24,24,23,24,20,19,19,17,15,12,14,9,16,24,25,26,18,17,23,23,22,24,27,29,28,35,5,6,5,4,6,5,5,44,31,35,30,32,32,30,14,13,18,23,22,34],cat:"Data Security"},
+  {kw:"IEC 62443",url:"https://www.fortinet.com/resources/cyberglossary/iec-62443Iec 62443",sv:1600,kd:37,wk45:5,wk46:5,wk47:5,wk48:6,wk49:1,aio:false,trend:[3,3,3,3,3,3,3,3,5,4,4,5,5,4,2,2,3,3,2,2,3,2,3,3,3,3,2,2,3,25,23,24,26,22,23,20,3,3,3,3,3,3,4,4,5,5,5,6,1],cat:"OT Security"},
+  {kw:"Digital Experience Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/digital-experience-monitoringDigital Experience Monitoring",sv:1000,kd:19,wk45:5,wk46:5,wk47:4,wk48:5,wk49:4,aio:true,trend:[29,41,20,24,17,14,15,10,12,6,7,6,11,8,6,6,6,7,9,14,8,8,8,8,9,6,6,5,8,2,3,2,3,4,4,3,6,4,4,3,3,4,5,5,5,5,4,5,4],cat:"Network Security"},
+  {kw:"Active Directory Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/active-directoryActive Directory Cybersecurity",sv:30,kd:20,wk45:1,wk46:2,wk47:8,wk48:12,wk49:2,aio:true,trend:[12,12,2,5,5,4,5,3,3,3,3,5,5,2,2,3,2,2,2,3,3,3,3,3,5,5,5,3,4,10,8,10,11,10,11,10,1,1,2,2,1,2,1,2,1,2,8,12,2],cat:"Network Security"},
+  {kw:"SCIM Authentication",url:"https://www.fortinet.com/resources/cyberglossary/what-is-scimScim Authentication",sv:110,kd:32,wk45:7,wk46:5,wk47:4,wk48:1,wk49:1,aio:true,trend:[9,4,6,6,6,6,6,6,6,5,2,1,1,1,1,6,8,8,8,6,6,6,8,8,7,8,5,4,6,18,24,21,21,17,16,8,1,2,5,2,2,20,1,2,7,5,4,1,1],cat:"Endpoint Security"},
+  {kw:"Application Security",url:"https://www.fortinet.com/resources/cyberglossary/application-securityApplication Security",sv:4400,kd:49,wk45:9,wk46:9,wk47:12,wk48:18,wk49:17,aio:false,trend:[17,19,31,18,18,25,17,11,12,22,21,16,14,17,16,15,14,18,22,20,11,13,21,21,21,18,19,15,22,22,29,20,26,16,5,35,29,27,8,15,15,19,16,12,9,9,12,18,17],cat:"Network Security"},
+  {kw:"Cyber Safety",url:"https://www.fortinet.com/resources/cyberglossary/cyber-safetyCyber Safety",sv:1000,kd:52,wk45:3,wk46:2,wk47:3,wk48:1,wk49:1,aio:true,trend:[8,7,5,4,6,5,2,3,4,6,6,4,4,3,3,3,2,4,3,2,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,4,3,5,4,5,4,3,4,3,2,3,1,1],cat:"Cyber Threats"},
+  {kw:"Cyber Resilience",url:"https://www.fortinet.com/resources/cyberglossary/cyber-resilienceCyber Resilience",sv:2400,kd:48,wk45:15,wk46:17,wk47:17,wk48:15,wk49:16,aio:false,trend:[17,16,15,19,24,19,16,19,17,11,17,5,9,4,4,5,6,5,8,9,4,5,4,5,5,6,8,9,13,5,3,6,5,6,5,4,26,27,35,28,27,19,20,18,15,17,17,15,16],cat:"Cyber Threats"},
+  {kw:"Antivirus Protection",url:"https://www.fortinet.com/resources/cyberglossary/antivirus-protectionAntivirus Protection",sv:4400,kd:88,wk45:5,wk46:5,wk47:4,wk48:6,wk49:1,aio:false,trend:[16,16,6,12,6,12,9,9,12,17,8,6,10,10,6,6,9,9,7,7,6,6,7,6,6,6,5,6,7,9,10,10,10,10,8,7,5,5,6,6,6,6,5,4,5,5,4,6,1],cat:"Cyber Security"},
+  {kw:"Web Application Firewall Architecture",url:"https://www.fortinet.com/resources/cyberglossary/waf-architectureWeb Application Firewall Architecture",sv:170,kd:45,wk45:3,wk46:3,wk47:3,wk48:2,wk49:2,aio:false,trend:[4,2,4,4,4,3,3,7,4,2,2,1,1,1,2,2,2,2,1,1,1,2,2,2,2,1,1,1,2,7,8,9,8,7,9,9,5,2,2,2,2,2,2,3,3,3,3,2,2],cat:"NGFW"},
+  {kw:"Cybersecurity Awareness",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-awarenessCybersecurity Awareness",sv:1220000,kd:65,wk45:10,wk46:10,wk47:9,wk48:7,wk49:11,aio:false,trend:[101,null,null,18,18,25,20,19,21,18,16,15,12,12,8,10,6,13,13,13,10,11,12,11,12,10,11,10,11,3,3,3,3,4,3,2,11,11,10,9,9,12,13,13,10,10,9,7,11],cat:"Cyber Security"},
+  {kw:"It Security",url:"https://www.fortinet.com/resources/cyberglossary/it-securityIt Security",sv:8100,kd:43,wk45:12,wk46:10,wk47:8,wk48:7,wk49:7,aio:true,trend:[101,null,null,13,14,17,14,9,8,11,7,7,6,7,12,11,11,20,13,16,12,12,27,25,18,14,30,21,23,5,4,5,5,5,3,3,8,8,7,8,9,8,10,14,12,10,8,7,7],cat:"Network Security"},
+  {kw:"Nist 800 53",url:"https://www.fortinet.com/resources/cyberglossary/nist-800-53Nist 800 53",sv:4400,kd:44,wk45:9,wk46:9,wk47:9,wk48:9,wk49:9,aio:true,trend:[101,null,null,7,8,9,8,7,7,6,5,7,6,7,6,6,8,9,12,11,12,15,12,15,12,14,16,12,14,4,5,5,5,5,3,4,11,12,11,10,10,10,9,8,9,9,9,9,9],cat:"Cyber Compliance"},
+  {kw:"Nittf Cnssd 504",url:"https://www.fortinet.com/resources/cyberglossary/nittf-cnssd-504Nittf Cnssd 504",sv:0,kd:14,wk45:2,wk46:1,wk47:1,wk48:2,wk49:2,aio:false,trend:[101,null,null,2,2,2,2,2,2,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,2,10,5,5,8,10,7,6,2,2,2,1,2,2,2,1,2,1,1,2,2],cat:"Cyber Compliance"},
+  {kw:"Principle Of Least Privilege",url:"https://www.fortinet.com/resources/cyberglossary/principle-of-least-privilegePrinciple Of Least Privilege",sv:5400,kd:63,wk45:25,wk46:28,wk47:25,wk48:24,wk49:26,aio:false,trend:[101,null,null,13,11,14,13,4,3,5,6,4,5,4,8,18,14,19,20,13,20,18,23,25,25,19,24,23,24,2,3,4,3,4,5,5,30,25,14,11,11,20,33,31,25,28,25,24,26],cat:"Access Control"},
+  {kw:"SBOM",url:"https://www.fortinet.com/resources/cyberglossary/sbomSbom",sv:4400,kd:46,wk45:24,wk46:19,wk47:21,wk48:12,wk49:20,aio:false,trend:[101,null,null,18,24,25,11,20,23,12,16,7,8,12,21,25,26,24,23,16,15,22,27,18,22,22,23,30,33,8,8,9,9,8,7,9,24,25,29,25,25,26,25,29,24,19,21,12,20],cat:"Cyber Security"},
+  {kw:"Secret Detection",url:"https://www.fortinet.com/resources/cyberglossary/secret-detectionSecret Detection",sv:50,kd:24,wk45:4,wk46:2,wk47:2,wk48:1,wk49:1,aio:false,trend:[101,null,null,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,4,7,6,8,9,10,9,7,2,2,3,3,3,3,3,3,4,2,2,1,1],cat:"Data Security"},
+  {kw:"AI In Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/artificial-intelligence-in-cybersecurityArtificial Intelligence In Cybersecurity",sv:320,kd:67,wk45:2,wk46:2,wk47:3,wk48:4,wk49:1,aio:true,trend:[2,6,9,9,8,2,5,7,2,1,1,2,9,1,1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,2,2,5,6,5,5,2,2,2,2,2,1,2,1,2,2,3,4,1],cat:"AI Security"},
+  {kw:"AI Adoption",url:"https://www.fortinet.com/resources/cyberglossary/ai-adoptionAI Adoption",sv:1600,kd:48,wk45:4,wk46:7,wk47:8,wk48:8,wk49:20,aio:true,trend:[1,3,17,13,11,9,7,5,5,9,6,7,7,6,6,5,4,4,4,2,4,5,3,4,3,2,2,2,2,7,7,7,7,7,6,6,2,2,2,1,1,2,2,2,4,7,8,8,20],cat:"AI Security"},
+  {kw:"AI Security",url:"https://www.fortinet.com/resources/cyberglossary/ai-securityAI Security",sv:4400,kd:67,wk45:16,wk46:12,wk47:11,wk48:17,wk49:12,aio:false,trend:[8,11,11,9,11,12,9,11,11,8,9,7,7,9,4,13,14,17,17,17,17,22,18,17,18,15,11,12,11,12,11,11,12,12,11,11,12,9,7,5,5,10,8,7,16,12,11,17,12],cat:"AI Security"},
+  {kw:"Deep Fake AI",url:"https://www.fortinet.com/resources/cyberglossary/deepfake-aiDeep Fake AI",sv:3600,kd:82,wk45:101,wk46:101,wk47:101,wk48:101,wk49:11,aio:false,trend:[5,6,1,5,5,5,1,1,1,4,2,3,3,3,6,4,5,8,8,7,9,8,7,8,8,7,8,19,3,6,6,5,6,6,6,6,6,10,10,11,14,101,101,101,101,101,101,101,11],cat:"AI Security"},
+  {kw:"Virtual Private Cloud",url:"https://www.fortinet.com/resources/cyberglossary/vpcVPC Meaning",sv:1600,kd:21,wk45:19,wk46:18,wk47:16,wk48:14,wk49:9,aio:false,trend:[5,4,3,5,4,3,2,3,2,2,3,4,2,4,3,4,4,3,3,4,4,4,3,4,11,12,5,12,10,6,7,7,6,6,5,3,8,9,10,10,10,15,17,20,19,18,16,14,9],cat:"Cloud Security"},
+  {kw:"CASB",url:"https://www.fortinet.com/resources/cyberglossary/casbWhat Is CASB",sv:1600,kd:50,wk45:4,wk46:5,wk47:4,wk48:5,wk49:2,aio:true,trend:[4,3,3,3,3,3,2,2,5,3,5,7,6,3,3,3,2,5,5,7,5,5,4,3,5,5,5,5,4,2,1,1,3,3,2,2,7,6,6,7,7,4,4,3,4,5,4,5,2],cat:"SASE"},
+  {kw:"Public Cloud Security Risks",url:"https://www.fortinet.com/resources/cyberglossary/public-cloud-security-risksPublic Cloud Security Risks",sv:40,kd:25,wk45:4,wk46:8,wk47:4,wk48:4,wk49:13,aio:false,trend:[2,2,2,2,2,2,2,2,2,2,3,3,2,1,1,1,1,1,8,7,5,5,7,6,6,7,7,7,6,3,3,4,4,4,4,4,6,6,4,2,2,2,6,9,4,8,4,4,13],cat:"Cloud Security"},
+  {kw:"Cloud VPN",url:"https://www.fortinet.com/resources/cyberglossary/cloud-vpnCloud VPN",sv:4400,kd:56,wk45:5,wk46:6,wk47:7,wk48:7,wk49:1,aio:false,trend:[9,8,7,8,10,12,9,8,6,9,8,8,8,7,4,5,4,5,6,7,6,6,6,7,8,7,6,4,4,2,2,2,2,3,2,2,7,6,7,7,7,6,7,5,5,6,7,7,1],cat:"VPN"},
+  {kw:"Cloud Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cloud-securityWhat Is Cloud Security",sv:1300,kd:54,wk45:29,wk46:30,wk47:21,wk48:30,wk49:26,aio:false,trend:[18,13,15,14,14,16,14,14,9,9,8,7,8,13,9,12,14,12,14,15,21,21,16,11,23,15,10,23,18,2,2,3,4,5,3,4,24,20,23,28,28,27,25,30,29,30,21,30,26],cat:"Cloud Security"},
+  {kw:"Cloud Data Protection",url:"https://www.fortinet.com/resources/cyberglossary/cloud-data-protectionCloud Data Protection",sv:1300,kd:42,wk45:27,wk46:38,wk47:30,wk48:34,wk49:33,aio:false,trend:[15,13,17,19,22,17,15,8,8,10,7,8,10,12,7,13,19,44,47,45,38,36,18,35,35,30,25,27,26,2,3,3,3,4,3,3,25,25,26,27,27,31,27,23,27,38,30,34,33],cat:"Data Security"},
+  {kw:"Cloud Encryption",url:"https://www.fortinet.com/resources/cyberglossary/cloud-encryptionCloud Encryption",sv:720,kd:37,wk45:4,wk46:8,wk47:5,wk48:9,wk49:5,aio:true,trend:[19,21,16,14,9,13,11,3,8,8,5,11,23,5,6,8,8,8,8,6,8,8,11,9,12,14,14,11,9,2,2,2,1,1,1,1,13,11,8,6,6,10,9,6,4,8,5,9,5],cat:"Cloud Security"},
+  {kw:"Cloud Firewall",url:"https://www.fortinet.com/resources/cyberglossary/cloud-firewallCloud Firewall",sv:1300,kd:38,wk45:2,wk46:3,wk47:3,wk48:2,wk49:3,aio:true,trend:[2,2,1,2,5,5,5,2,2,2,4,3,2,3,3,2,3,2,2,2,2,2,2,2,2,2,2,2,2,8,9,9,9,10,10,7,2,2,2,3,3,3,3,2,2,3,3,2,3],cat:"Cloud Security"},
+  {kw:"Virtual Firewall",url:"https://www.fortinet.com/resources/cyberglossary/virtual-firewall-for-cloudVirtual Network Firewall Recommendations For Cloud",sv:1000,kd:36,wk45:4,wk46:23,wk47:1,wk48:5,wk49:7,aio:false,trend:[4,17,2,14,14,14,14,15,9,9,9,9,17,31,33,33,33,33,14,4,4,4,4,7,46,22,41,8,4,2,2,2,2,2,2,2,8,8,1,12,12,17,16,19,4,23,1,5,7],cat:"NGFW"},
+  {kw:"Cloud Security TIPS",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-tipsCloud Security TIPS",sv:2240000,kd:34,wk45:83,wk46:5,wk47:2,wk48:4,wk49:4,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,3,2,3,3,2,5,2,9,2,2,1,1,1,10,3,83,5,2,4,4],cat:"Cloud Security"},
+  {kw:"Cloud Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/cloud-detection-and-responseCloud Detection And Response",sv:720,kd:19,wk45:16,wk46:8,wk47:10,wk48:9,wk49:7,aio:false,trend:[101,null,null,6,5,3,5,4,5,7,6,3,7,6,5,5,5,6,10,7,10,10,6,4,4,6,5,5,2,2,2,2,3,2,3,2,11,7,5,8,8,8,10,11,16,8,10,9,7],cat:"Cloud Security"},
+  {kw:"Cloud Workload Protection Platform",url:"https://www.fortinet.com/resources/cyberglossary/cwppCwpp",sv:2900,kd:37,wk45:11,wk46:8,wk47:8,wk48:10,wk49:9,aio:false,trend:[101,null,null,10,13,12,11,10,10,9,9,9,9,11,14,10,10,10,14,11,11,12,11,11,16,7,16,5,4,8,8,8,6,6,4,5,8,10,16,14,16,14,11,14,11,8,8,10,9],cat:"Cloud Security"},
+  {kw:"DLP For Cloud",url:"https://www.fortinet.com/resources/cyberglossary/dlp-for-cloudDLP For Cloud",sv:70,kd:26,wk45:6,wk46:6,wk47:6,wk48:6,wk49:6,aio:false,trend:[101,null,null,3,4,4,4,4,3,3,1,1,1,1,1,1,4,5,4,3,5,2,2,2,2,2,2,4,4,6,6,7,7,8,8,7,6,4,4,6,1,6,6,6,6,6,6,6,6],cat:"Data Security"},
+  {kw:"What Does A Firewall Do",url:"https://www.fortinet.com/resources/cyberglossary/what-does-a-firewall-doWhat Does A Firewall Do",sv:1600,kd:59,wk45:3,wk46:4,wk47:4,wk48:4,wk49:1,aio:true,trend:[8,8,6,6,7,6,7,5,3,3,3,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,3,4,4,4,1],cat:"NGFW"},
+  {kw:"Firewall As A Service",url:"https://www.fortinet.com/resources/cyberglossary/firewall-as-a-service-fwaasFirewall As A Service",sv:1000,kd:30,wk45:1,wk46:3,wk47:2,wk48:3,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,2,3,1],cat:"NGFW"},
+  {kw:"Waf Vs Firewall",url:"https://www.fortinet.com/resources/cyberglossary/waf-vs-firewallWaf Vs Firewall",sv:320,kd:20,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,9,6,2,1,1,2,1,1],cat:"NGFW"},
+  {kw:"How Does A Firewall Work",url:"https://www.fortinet.com/resources/cyberglossary/how-does-a-firewall-workHow Does A Firewall Work",sv:590,kd:44,wk45:3,wk46:5,wk47:3,wk48:3,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,5,3,3,1],cat:"NGFW"},
+  {kw:"Perimeter Firewall",url:"https://www.fortinet.com/resources/cyberglossary/perimeter-firewallPerimeter Firewall",sv:170,kd:13,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"NGFW"},
+  {kw:"Transparent Firewall",url:"https://www.fortinet.com/resources/cyberglossary/transparent-firewallTransparent Firewall",sv:50,kd:9,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,1,1,1,1,1,1,1,1],cat:"NGFW"},
+  {kw:"Firewall Configuration",url:"https://www.fortinet.com/resources/cyberglossary/firewall-configurationFirewall Configuration",sv:5400,kd:27,wk45:6,wk46:6,wk47:5,wk48:7,wk49:27,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,6,8,8,9,6,6,5,7,27],cat:"NGFW"},
+  {kw:"Hybrid Mesh Firewall",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-mesh-firewallHybrid Mesh Firewall",sv:170,kd:24,wk45:3,wk46:7,wk47:7,wk48:8,wk49:1,aio:true,trend:[4,2,2,2,2,2,1,1,1,1,1,1,2,1,1,2,5,1,2,6,4,3,11,2,2,5,4,8,8,5,5,7,5,7,5,5,5,3,1,6,6,7,7,8,3,7,7,8,1],cat:"NGFW"},
+  {kw:"Proxy Firewall",url:"https://www.fortinet.com/resources/cyberglossary/proxy-firewallProxy Firewall",sv:590,kd:32,wk45:3,wk46:2,wk47:1,wk48:3,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,3,3,2,1,3,1],cat:"NGFW"},
+  {kw:"Does Firewall Slow Down Internet Speed",url:"https://www.fortinet.com/resources/cyberglossary/does-a-firewall-affect-internet-speedDoes Firewall Slow Down Internet Speed",sv:20,kd:11,wk45:2,wk46:2,wk47:2,wk48:20,wk49:78,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,20,78],cat:"NGFW"},
+  {kw:"Hybrid Firewall",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-firewall-advantages-disadvantagesHybrid Firewall Advantages And Disadvantages",sv:20,kd:23,wk45:2,wk46:2,wk47:2,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,2,2,2,2,1,1,1,1,1,1,2,2,2,2,2,1,1],cat:"NGFW"},
+  {kw:"Stateful Vs Stateless Firewall",url:"https://www.fortinet.com/resources/cyberglossary/stateful-vs-stateless-firewallStateful Vs Stateless Firewall",sv:1000,kd:33,wk45:3,wk46:3,wk47:2,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,3,3,2,2,1],cat:"NGFW"},
+  {kw:"Proxy Server Vs Packet Filtering Firewall",url:"https://www.fortinet.com/resources/cyberglossary/proxy-server-vs-packet-filtering-firewallHow Does A Proxy Server Differ From A Packet Filtering Firewall",sv:10,kd:25,wk45:1,wk46:1,wk47:1,wk48:22,wk49:101,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,22,101],cat:"NGFW"},
+  {kw:"Firewall",url:"https://www.fortinet.com/resources/cyberglossary/firewallFirewall",sv:27100,kd:74,wk45:3,wk46:3,wk47:4,wk48:5,wk49:1,aio:true,trend:[7,8,7,7,7,7,6,5,4,3,4,4,4,3,3,4,3,3,2,2,2,2,2,2,2,2,2,2,2,8,6,9,9,9,6,7,2,2,2,2,2,2,3,3,3,3,4,5,1],cat:"NGFW"},
+  {kw:"Hardware Firewall",url:"https://www.fortinet.com/resources/cyberglossary/hardware-firewalls-better-than-softwareHardware Firewall",sv:4400,kd:28,wk45:5,wk46:3,wk47:4,wk48:4,wk49:14,aio:true,trend:[1,1,1,2,2,2,1,1,2,2,4,2,2,2,3,3,3,1,3,1,2,3,6,4,3,1,2,2,2,2,2,3,2,4,3,4,4,3,4,3,3,5,4,5,5,3,4,4,14],cat:"NGFW"},
+  {kw:"Firewall Benefits",url:"https://www.fortinet.com/resources/cyberglossary/benefits-of-firewallFirewall Benefits",sv:50,kd:44,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,1,1],cat:"NGFW"},
+  {kw:"What Is A Firewall",url:"https://www.fortinet.com/resources/cyberglossary/firewallWhat Is A Firewall",sv:135000,kd:70,wk45:2,wk46:2,wk47:3,wk48:3,wk49:1,aio:true,trend:[3,2,1,1,2,2,2,2,2,2,3,3,4,3,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,1,2,2,3,2,3,2,2,2,2,2,2,2,2,2,2,3,3,1],cat:"NGFW"},
+  {kw:"End Of Life Firewall",url:"https://www.fortinet.com/resources/cyberglossary/end-of-life-firewallFirewall end of life",sv:2900,kd:54,wk45:1,wk46:1,wk47:1,wk48:101,wk49:101,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,1,1,1,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,101,101],cat:"NGFW"},
+  {kw:"Human Firewall",url:"https://www.fortinet.com/resources/cyberglossary/human-firewallHuman Firewall",sv:1000,kd:21,wk45:2,wk46:3,wk47:2,wk48:3,wk49:1,aio:true,trend:[4,3,3,3,5,4,4,4,3,2,2,2,2,3,2,3,3,2,2,2,2,2,2,4,2,2,3,2,2,7,7,6,5,7,5,6,2,2,2,3,3,4,3,3,2,3,2,3,1],cat:"NGFW"},
+  {kw:"Rugged Firewall",url:"https://www.fortinet.com/resources/cyberglossary/ruggedized-firewallRugged Firewall",sv:20,kd:11,wk45:10,wk46:10,wk47:10,wk48:10,wk49:7,aio:true,trend:[16,17,11,14,16,16,16,16,11,10,10,10,10,10,11,8,6,6,6,8,8,6,7,6,6,6,9,1,1,1,1,1,1,1,1,1,8,101,2,1,1,1,10,10,10,10,10,10,7],cat:"OT Security"},
+  {kw:"Web Application Firewall For Enterprise",url:"https://www.fortinet.com/resources/cyberglossary/business-web-application-firewallBusiness Web Application Firewall",sv:0,kd:69,wk45:101,wk46:3,wk47:1,wk48:84,wk49:101,aio:false,trend:[2,2,1,2,2,2,1,1,1,1,1,2,3,2,4,1,2,2,1,1,1,2,3,3,39,1,1,1,1,1,3,6,3,6,7,5,21,2,2,18,18,19,17,3,101,3,1,84,101],cat:"NGFW"},
+  {kw:"WAF",url:"https://www.fortinet.com/resources/cyberglossary/wafWhat Is Waf",sv:1300,kd:58,wk45:21,wk46:22,wk47:12,wk48:18,wk49:18,aio:false,trend:[6,6,4,7,8,6,3,6,6,6,3,2,3,5,2,7,6,4,3,9,5,4,4,3,14,6,3,15,8,3,4,3,5,5,4,4,12,12,11,10,10,14,23,14,21,22,12,18,18],cat:"NGFW"},
+  {kw:"Best Virtual Firwall",url:"https://www.fortinet.com/resources/cyberglossary/comparing-virtual-firewallsVirtual Firewall",sv:590,kd:39,wk45:3,wk46:3,wk47:3,wk48:5,wk49:10,aio:false,trend:[101,101,101,9,9,9,5,9,9,74,1,4,3,12,6,4,4,8,10,16,9,15,12,8,101,4,8,101,101,46,4,3,4,5,5,5,15,15,1,1,17,15,17,101,3,3,3,5,10],cat:"NGFW"},
+  {kw:"NGFW",url:"https://www.fortinet.com/resources/cyberglossary/next-generation-firewallNGFW",sv:4400,kd:52,wk45:9,wk46:22,wk47:26,wk48:12,wk49:60,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,71,11,1,3,5,5,3,12,7,9,24,29,26,22,30,32,13,21,18,20,19,2,18,24,28,40,30,45,45,9,19,16,9,22,26,12,60],cat:"NGFW"},
+  {kw:"Network Security Vulnerability",url:"https://www.fortinet.com/resources/cyberglossary/network-security-vulnerabilityNetwork Security Vulnerability",sv:110,kd:27,wk45:10,wk46:1,wk47:1,wk48:1,wk49:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,10,1,1,1,2],cat:"Network Security"},
+  {kw:"Network Security Threats",url:"https://www.fortinet.com/resources/cyberglossary/network-security-threatsNetwork Security Threats",sv:720,kd:50,wk45:1,wk46:1,wk47:2,wk48:3,wk49:11,aio:true,trend:[5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,11],cat:"Network Security"},
+  {kw:"Cloud Network Security",url:"https://www.fortinet.com/resources/cyberglossary/cloud-network-securityCloud Network Security",sv:2900,kd:32,wk45:6,wk46:10,wk47:6,wk48:3,wk49:1,aio:true,trend:[13,15,20,24,27,30,31,30,11,13,19,21,11,12,7,12,11,13,15,13,12,12,14,14,14,9,4,3,2,2,3,5,3,4,4,2,2,1,2,1,1,2,2,4,6,10,6,3,1],cat:"Network Security"},
+  {kw:"Network Security Management",url:"https://www.fortinet.com/resources/cyberglossary/network-security-managementNetwork Security Management",sv:1300,kd:31,wk45:3,wk46:2,wk47:2,wk48:2,wk49:2,aio:false,trend:[8,8,8,9,10,10,9,6,8,7,7,9,6,4,4,2,4,8,9,10,8,8,6,6,6,6,7,6,5,3,2,3,3,2,3,2,7,7,7,4,4,4,4,3,3,2,2,2,2],cat:"Network Security"},
+  {kw:"Network Security Vs Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/network-security-vs-cybersecurityNetwork Security Vs Cybersecurity",sv:90,kd:12,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Network Security"},
+  {kw:"IT Vs OT Security",url:"https://www.fortinet.com/resources/cyberglossary/it-vs-ot-cybersecurityIt Vs Ot Cybersecurity",sv:70,kd:42,wk45:7,wk46:8,wk47:5,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,3,3,2,2,1,1,1,1,1,1,7,8,5,1,1],cat:"OT Security"},
+  {kw:"Manufacturing OT",url:"https://www.fortinet.com/resources/cyberglossary/manufacturing-otManufacturing Ot",sv:40,kd:10,wk45:5,wk46:2,wk47:2,wk48:1,wk49:1,aio:true,trend:[9,9,9,9,9,9,9,4,7,8,9,16,10,1,9,8,8,8,8,8,8,3,10,15,21,4,7,101,8,2,2,2,2,3,2,2,5,4,1,1,1,1,1,1,5,2,2,1,1],cat:"OT Security"},
+  {kw:"Quantum Key Distribution",url:"https://www.fortinet.com/resources/cyberglossary/quantum-key-distributionQuantum Key Distribution",sv:1000,kd:45,wk45:7,wk46:7,wk47:6,wk48:6,wk49:8,aio:false,trend:[7,7,7,10,9,8,7,9,7,5,8,2,4,4,3,4,5,4,4,4,5,7,6,3,6,6,6,6,2,2,2,2,1,3,3,4,2,2,4,3,3,5,5,7,7,7,6,6,8],cat:"Quantum Security"},
+  {kw:"Post Quantum Cryptography",url:"https://www.fortinet.com/resources/cyberglossary/post-quantum-cryptographyPost-Quantum Cryptography",sv:3600,kd:76,wk45:18,wk46:22,wk47:24,wk48:24,wk49:23,aio:false,trend:[17,2,1,1,2,2,2,2,4,9,4,9,5,2,20,3,3,2,2,2,2,3,10,2,19,18,2,17,10,18,22,21,11,12,9,7,9,10,12,10,10,7,10,9,18,22,24,24,23],cat:"Quantum Security"},
+  {kw:"Quantum Computing Security",url:"https://www.fortinet.com/resources/cyberglossary/quantum-computing-securityQuantum Computing Security",sv:110,kd:34,wk45:1,wk46:5,wk47:6,wk48:10,wk49:1,aio:true,trend:[8,4,4,4,4,3,4,4,6,5,6,6,6,6,9,2,3,2,3,7,7,7,7,5,5,4,4,5,5,3,2,2,3,4,4,2,1,1,1,1,1,1,1,1,1,5,6,10,1],cat:"Quantum Security"},
+  {kw:"Quantum Safe Security",url:"https://www.fortinet.com/resources/cyberglossary/quantum-safe-securityQuantum Safe Security",sv:70,kd:48,wk45:1,wk46:1,wk47:4,wk48:1,wk49:1,aio:true,trend:[3,3,1,1,1,1,3,2,2,2,2,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,20,1,1,1,1,4,1,1],cat:"Quantum Security"},
+  {kw:"Quantum Safe Encryption",url:"https://www.fortinet.com/resources/cyberglossary/quantum-safe-encryptionQuantum Safe Encryption",sv:390,kd:49,wk45:44,wk46:44,wk47:5,wk48:44,wk49:44,aio:false,trend:[1,1,1,2,3,4,4,6,7,31,33,3,36,22,43,41,21,32,32,28,9,9,9,9,8,8,8,8,5,28,2,2,25,2,43,23,55,23,65,26,43,12,68,44,44,44,5,44,44],cat:"Quantum Security"},
+  {kw:"SD WAN Vs SASE",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-vs-saseSD-WAN Vs SASE",sv:70,kd:13,wk45:1,wk46:1,wk47:1,wk48:1,wk49:8,aio:true,trend:[2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,8],cat:"SASE"},
+  {kw:"SASE Vs CASB",url:"https://www.fortinet.com/resources/cyberglossary/sase-vs-casbSASE Vs Casb",sv:260,kd:25,wk45:2,wk46:3,wk47:3,wk48:4,wk49:1,aio:false,trend:[6,9,9,10,5,4,5,2,2,4,6,2,4,2,6,2,2,2,2,1,1,2,2,1,2,4,2,3,3,2,1,1,1,2,2,2,1,1,1,2,2,3,1,3,2,3,3,4,1],cat:"SASE"},
+  {kw:"SASE",url:"https://www.fortinet.com/resources/cyberglossary/saseSASE",sv:14800,kd:69,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:false,trend:[1,1,1,1,1,1,2,2,3,4,3,4,6,4,4,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,1],cat:"SASE"},
+  {kw:"SASE Architecture",url:"https://www.fortinet.com/resources/cyberglossary/sase-architectureSASE Architecture",sv:1000,kd:59,wk45:2,wk46:2,wk47:2,wk48:3,wk49:1,aio:true,trend:[3,4,3,3,5,5,4,5,7,4,4,4,2,3,4,4,3,3,1,1,1,1,1,1,1,2,3,3,3,4,6,8,6,5,6,5,4,4,4,2,2,3,2,2,2,2,2,3,1],cat:"SASE"},
+  {kw:"SASE Vs ZTNA",url:"https://www.fortinet.com/resources/cyberglossary/sase-vs-ztnaSASE Vs ZTNA",sv:110,kd:17,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:true,trend:[1,2,2,2,2,2,2,2,2,2,2,1,2,2,3,2,1,1,1,2,1,2,3,2,2,3,2,3,3,3,3,3,4,3,4,4,4,3,3,9,9,9,1,1,1,1,2,1,1],cat:"SASE"},
+  {kw:"Sovereign SASE",url:"https://www.fortinet.com/resources/cyberglossary/sovereign-saseSovereign SASE",sv:40,kd:8,wk45:2,wk46:9,wk47:5,wk48:3,wk49:10,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,4,2,2,3,2,2,1,1,15,11,1,1,1,1,5,1,2,9,5,3,10],cat:"SASE"},
+  {kw:"SDN Vs SD WAN",url:"https://www.fortinet.com/resources/cyberglossary/sdn-vs-sd-wanSDN Vs SD WAN",sv:210,kd:24,wk45:5,wk46:3,wk47:3,wk48:7,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,5,3,3,7,1],cat:"SD-WAN"},
+  {kw:"SD WAN Vs VPN",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-vs-vpnSD-WAN Vs VPN",sv:110,kd:12,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[3,3,3,3,3,2,2,2,1,1,1,1,2,5,4,2,1,2,2,2,2,1,1,1,5,3,2,5,5,4,5,4,5,5,4,4,5,2,1,1,1,1,1,1,2,1,1,1,1],cat:"SD-WAN"},
+  {kw:"SD WAN Explained",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-explainedSD-WAN ExplAIned",sv:50,kd:40,wk45:4,wk46:5,wk47:5,wk48:4,wk49:1,aio:false,trend:[11,7,6,6,6,6,6,8,2,4,3,1,1,4,4,2,3,2,3,2,4,2,2,5,6,5,4,4,3,3,3,2,3,5,2,6,3,2,1,2,2,3,3,2,4,5,5,4,1],cat:"SASE"},
+  {kw:"SD WAN Benefits",url:"https://www.fortinet.com/resources/cyberglossary/benefits-of-sd-wanSD-WAN Benefits",sv:390,kd:24,wk45:3,wk46:8,wk47:6,wk48:6,wk49:6,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,2,3,8,6,6,6],cat:"SD-WAN"},
+  {kw:"SD WAN As A Service",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-as-a-serviceSD WAN As A Service",sv:590,kd:7,wk45:3,wk46:5,wk47:4,wk48:7,wk49:4,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,2,34,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,5,4,7,4],cat:"SASE"},
+  {kw:"SD WAN Security",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-securitySD-WAN Security",sv:260,kd:30,wk45:15,wk46:14,wk47:11,wk48:11,wk49:9,aio:false,trend:[6,13,14,12,5,18,17,18,19,5,4,4,9,6,5,4,10,4,4,4,4,3,4,14,15,13,11,17,14,5,10,2,6,7,2,6,9,7,15,17,18,12,10,11,15,14,11,11,9],cat:"SASE"},
+  {kw:"SD WAN Vs Mpls",url:"https://www.fortinet.com/resources/cyberglossary/sd-wan-vs-mplsSD WAN Vs MPLs",sv:880,kd:19,wk45:3,wk46:6,wk47:5,wk48:5,wk49:1,aio:true,trend:[101,null,null,9,3,4,4,1,1,1,1,2,2,1,1,2,2,3,2,4,6,6,11,9,12,8,2,3,3,3,3,4,3,4,2,3,3,3,1,1,1,1,1,3,3,6,5,5,1],cat:"Network Security"},
+  {kw:"Security Operations",url:"https://www.fortinet.com/resources/cyberglossary/what-is-secopsSecurity Operations",sv:1300,kd:49,wk45:7,wk46:12,wk47:10,wk48:12,wk49:1,aio:false,trend:[11,13,7,12,17,9,12,10,5,5,10,11,5,9,12,10,10,18,13,17,23,29,26,12,14,17,15,18,10,2,2,2,3,3,2,2,5,33,6,8,8,7,8,9,7,12,10,12,1],cat:"SecOps"},
+  {kw:"Secops",url:"https://www.fortinet.com/resources/cyberglossary/what-is-secopsSecops",sv:1900,kd:47,wk45:4,wk46:6,wk47:5,wk48:7,wk49:1,aio:true,trend:[13,13,9,10,12,10,5,5,5,4,5,5,6,7,6,6,7,6,5,8,9,8,7,10,10,8,11,10,9,7,9,7,6,9,8,10,4,7,4,5,5,6,5,5,4,6,5,7,1],cat:"SecOps"},
+  {kw:"Secops Metrics",url:"https://www.fortinet.com/resources/cyberglossary/secops-metricsSecops Metrics",sv:30,kd:16,wk45:2,wk46:8,wk47:3,wk48:8,wk49:8,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,8,3,8,8],cat:"SecOps"},
+  {kw:"How To Implement Zero Trust",url:"https://www.fortinet.com/resources/cyberglossary/how-to-implement-zero-trustHow To Implement Zero Trust",sv:880,kd:50,wk45:2,wk46:6,wk47:3,wk48:4,wk49:1,aio:true,trend:[5,2,3,4,2,4,3,2,3,3,4,2,3,2,2,2,1,2,1,2,1,2,2,2,2,2,3,1,1,2,1,2,2,3,2,4,2,1,1,1,1,2,2,2,2,6,3,4,1],cat:"ZTNA"},
+  {kw:"Universal ZTNA",url:"https://www.fortinet.com/resources/cyberglossary/universal-ztnaUniversal ZTNA",sv:110,kd:15,wk45:7,wk46:5,wk47:13,wk48:10,wk49:1,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,41,19,17,28,25,8,12,5,7,5,13,10,1],cat:"ZTNA"},
+  {kw:"Zero Trust EDGE",url:"https://www.fortinet.com/resources/cyberglossary/zero-trust-edgeZero Trust EDGE",sv:260,kd:14,wk45:8,wk46:7,wk47:7,wk48:6,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,2,4,10,5,3,12,3,2,2,11,12,11,10,19,16,10,17,15,14,2,2,2,2,2,2,2,15,10,5,14,13,7,9,8,8,7,7,6,1],cat:"ZTNA"},
+  {kw:"Zerotrust Security Model",url:"https://www.fortinet.com/resources/cyberglossary/what-is-the-zero-trust-network-security-modelZero-Trust Security Model",sv:5400,kd:36,wk45:2,wk46:2,wk47:1,wk48:26,wk49:1,aio:false,trend:[5,7,3,6,6,5,4,4,3,3,2,2,4,2,2,3,3,2,2,3,5,6,6,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,26,1],cat:"ZTNA"},
+  {kw:"ZTNA Vs VPN",url:"https://www.fortinet.com/resources/cyberglossary/ztna-vs-vpnZTNA Vs VPN",sv:1000,kd:29,wk45:2,wk46:6,wk47:5,wk48:4,wk49:1,aio:true,trend:[9,3,12,8,5,5,2,2,2,4,3,5,2,4,5,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,6,5,4,1],cat:"ZTNA"},
+  {kw:"Zero-Trust Network Access",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ztnaZero-Trust Network Access",sv:8100,kd:74,wk45:7,wk46:6,wk47:7,wk48:4,wk49:16,aio:true,trend:[1,1,1,1,1,1,1,2,2,4,2,1,2,2,2,2,3,2,2,2,2,4,5,2,4,4,3,2,2,1,1,2,2,3,2,2,1,1,1,2,1,2,2,4,7,6,7,4,16],cat:"ZTNA"},
+  {kw:"Virtual Firewall For Zero Trust",url:"https://www.fortinet.com/resources/cyberglossary/virtual-firewall-zero-trustVirtual Firewall For Zero Trust",sv:0,kd:30,wk45:1,wk46:1,wk47:1,wk48:1,wk49:5,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,5],cat:"ZTNA"},
+  {kw:"Zero Trust",url:"https://www.fortinet.com/resources/cyberglossary/what-is-zero-trustZero Trust",sv:9900,kd:83,wk45:19,wk46:22,wk47:28,wk48:42,wk49:33,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,54,67,66,56,60,63,57,101,24,24,24,24,24,101,101,101,57,57,3,4,3,2,5,4,3,76,72,78,76,74,34,33,21,19,22,28,42,33],cat:"ZTNA"},
+  {kw:"Cognitive Science",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cognitive-scienceCognitive Science",sv:12100,kd:66,wk45:7,wk46:7,wk47:7,wk48:7,wk49:10,aio:false,trend:[7,10,9,9,10,8,9,9,9,9,8,8,6,6,6,5,9,9,9,7,3,7,10,10,10,11,10,10,10,3,2,2,3,3,3,4,10,8,11,10,11,9,9,8,7,7,7,7,10],cat:"Cyber Security"},
+  {kw:"Fedramp",url:"https://www.fortinet.com/resources/cyberglossary/what-is-fedrampFEDRamp",sv:18100,kd:67,wk45:5,wk46:4,wk47:6,wk48:7,wk49:5,aio:false,trend:[11,10,8,10,9,10,8,7,5,7,4,4,6,5,5,6,5,6,8,8,8,5,9,10,9,10,12,8,8,11,11,11,11,11,10,9,7,7,7,6,6,6,6,5,5,4,6,7,5],cat:"Cyber Compliance"},
+  {kw:"Hyperscale Data Center",url:"https://www.fortinet.com/resources/cyberglossary/hyperscaleHyperscale Data Center",sv:1900,kd:34,wk45:9,wk46:10,wk47:9,wk48:9,wk49:7,aio:false,trend:[11,11,11,14,10,7,11,10,8,4,9,11,10,10,9,9,10,10,11,11,11,15,19,21,22,26,24,24,23,32,2,2,21,1,1,13,13,9,13,14,15,13,12,9,9,10,9,9,7],cat:"Cyber Security"},
+  {kw:"What Is Adware",url:"https://www.fortinet.com/resources/cyberglossary/what-is-adwareWhat Is Adware",sv:3600,kd:46,wk45:3,wk46:3,wk47:3,wk48:6,wk49:1,aio:true,trend:[6,5,7,7,4,5,5,4,5,4,6,3,5,4,4,4,3,4,4,2,3,3,4,3,3,2,4,3,3,2,2,2,2,2,2,2,3,3,3,2,3,3,3,2,3,3,3,6,1],cat:"Cyber Threats"},
+  {kw:"Common Vulnerability Scoring System",url:"https://www.fortinet.com/resources/cyberglossary/common-vulnerability-scoring-systemCVSS",sv:18100,kd:77,wk45:16,wk46:16,wk47:24,wk48:21,wk49:21,aio:false,trend:[11,10,10,11,11,11,10,10,11,13,13,9,10,8,10,15,14,13,17,12,16,20,19,19,19,17,21,19,18,4,4,3,3,4,5,4,27,24,24,22,26,26,25,13,16,16,24,21,21],cat:"Cyber Security"},
+  {kw:"Bitcoin Mining",url:"https://www.fortinet.com/resources/cyberglossary/what-is-bitcoin-miningBitcoin Mining",sv:12100,kd:94,wk45:7,wk46:7,wk47:7,wk48:6,wk49:6,aio:false,trend:[6,7,4,3,4,5,4,4,4,5,4,5,6,5,5,6,6,6,6,6,7,6,6,6,6,6,6,6,6,2,2,2,2,2,2,6,6,4,6,7,7,7,6,6,7,7,7,6,6],cat:"Cyber Security"},
+  {kw:"Business Email Compromise",url:"https://www.fortinet.com/resources/cyberglossary/business-email-compromiseBusiness EmAIl Compromise",sv:2900,kd:58,wk45:11,wk46:13,wk47:14,wk48:13,wk49:13,aio:false,trend:[19,15,10,6,11,13,10,13,17,13,18,16,19,13,10,24,25,27,25,23,15,23,23,25,25,23,24,24,23,25,28,2,5,9,7,7,25,22,20,19,19,16,16,13,11,13,14,13,13],cat:"Email Security"},
+  {kw:"What Is Dmarc",url:"https://www.fortinet.com/resources/cyberglossary/dmarcDmarc",sv:12100,kd:78,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[9,11,3,13,6,11,7,9,6,4,8,5,7,7,6,9,7,6,8,10,5,7,10,9,1,2,16,2,2,2,2,2,3,3,2,2,3,3,2,2,2,1,2,1,1,1,1,1,1],cat:"Email Security"},
+  {kw:"ISO/IEC 27001",url:"https://www.fortinet.com/resources/cyberglossary/iso-iec-27001Iso/Iec 27001",sv:2900,kd:62,wk45:22,wk46:22,wk47:12,wk48:13,wk49:15,aio:false,trend:[9,9,5,5,16,2,2,2,2,4,2,4,2,6,6,4,4,9,11,8,13,12,15,15,9,11,16,13,12,6,6,5,5,6,6,2,13,13,9,11,11,12,13,20,22,22,12,13,15],cat:"Cyber Compliance"},
+  {kw:"Managed Security Service Provider",url:"https://www.fortinet.com/resources/cyberglossary/what-is-msspMSSP",sv:12100,kd:61,wk45:4,wk46:5,wk47:7,wk48:10,wk49:4,aio:true,trend:[5,6,7,7,5,7,6,5,4,3,2,2,2,3,2,3,5,4,3,4,4,4,4,4,3,2,5,3,2,1,1,1,2,2,2,2,2,2,1,1,1,2,2,2,4,5,7,10,4],cat:"Cyber Security"},
+  {kw:"Sandboxing",url:"https://www.fortinet.com/resources/cyberglossary/what-is-sandboxingSandboxing",sv:1900,kd:56,wk45:2,wk46:2,wk47:3,wk48:3,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,5,6,5,5,7,6,6,2,6,6,6,5,4,5,4,4,4,4,4,4,3,3,2,2,3,3,1],cat:"SecOps"},
+  {kw:"Web Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-web-securityWeb Security",sv:2400,kd:43,wk45:5,wk46:5,wk47:6,wk48:4,wk49:4,aio:true,trend:[2,3,3,3,3,3,3,3,4,5,3,2,2,3,3,3,3,3,2,3,7,7,7,10,9,9,8,8,7,21,21,29,20,24,2,19,7,4,4,5,5,5,6,5,5,5,6,4,4],cat:"Cloud Security"},
+  {kw:"Cybersecurity Management",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-managementCybersecurity Management",sv:720,kd:28,wk45:6,wk46:10,wk47:7,wk48:10,wk49:6,aio:true,trend:[10,7,11,10,5,10,8,11,5,4,3,4,6,4,1,3,2,2,2,4,12,9,7,9,7,4,3,3,3,3,2,2,2,3,2,2,2,1,1,2,2,3,3,3,6,10,7,10,6],cat:"Cyber Security"},
+  {kw:"Endpoint Security",url:"https://www.fortinet.com/resources/cyberglossary/what-is-endpoint-securityWhat Is Endpoint Security",sv:1600,kd:49,wk45:4,wk46:2,wk47:5,wk48:4,wk49:1,aio:true,trend:[10,12,11,12,10,9,6,5,5,4,5,5,5,3,3,3,3,3,3,4,2,3,2,3,2,4,3,4,4,2,3,3,4,3,5,3,3,3,2,2,2,4,4,4,4,2,5,4,1],cat:"Endpoint Security"},
+  {kw:"What Is Encryption",url:"https://www.fortinet.com/resources/cyberglossary/encryptionWhat Is Encryption",sv:3600,kd:75,wk45:4,wk46:4,wk47:7,wk48:11,wk49:6,aio:true,trend:[9,10,10,11,12,12,7,10,9,6,4,5,8,5,6,7,5,4,4,4,4,7,5,8,9,8,5,8,5,6,9,5,7,9,6,13,4,2,3,2,2,4,3,5,4,4,7,11,6],cat:"Data Security"},
+  {kw:"LDAP Authentication",url:"https://www.fortinet.com/resources/cyberglossary/ldap-authenticationLdap Authentication",sv:880,kd:24,wk45:3,wk46:2,wk47:2,wk48:3,wk49:1,aio:false,trend:[6,6,9,11,7,7,4,5,5,3,2,4,3,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,3,2,2,2,4,4,3,3,2,2,3,1],cat:"Network Security"},
+  {kw:"Privileged Identity Management",url:"https://www.fortinet.com/resources/cyberglossary/privileged-identity-managementPrivileged Identity Management",sv:6600,kd:33,wk45:12,wk46:12,wk47:12,wk48:13,wk49:13,aio:true,trend:[10,16,11,11,10,11,10,5,7,10,13,14,16,15,11,11,11,9,11,11,13,12,11,15,13,11,8,8,8,2,3,4,4,3,2,2,12,9,8,9,9,8,8,8,12,12,12,13,13],cat:"SASE"},
+  {kw:"DMZ",url:"https://www.fortinet.com/resources/cyberglossary/what-is-dmzDMZ",sv:22200,kd:80,wk45:8,wk46:6,wk47:6,wk48:8,wk49:3,aio:false,trend:[5,5,4,5,4,5,5,3,5,5,4,5,4,4,6,7,7,7,5,6,6,8,7,10,7,8,6,6,5,3,3,4,3,4,4,3,6,7,6,5,5,5,8,7,8,6,6,8,3],cat:"Network Security"},
+  {kw:"Does VPN Affect Internet Speed",url:"https://www.fortinet.com/resources/cyberglossary/does-vpn-decrease-internet-speedDoes VPN Affect Internet Speed",sv:90,kd:43,wk45:5,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[3,3,7,4,3,1,1,1,2,3,3,4,3,3,3,3,3,3,3,3,2,2,5,5,3,5,5,1,1,3,4,4,4,5,5,5,5,2,1,1,1,1,1,1,5,1,1,1,1],cat:"VPN"},
+  {kw:"Are VPNs Safe",url:"https://www.fortinet.com/resources/cyberglossary/are-vpns-safeAre VPNs Safe",sv:1300,kd:34,wk45:5,wk46:8,wk47:6,wk48:4,wk49:1,aio:false,trend:[6,11,9,8,7,10,9,6,3,4,5,5,4,4,2,5,11,5,6,6,7,6,6,7,6,7,7,6,6,5,5,5,5,6,6,7,6,6,4,6,6,5,4,3,5,8,6,4,1],cat:"VPN"},
+  {kw:"Threat Modeling",url:"https://www.fortinet.com/resources/cyberglossary/threat-modelingThreat Modeling",sv:2900,kd:60,wk45:10,wk46:10,wk47:10,wk48:10,wk49:4,aio:false,trend:[11,13,11,11,7,12,10,10,10,10,7,9,9,8,10,10,10,6,13,11,13,14,13,12,17,11,12,12,11,2,2,2,2,2,2,2,11,11,11,10,10,12,13,9,10,10,10,10,4],cat:"Data Security"},
+  {kw:"Is VPN Safe",url:"https://www.fortinet.com/resources/cyberglossary/are-vpns-safeIs VPN Safe",sv:1300,kd:45,wk45:6,wk46:9,wk47:7,wk48:6,wk49:1,aio:false,trend:[3,3,4,3,3,6,5,4,2,4,3,4,4,3,2,5,5,4,5,5,6,6,6,6,6,6,6,6,5,2,2,2,2,2,2,2,7,6,4,7,7,5,4,4,6,9,7,6,1],cat:"VPN"},
+  {kw:"Attack Vector",url:"https://www.fortinet.com/resources/cyberglossary/attack-vectorAttack Vector",sv:1600,kd:48,wk45:3,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[5,4,2,6,3,1,2,4,4,5,2,4,5,3,4,4,4,6,4,3,3,3,3,5,7,7,6,6,6,8,5,4,5,6,5,6,5,4,5,3,3,3,2,3,3,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"Service Set Identifier",url:"https://www.fortinet.com/resources/cyberglossary/service-set-identifier-ssidService Set Identifier",sv:1300,kd:21,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Digital Rights Management",url:"https://www.fortinet.com/resources/cyberglossary/digital-rights-management-drmDigital Rights Management",sv:5400,kd:49,wk45:3,wk46:2,wk47:3,wk48:3,wk49:1,aio:false,trend:[2,2,4,3,2,2,1,2,3,2,2,3,2,2,2,2,2,2,2,1,2,2,3,3,3,3,3,3,3,6,6,6,6,4,4,6,3,3,3,3,3,3,3,2,3,2,3,3,1],cat:"Data Security"},
+  {kw:"Content Filtering",url:"https://www.fortinet.com/resources/cyberglossary/content-filteringContent Filtering",sv:2400,kd:35,wk45:1,wk46:1,wk47:1,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2,1],cat:"SecOps"},
+  {kw:"What Is Splunk",url:"https://www.fortinet.com/resources/cyberglossary/what-is-splunkWhat Is Splunk",sv:4400,kd:44,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[5,5,5,4,2,3,3,3,2,5,4,3,4,3,2,2,2,3,2,1,2,2,2,2,2,2,2,2,2,5,5,2,2,3,5,5,4,2,1,2,2,2,2,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"What Is Proxy Server",url:"https://www.fortinet.com/resources/cyberglossary/proxy-serverWhat Is Proxy Server",sv:1600,kd:63,wk45:2,wk46:2,wk47:4,wk48:5,wk49:1,aio:true,trend:[3,4,5,4,6,5,4,1,1,1,1,1,1,2,6,2,3,3,3,3,2,2,2,3,2,2,2,3,3,14,14,12,15,17,20,18,3,2,3,3,3,2,2,2,2,2,4,5,1],cat:"SASE"},
+  {kw:"Data Egress",url:"https://www.fortinet.com/resources/cyberglossary/data-egressData Egress",sv:320,kd:35,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"IOT EDGE",url:"https://www.fortinet.com/resources/cyberglossary/iot-edgeIOT EDGE",sv:390,kd:50,wk45:6,wk46:6,wk47:5,wk48:7,wk49:6,aio:false,trend:[5,3,1,3,4,4,4,5,3,5,4,3,2,4,2,3,5,5,4,6,8,9,8,9,10,7,8,8,7,2,2,2,3,3,2,2,7,6,6,7,7,7,7,7,6,6,5,7,6],cat:"OT Security"},
+  {kw:"Http Proxy",url:"https://www.fortinet.com/resources/cyberglossary/http-proxyHttp Proxy",sv:1900,kd:59,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"SASE"},
+  {kw:"Web Security Threats",url:"https://www.fortinet.com/resources/cyberglossary/web-security-threatsWeb Security Threats",sv:110,kd:49,wk45:1,wk46:18,wk47:1,wk48:1,wk49:1,aio:true,trend:[3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,5,3,5,4,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,18,1,1,1],cat:"Cyber Threats"},
+  {kw:"Email Encryption",url:"https://www.fortinet.com/resources/cyberglossary/email-encryptionEmAIl Encryption",sv:2900,kd:51,wk45:3,wk46:5,wk47:5,wk48:6,wk49:3,aio:false,trend:[6,8,6,5,7,7,6,6,4,5,4,3,2,3,2,3,2,4,3,3,5,4,5,4,3,3,2,2,2,9,7,5,7,7,6,4,3,3,3,3,3,3,3,3,3,5,5,6,3],cat:"Email Security"},
+  {kw:"Brute Force Attack",url:"https://www.fortinet.com/resources/cyberglossary/brute-force-attackBrute Force Attack",sv:1900,kd:66,wk45:4,wk46:4,wk47:5,wk48:4,wk49:1,aio:true,trend:[8,9,9,8,7,10,7,3,4,4,3,6,2,2,2,4,4,4,4,5,5,7,7,7,9,7,6,5,5,2,2,2,1,1,1,1,6,4,5,4,4,4,3,4,4,4,5,4,1],cat:"Cyber Threats"},
+  {kw:"Defense In Depth",url:"https://www.fortinet.com/resources/cyberglossary/defense-in-depthDefense In Depth",sv:2900,kd:60,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:false,trend:[3,3,2,2,3,3,2,3,3,6,2,2,2,2,2,1,1,2,2,1,1,1,1,1,1,1,2,2,2,5,4,4,5,3,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1],cat:"Data Security"},
+  {kw:"Honey Tokens",url:"https://www.fortinet.com/resources/cyberglossary/honey-tokensHoney Tokens",sv:320,kd:23,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[2,2,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"Attack Surface",url:"https://www.fortinet.com/resources/cyberglossary/attack-surfaceAttack Surface",sv:1900,kd:55,wk45:5,wk46:6,wk47:4,wk48:6,wk49:12,aio:false,trend:[3,2,4,3,3,2,3,3,3,3,4,3,3,2,2,2,2,2,2,2,2,2,2,2,3,2,2,2,2,5,6,5,6,6,5,4,2,2,4,4,4,4,4,3,5,6,4,6,12],cat:"Data Security"},
+  {kw:"Types Of Cyber Attacks",url:"https://www.fortinet.com/resources/cyberglossary/types-of-cyber-attacksTypes Of Cyber Attacks",sv:2900,kd:68,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"Active Defense",url:"https://www.fortinet.com/resources/cyberglossary/active-defenseActive Defense",sv:170,kd:20,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[4,2,2,4,3,2,3,3,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,2,4,3,1,1,1,1,1,2,7,7,9,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"Nist Compliance",url:"https://www.fortinet.com/resources/cyberglossary/nist-complianceNist Compliance",sv:1900,kd:32,wk45:2,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,2,2,2,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,3,2,2,1,2,2,1],cat:"Cyber Compliance"},
+  {kw:"Remote Access Trojan",url:"https://www.fortinet.com/resources/cyberglossary/remote-access-trojanRemote Access Trojan",sv:4400,kd:42,wk45:2,wk46:2,wk47:2,wk48:3,wk49:2,aio:true,trend:[2,2,1,1,2,1,2,2,2,2,3,2,2,2,2,1,1,1,1,2,2,2,2,2,2,2,3,3,3,2,2,2,2,2,2,2,5,4,4,5,4,4,2,1,2,2,2,3,2],cat:"Cyber Threats"},
+  {kw:"Malware Analysis",url:"https://www.fortinet.com/resources/cyberglossary/malware-analysisMalware Analysis",sv:1300,kd:24,wk45:5,wk46:5,wk47:5,wk48:7,wk49:1,aio:true,trend:[10,8,9,7,10,11,8,7,5,7,7,6,8,4,1,4,4,6,5,7,7,8,10,10,12,9,9,8,5,4,10,11,9,3,2,4,8,7,8,7,7,6,6,4,5,5,5,7,1],cat:"Cyber Threats"},
+  {kw:"Fake Hacking",url:"https://www.fortinet.com/resources/cyberglossary/fake-hackingFake Hacking",sv:5400,kd:51,wk45:5,wk46:5,wk47:4,wk48:5,wk49:4,aio:true,trend:[7,5,8,6,7,7,5,6,6,5,3,4,4,5,2,5,8,7,6,5,5,4,4,4,5,5,4,4,4,8,7,8,13,14,10,12,4,4,4,4,4,3,4,5,5,5,4,5,4],cat:"Cyber Threats"},
+  {kw:"Pos Security",url:"https://www.fortinet.com/resources/cyberglossary/pos-securityPos Security",sv:480,kd:20,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"IOT Security Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/iot-best-practicesIOT Security Best Practices",sv:210,kd:37,wk45:3,wk46:2,wk47:1,wk48:2,wk49:3,aio:false,trend:[5,5,15,16,16,22,16,18,22,22,3,2,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,2,2,3,2,1,2,3],cat:"OT Security"},
+  {kw:"What Is EDR",url:"https://www.fortinet.com/resources/cyberglossary/what-is-edrWhat Is EDR",sv:2400,kd:63,wk45:10,wk46:9,wk47:10,wk48:9,wk49:1,aio:false,trend:[10,6,6,10,9,10,8,5,4,6,7,5,6,3,5,4,6,7,6,7,6,6,5,5,5,6,6,6,6,3,3,3,3,3,2,3,6,4,5,10,10,8,8,9,10,9,10,9,1],cat:"Endpoint Security"},
+  {kw:"Types Of Endpoint Security",url:"https://www.fortinet.com/resources/cyberglossary/types-of-endpoint-securityTypes Of Endpoint Security",sv:110,kd:26,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,4,3,1,1,1,1,1],cat:"Endpoint Security"},
+  {kw:"WAN Aggregation",url:"https://www.fortinet.com/resources/cyberglossary/what-is-wan-aggregationWan Aggregation",sv:260,kd:18,wk45:4,wk46:5,wk47:2,wk48:3,wk49:4,aio:true,trend:[2,3,3,2,2,1,1,1,1,1,1,1,1,2,1,1,2,6,4,6,7,11,8,8,10,8,5,8,1,1,1,2,4,5,5,5,5,5,3,1,1,3,11,7,4,5,2,3,4],cat:"Network Security"},
+  {kw:"UEBA",url:"https://www.fortinet.com/resources/cyberglossary/what-is-uebaWhat Is Ueba",sv:590,kd:44,wk45:3,wk46:3,wk47:3,wk48:3,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,3,3,1,2,4,4,2,2,2,2,1,1,1,2,3,5,3,3,7,7,3,3,5,4,5,4,3,3,5,5,3,3,2,3,3,3,3,1],cat:"SecOps"},
+  {kw:"What Is A Pst File",url:"https://www.fortinet.com/resources/cyberglossary/pst-filePst File",sv:2400,kd:33,wk45:1,wk46:2,wk47:3,wk48:1,wk49:1,aio:true,trend:[6,3,2,3,2,3,3,3,5,5,4,2,2,2,2,5,5,2,2,3,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,1,2,3,1,1],cat:"Email Security"},
+  {kw:"SAML Vs OAUTH",url:"https://www.fortinet.com/resources/cyberglossary/saml-vs-oauthSaml Vs Oauth",sv:1000,kd:31,wk45:2,wk46:2,wk47:2,wk48:1,wk49:1,aio:true,trend:[2,5,9,9,5,5,4,3,2,2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,2,2,1,1],cat:"Access Control"},
+  {kw:"What Is Traceroute",url:"https://www.fortinet.com/resources/cyberglossary/traceroutesWhat Is Traceroute",sv:390,kd:21,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,2,2,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Authentication Token",url:"https://www.fortinet.com/resources/cyberglossary/authentication-tokenAuthentication Token",sv:590,kd:51,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[3,3,4,4,3,3,4,4,3,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,9,9,2,2,1,1,1,1,1,1,1,1,1,1,1],cat:"SASE"},
+  {kw:"Network Traffic",url:"https://www.fortinet.com/resources/cyberglossary/network-trafficNetwork Traffic",sv:720,kd:41,wk45:2,wk46:2,wk47:2,wk48:4,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,4,1],cat:"Network Security"},
+  {kw:"Internet Fraud",url:"https://www.fortinet.com/resources/cyberglossary/internet-fraudInternet Fraud",sv:1300,kd:78,wk45:3,wk46:3,wk47:4,wk48:4,wk49:1,aio:false,trend:[5,4,6,5,6,3,4,4,6,8,3,5,5,3,2,2,2,2,2,2,3,4,3,3,4,4,5,5,3,2,1,2,2,4,3,3,3,3,4,4,4,4,5,5,3,3,4,4,1],cat:"Cyber Threats"},
+  {kw:"802.1X Authentication",url:"https://www.fortinet.com/resources/cyberglossary/802-1x-authentication802.1X Authentication",sv:1300,kd:24,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:true,trend:[2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,1,1],cat:"Cyber Threats"},
+  {kw:"Network Access Control List",url:"https://www.fortinet.com/resources/cyberglossary/network-access-control-listNetwork Access Control List",sv:480,kd:38,wk45:4,wk46:6,wk47:4,wk48:4,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,2,2,8,5,4,6,4,4,1],cat:"Network Security"},
+  {kw:"What Is An Open Proxy",url:"https://www.fortinet.com/resources/cyberglossary/what-is-an-open-proxyWhat Is An Open Proxy",sv:110,kd:17,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"What Is An API Key",url:"https://www.fortinet.com/resources/cyberglossary/api-keyWhat Is An Api Key",sv:8100,kd:44,wk45:2,wk46:2,wk47:2,wk48:2,wk49:2,aio:false,trend:[3,4,4,4,4,4,3,3,3,4,3,3,3,2,1,1,2,2,2,2,3,3,2,3,2,3,2,2,2,2,1,1,2,2,2,2,2,1,1,2,2,2,3,3,2,2,2,2,2],cat:"Cloud Security"},
+  {kw:"Radius Protocol",url:"https://www.fortinet.com/resources/cyberglossary/radius-protocolRadius Protocol",sv:1900,kd:44,wk45:1,wk46:1,wk47:1,wk48:2,wk49:1,aio:true,trend:[3,2,1,2,3,2,2,2,4,2,3,2,2,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,1,1,1,2,1,1,1,1,1,2,1],cat:"Access Control"},
+  {kw:"Transparent Proxy",url:"https://www.fortinet.com/resources/cyberglossary/transparent-proxyTransparent Proxy",sv:480,kd:25,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"OCSP",url:"https://www.fortinet.com/resources/cyberglossary/ocspOCSP",sv:2900,kd:49,wk45:2,wk46:2,wk47:2,wk48:2,wk49:4,aio:true,trend:[4,2,3,4,4,4,4,4,3,3,2,2,2,2,2,2,2,2,3,2,1,2,2,1,1,2,3,3,3,4,4,2,3,3,4,3,2,2,1,3,2,2,2,2,2,2,2,2,4],cat:"Cyber Security"},
+  {kw:"Centralized Management",url:"https://www.fortinet.com/resources/cyberglossary/centralized-managementCentralized Management",sv:590,kd:24,wk45:2,wk46:7,wk47:5,wk48:8,wk49:2,aio:true,trend:[6,5,2,4,3,7,4,7,5,4,3,4,2,4,2,4,3,5,4,3,4,2,2,1,4,6,3,1,1,4,9,9,10,9,8,9,2,2,2,2,2,2,1,1,2,7,5,8,2],cat:"Network Security"},
+  {kw:"Benefits Of VPN",url:"https://www.fortinet.com/resources/cyberglossary/benefits-of-vpnBenefits Of VPN",sv:1900,kd:62,wk45:3,wk46:7,wk47:4,wk48:4,wk49:1,aio:false,trend:[7,7,6,5,7,7,6,2,2,5,3,1,3,3,4,3,4,5,3,3,3,2,3,2,2,2,3,2,2,11,11,10,10,10,10,4,4,2,2,1,1,2,3,3,3,7,4,4,1],cat:"VPN"},
+  {kw:"VPN Split Tunneling",url:"https://www.fortinet.com/resources/cyberglossary/vpn-split-tunnelingVPN Split Tunneling",sv:880,kd:42,wk45:3,wk46:3,wk47:3,wk48:5,wk49:1,aio:true,trend:[4,2,7,4,4,3,6,2,3,4,7,2,3,5,2,2,2,2,2,2,3,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,2,1,3,3,3,5,1],cat:"VPN"},
+  {kw:"Proxy Vs VPN",url:"https://www.fortinet.com/resources/cyberglossary/proxy-vs-vpnProxy Vs VPN",sv:4400,kd:53,wk45:3,wk46:6,wk47:5,wk48:4,wk49:2,aio:true,trend:[3,2,1,2,2,9,6,3,4,4,4,3,4,5,2,4,5,4,5,4,3,3,2,4,4,3,3,2,2,1,2,2,2,2,2,2,3,2,1,2,2,2,2,2,3,6,5,4,2],cat:"VPN"},
+  {kw:"AAA Security",url:"https://www.fortinet.com/resources/cyberglossary/aaa-securityAaa Security",sv:880,kd:51,wk45:5,wk46:5,wk47:4,wk48:5,wk49:5,aio:false,trend:[4,5,4,4,3,5,4,4,4,6,5,6,5,6,4,3,5,6,6,5,6,7,6,5,5,5,5,5,4,4,5,4,5,5,5,4,4,4,5,5,5,6,5,6,5,5,4,5,5],cat:"Access Control"},
+  {kw:"Network EDGE",url:"https://www.fortinet.com/resources/cyberglossary/network-edgeNetwork EDGE",sv:480,kd:49,wk45:5,wk46:1,wk47:4,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,3,3,2,2,4,3,5,5,1,4,2,1],cat:"OT Security"},
+  {kw:"Operational Security",url:"https://www.fortinet.com/resources/cyberglossary/operational-securityOperational Security",sv:1600,kd:37,wk45:4,wk46:3,wk47:2,wk48:4,wk49:2,aio:false,trend:[2,2,3,3,4,4,3,4,2,4,3,2,3,2,2,2,2,3,2,2,2,2,2,2,2,2,2,2,2,3,3,3,4,4,4,4,3,2,1,2,2,2,3,3,4,3,2,4,2],cat:"OT Security"},
+  {kw:"Hybrid Data Center",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-data-centerHybrid Data Center",sv:170,kd:16,wk45:2,wk46:4,wk47:8,wk48:14,wk49:6,aio:true,trend:[2,2,1,2,2,2,4,12,2,2,2,3,3,2,2,3,2,2,2,1,1,2,5,2,2,4,3,2,2,8,9,9,9,9,8,7,1,1,1,1,1,1,1,2,2,4,8,14,6],cat:"Cloud Security"},
+  {kw:"How To Setup A Proxy Server",url:"https://www.fortinet.com/resources/cyberglossary/how-to-setup-a-proxy-serverHow To Setup A Proxy Server",sv:590,kd:34,wk45:5,wk46:4,wk47:5,wk48:8,wk49:17,aio:false,trend:[9,8,5,8,7,5,5,4,4,3,3,6,5,6,7,7,7,7,7,2,1,1,5,8,7,12,15,11,11,6,4,2,3,3,3,4,6,5,7,8,6,1,5,8,5,4,5,8,17],cat:"SASE"},
+  {kw:"Message Authentication Code",url:"https://www.fortinet.com/resources/cyberglossary/message-authentication-codeMessage Authentication Code",sv:390,kd:39,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[2,2,3,3,3,3,3,3,3,3,4,3,3,3,2,2,3,2,2,2,2,2,2,1,2,2,4,3,3,7,7,8,8,8,7,11,3,3,1,2,3,3,5,4,2,1,1,1,1],cat:"Cyber Security"},
+  {kw:"DNS Security",url:"https://www.fortinet.com/resources/cyberglossary/dns-securityDNS Security",sv:1300,kd:39,wk45:7,wk46:7,wk47:9,wk48:8,wk49:1,aio:true,trend:[2,2,1,2,2,2,4,6,6,6,7,5,3,5,7,3,2,4,4,6,3,3,3,3,3,6,8,6,4,7,7,8,9,8,10,11,11,10,8,11,11,7,9,8,7,7,9,8,1],cat:"Network Security"},
+  {kw:"Healthcare Data Security",url:"https://www.fortinet.com/resources/cyberglossary/healthcare-data-securityHealthcare Data Security",sv:590,kd:20,wk45:1,wk46:1,wk47:1,wk48:3,wk49:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,3,2],cat:"Data Security"},
+  {kw:"Data Center Security",url:"https://www.fortinet.com/resources/cyberglossary/data-center-securityData Center Security",sv:2400,kd:36,wk45:2,wk46:3,wk47:2,wk48:2,wk49:1,aio:true,trend:[11,16,13,13,12,13,9,8,7,5,7,4,4,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,2,2,1],cat:"Data Security"},
+  {kw:"Cybersecurity Mesh",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cybersecurity-meshCybersecurity Mesh",sv:210,kd:34,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Hacking",url:"https://www.fortinet.com/resources/cyberglossary/what-is-hackingHacking",sv:18100,kd:54,wk45:2,wk46:2,wk47:4,wk48:3,wk49:1,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,4,3,1],cat:"Cyber Threats"},
+  {kw:"How Does A VPN Work",url:"https://www.fortinet.com/resources/cyberglossary/how-does-vpn-workHow Does A VPN Work",sv:5400,kd:64,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,2,2,2,2,2,2,2,2,2,1],cat:"VPN"},
+  {kw:"CIA Triad",url:"https://www.fortinet.com/resources/cyberglossary/cia-triadCia Triad",sv:9900,kd:46,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Security-As-A-Service",url:"https://www.fortinet.com/resources/cyberglossary/security-as-a-serviceSecurity-As-A-Service",sv:50,kd:23,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"SecOps"},
+  {kw:"Compliance Automation",url:"https://www.fortinet.com/resources/cyberglossary/compliance-automationCompliance Automation",sv:1000,kd:31,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,1,1,1,1,1],cat:"Cyber Compliance"},
+  {kw:"Data Deduplication",url:"https://www.fortinet.com/resources/cyberglossary/data-deduplicationData Deduplication",sv:480,kd:43,wk45:9,wk46:11,wk47:9,wk48:10,wk49:1,aio:false,trend:[13,15,16,13,11,13,8,10,8,12,8,3,11,11,11,12,11,10,8,9,12,7,13,14,13,11,12,12,11,9,8,9,8,9,8,7,9,7,9,10,10,10,10,11,9,11,9,10,1],cat:"Data Security"},
+  {kw:"Tcp Ip Model Vs Osi Model",url:"https://www.fortinet.com/resources/cyberglossary/tcp-ip-model-vs-osi-modelTcp Ip Model Vs Osi Model",sv:880,kd:23,wk45:1,wk46:2,wk47:1,wk48:2,wk49:1,aio:true,trend:[1,1,1,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,1,2,1],cat:"Cyber Security"},
+  {kw:"Tailgating Attack",url:"https://www.fortinet.com/resources/cyberglossary/tailgating-attackTAIlgating Attack",sv:1600,kd:35,wk45:2,wk46:2,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,3,2,2,2,2,3,2,2,2,3,2,2,3,2,2,3,2,2,3,2,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1],cat:"Cyber Threats"},
+  {kw:"Data Security",url:"https://www.fortinet.com/resources/cyberglossary/data-securityData Security",sv:9900,kd:70,wk45:2,wk46:2,wk47:4,wk48:3,wk49:1,aio:true,trend:[6,11,12,12,10,10,9,6,6,4,5,6,7,5,2,3,5,2,2,2,3,3,3,3,2,3,3,3,3,5,5,5,7,6,5,5,4,4,2,2,2,2,3,2,2,2,4,3,1],cat:"Data Security"},
+  {kw:"Phishing Email Analysis",url:"https://www.fortinet.com/resources/cyberglossary/phishing-email-analysisPhishing EmAIl Analysis",sv:50,kd:25,wk45:1,wk46:23,wk47:3,wk48:3,wk49:1,aio:true,trend:[1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,1,23,3,3,1],cat:"Email Security"},
+  {kw:"Data Exfiltration",url:"https://www.fortinet.com/resources/cyberglossary/data-exfiltrationData Exfiltration",sv:1300,kd:20,wk45:4,wk46:4,wk47:3,wk48:4,wk49:1,aio:true,trend:[11,15,13,14,16,14,14,11,5,6,5,5,7,3,5,6,3,4,2,2,4,2,2,2,2,2,2,2,2,4,1,1,1,1,1,1,6,5,2,3,3,4,4,5,4,4,3,4,1],cat:"Data Security"},
+  {kw:"PGP Encryption",url:"https://www.fortinet.com/resources/cyberglossary/pgp-encryptionPgp Encryption",sv:3600,kd:57,wk45:2,wk46:2,wk47:2,wk48:3,wk49:1,aio:true,trend:[3,3,2,5,4,4,5,2,1,1,6,3,6,5,3,3,2,3,1,3,3,3,3,3,2,3,2,3,3,5,4,3,5,5,4,4,2,2,2,3,3,2,3,2,2,2,2,3,1],cat:"Email Security"},
+  {kw:"Unified Threat Management",url:"https://www.fortinet.com/resources/cyberglossary/unified-threat-managementUnified Threat Management",sv:4400,kd:32,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Network Security"},
+  {kw:"URL Phishing",url:"https://www.fortinet.com/resources/cyberglossary/url-phishingUrl Phishing",sv:210,kd:57,wk45:6,wk46:14,wk47:3,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,28,1,1,1,1,1,1,1,1,1,1,4,4,4,7,1,14,6,14,3,1,1],cat:"Cyber Threats"},
+  {kw:"It Security Policy",url:"https://www.fortinet.com/resources/cyberglossary/it-security-policyIt Security Policy",sv:720,kd:41,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"DNS Hijacking",url:"https://www.fortinet.com/resources/cyberglossary/dns-hijackingDNS Hijacking",sv:720,kd:40,wk45:1,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[3,3,1,1,2,3,2,3,4,4,4,3,4,3,3,3,2,2,2,2,3,4,3,3,2,3,4,4,4,5,8,7,7,7,6,7,3,4,5,1,2,2,2,1,1,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"DOS Vs DDOS",url:"https://www.fortinet.com/resources/cyberglossary/dos-vs-ddosDos Vs Ddos",sv:880,kd:20,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,2,2,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"Whaling Attack",url:"https://www.fortinet.com/resources/cyberglossary/whaling-attackWhaling Attack",sv:1300,kd:22,wk45:3,wk46:2,wk47:2,wk48:2,wk49:1,aio:false,trend:[2,2,2,2,2,2,2,3,4,3,2,2,3,3,2,3,2,4,4,4,4,4,3,2,2,3,2,2,2,6,7,6,6,6,4,5,3,3,3,4,4,3,4,3,3,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"Botnet",url:"https://www.fortinet.com/resources/cyberglossary/what-is-botnetBotnet",sv:6600,kd:60,wk45:4,wk46:3,wk47:3,wk48:3,wk49:2,aio:true,trend:[2,5,5,5,6,4,3,4,6,6,7,6,5,6,2,4,3,3,5,5,3,5,7,7,6,5,4,4,4,3,3,3,3,5,5,3,4,4,3,4,4,4,4,3,4,3,3,3,2],cat:"Cyber Threats"},
+  {kw:"Port Scan",url:"https://www.fortinet.com/resources/cyberglossary/what-is-port-scanPort Scan",sv:2400,kd:68,wk45:5,wk46:4,wk47:4,wk48:5,wk49:1,aio:true,trend:[6,6,6,6,4,4,5,6,6,6,5,7,6,6,5,4,3,4,4,4,4,3,3,4,4,4,4,4,4,10,11,8,6,8,9,10,6,6,5,5,5,5,6,4,5,4,4,5,1],cat:"Cyber Threats"},
+  {kw:"Digital Certificates",url:"https://www.fortinet.com/resources/cyberglossary/digital-certificatesDigital Certificates",sv:1000,kd:50,wk45:2,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,2,2,2,4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,2,2,2,1,2,2,1],cat:"Network Security"},
+  {kw:"Eavesdropping Attack",url:"https://www.fortinet.com/resources/cyberglossary/eavesdroppingEavesdropping Attack",sv:70,kd:26,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"Border Gateway Protocol",url:"https://www.fortinet.com/resources/cyberglossary/bgp-border-gateway-protocolBorder Gateway Protocol",sv:2400,kd:40,wk45:8,wk46:11,wk47:10,wk48:9,wk49:10,aio:false,trend:[7,10,8,8,5,8,7,7,5,7,7,7,8,6,5,9,6,2,6,7,8,8,7,6,10,14,9,18,16,3,3,3,4,4,3,3,14,8,21,8,21,23,22,21,8,11,10,9,10],cat:"Network Security"},
+  {kw:"SSPM",url:"https://www.fortinet.com/resources/cyberglossary/saas-security-posture-managementWhat Is Sspm",sv:320,kd:33,wk45:2,wk46:2,wk47:1,wk48:3,wk49:1,aio:true,trend:[1,2,1,2,1,2,3,3,3,7,1,2,4,1,2,4,2,2,1,1,1,1,1,1,5,5,5,4,2,8,9,10,9,9,7,3,5,4,4,3,3,4,4,2,2,2,1,3,1],cat:"SASE"},
+  {kw:"Cyber Extortion",url:"https://www.fortinet.com/resources/cyberglossary/cyber-extortionCyber Extortion",sv:590,kd:25,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"Devops Security",url:"https://www.fortinet.com/resources/cyberglossary/devops-securityDevops Security",sv:1300,kd:41,wk45:2,wk46:2,wk47:3,wk48:2,wk49:2,aio:false,trend:[3,2,2,2,2,2,2,2,2,2,2,1,1,2,1,1,2,3,2,2,2,2,2,3,2,2,5,2,2,2,2,3,4,3,2,2,4,4,2,4,4,3,3,3,2,2,3,2,2],cat:"Cyber Security"},
+  {kw:"Confidential Computing",url:"https://www.fortinet.com/resources/cyberglossary/confidential-computingConfidential Computing",sv:880,kd:66,wk45:13,wk46:17,wk47:12,wk48:8,wk49:8,aio:false,trend:[19,17,16,20,16,18,15,9,14,13,10,8,14,13,2,12,13,10,9,12,6,10,11,10,11,11,14,14,14,3,4,4,5,5,5,4,19,19,13,10,10,11,12,10,13,17,12,8,8],cat:"Data Security"},
+  {kw:"Scareware",url:"https://www.fortinet.com/resources/cyberglossary/scarewareScareware",sv:2400,kd:44,wk45:2,wk46:2,wk47:3,wk48:3,wk49:3,aio:true,trend:[2,3,4,3,2,4,3,3,5,2,3,3,2,2,2,2,4,5,8,10,5,7,8,8,10,9,8,8,5,10,9,8,8,8,8,8,7,3,4,5,5,4,6,5,2,2,3,3,3],cat:"Cyber Threats"},
+  {kw:"Trojan Horse Virus",url:"https://www.fortinet.com/resources/cyberglossary/trojan-horse-virusTrojan Horse Virus",sv:2900,kd:62,wk45:1,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,2,1,1,2,2,1],cat:"Cyber Threats"},
+  {kw:"Canary In Cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/what-is-canary-in-cybersecurityCanary In Cybersecurity",sv:40,kd:35,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Email Security",url:"https://www.fortinet.com/resources/cyberglossary/email-securityEmAIl Security",sv:5400,kd:50,wk45:8,wk46:11,wk47:8,wk48:12,wk49:1,aio:false,trend:[8,9,9,12,13,12,8,7,4,8,8,8,10,8,2,3,3,5,6,7,11,13,12,12,11,8,5,6,5,8,9,10,9,8,8,10,6,6,6,6,6,6,8,9,8,11,8,12,1],cat:"Email Security"},
+  {kw:"Cybersecurity Tools For Small Business",url:"https://www.fortinet.com/resources/cyberglossary/smb-cybersecurity-toolsSmb Cybersecurity Tools",sv:10,kd:50,wk45:1,wk46:1,wk47:2,wk48:1,wk49:24,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,3,3,3,1,1,1,2,2,1,2,2,1,1,2,1,24],cat:"Cyber Security"},
+  {kw:"Ransomware Settlement",url:"https://www.fortinet.com/resources/cyberglossary/recent-ransomware-settlementsRansomware Settlement",sv:40,kd:43,wk45:1,wk46:1,wk47:1,wk48:1,wk49:7,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,2,2,2,2,2,2,2,2,2,12,12,16,13,10,10,10,1,2,1,1,1,1,7,1,1,1,1,1,7],cat:"Cyber Threats"},
+  {kw:"Fileless Malware",url:"https://www.fortinet.com/resources/cyberglossary/fileless-malwareFileless Malware",sv:1000,kd:39,wk45:6,wk46:5,wk47:4,wk48:5,wk49:1,aio:true,trend:[5,9,2,4,5,6,3,5,5,6,4,4,6,5,3,4,3,4,4,4,4,5,5,7,7,6,8,6,5,6,4,7,5,7,8,13,5,5,4,3,4,6,5,5,6,5,4,5,1],cat:"Cyber Threats"},
+  {kw:"Keyloggers",url:"https://www.fortinet.com/resources/cyberglossary/what-is-keyloggersKeyloggers",sv:1900,kd:53,wk45:1,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,2,1],cat:"Cyber Threats"},
+  {kw:"Microsegmentation",url:"https://www.fortinet.com/resources/cyberglossary/microsegmentationMicrosegmentation",sv:1900,kd:50,wk45:7,wk46:7,wk47:4,wk48:7,wk49:6,aio:false,trend:[9,9,11,9,7,10,9,9,11,11,7,8,6,6,2,8,9,9,10,9,6,8,10,8,9,8,8,8,6,5,5,4,4,5,3,3,9,7,6,7,7,7,7,7,7,7,4,7,6],cat:"Network Security"},
+  {kw:"Cybersquatting",url:"https://www.fortinet.com/resources/cyberglossary/cybersquattingCybersquatting",sv:1000,kd:46,wk45:9,wk46:12,wk47:10,wk48:11,wk49:8,aio:false,trend:[8,12,11,12,13,15,12,8,7,7,12,8,7,8,8,11,8,13,12,13,10,9,12,13,13,12,13,14,12,16,14,15,18,12,11,15,12,12,12,10,10,10,11,9,9,12,10,11,8],cat:"Cyber Security"},
+  {kw:"What Is Firmware",url:"https://www.fortinet.com/resources/cyberglossary/what-is-firmwareWhat Is Firmware",sv:9900,kd:47,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,3,2,2,3,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,13,13,13,14,14,12,15,2,2,1,1,1,1,1,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"User Datagram Protocol",url:"https://www.fortinet.com/resources/cyberglossary/user-datagram-protocol-udpUser Datagram Protocol",sv:8100,kd:64,wk45:7,wk46:6,wk47:8,wk48:6,wk49:2,aio:false,trend:[12,13,13,12,10,10,10,8,8,7,4,5,5,7,3,2,2,6,4,3,4,3,4,4,6,1,6,3,2,4,6,5,9,8,7,7,7,4,9,5,5,7,4,6,7,6,8,6,2],cat:"Cyber Security"},
+  {kw:"Certificate Management",url:"https://www.fortinet.com/resources/cyberglossary/certificate-managementCertificate Management",sv:720,kd:28,wk45:6,wk46:6,wk47:5,wk48:4,wk49:6,aio:false,trend:[7,15,11,2,7,8,3,2,7,3,2,3,5,5,5,2,2,3,6,3,9,5,4,7,7,8,6,7,6,3,2,3,4,3,2,2,12,12,11,14,13,16,13,10,6,6,5,4,6],cat:"Network Security"},
+  {kw:"What Is Url Filtering",url:"https://www.fortinet.com/resources/cyberglossary/what-is-url-filteringUrl Filtering",sv:1000,kd:35,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[3,2,1,2,2,2,5,6,5,4,3,4,6,5,2,5,2,4,3,5,2,3,2,2,1,1,2,2,2,4,9,10,8,5,7,7,2,2,1,1,1,1,1,1,1,1,1,1,1],cat:"Network Security"},
+  {kw:"Diy Vs Managed SD WAN",url:"https://www.fortinet.com/resources/cyberglossary/diy-vs-managed-sd-wanDiy Vs Managed SD WAN",sv:70,kd:7,wk45:2,wk46:1,wk47:10,wk48:35,wk49:29,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,2,1,10,35,29],cat:"SD-WAN"},
+  {kw:"QOS",url:"https://www.fortinet.com/resources/cyberglossary/qos-quality-of-serviceQos",sv:9900,kd:50,wk45:3,wk46:3,wk47:3,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,2,2,4,2,2,3,3,2,2,2,3,3,3,3,2,3,4,3,3,3,4,3,3,2,2,2,2,3,3,2,3,2,2,2,2,2,2,2,3,3,3,2,1],cat:"Network Security"},
+  {kw:"Branch Networking",url:"https://www.fortinet.com/resources/cyberglossary/what-is-branch-networkingBranch Networking",sv:50,kd:24,wk45:4,wk46:4,wk47:4,wk48:8,wk49:3,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,3,2,2,2,2,3,3,3,3,3,2,2,2,3,2,2,5,4,5,5,5,4,4,4,4,4,4,8,3],cat:"SASE"},
+  {kw:"MPLS",url:"https://www.fortinet.com/resources/cyberglossary/mplsMPLs",sv:18100,kd:50,wk45:9,wk46:9,wk47:8,wk48:10,wk49:13,aio:false,trend:[8,5,4,3,5,5,3,7,8,6,3,4,4,6,5,3,4,4,4,7,3,5,7,8,5,6,9,11,9,8,8,8,9,10,9,9,10,8,7,6,6,8,9,11,9,9,8,10,13],cat:"Network Security"},
+  {kw:"Failover",url:"https://www.fortinet.com/resources/cyberglossary/failoverFAIlover",sv:1600,kd:44,wk45:3,wk46:3,wk47:3,wk48:3,wk49:4,aio:true,trend:[12,13,11,10,6,2,2,5,6,4,5,2,3,3,4,3,2,4,3,3,3,2,4,4,4,3,3,4,4,2,2,2,2,3,2,3,4,4,4,3,3,2,2,2,3,3,3,3,4],cat:"Cyber Security"},
+  {kw:"Lateral Movement",url:"https://www.fortinet.com/resources/cyberglossary/lateral-movementLateral Movement",sv:5400,kd:45,wk45:6,wk46:6,wk47:6,wk48:7,wk49:8,aio:false,trend:[8,8,9,8,6,8,8,7,7,6,5,9,9,7,6,4,6,5,6,7,7,6,8,6,7,7,7,6,6,11,11,11,13,8,12,11,7,7,7,7,7,6,9,6,6,6,6,7,8],cat:"Cyber Threats"},
+  {kw:"Site To Site VPN",url:"https://www.fortinet.com/resources/cyberglossary/what-is-site-to-site-vpnSite To Site VPN",sv:6600,kd:66,wk45:4,wk46:5,wk47:4,wk48:6,wk49:3,aio:true,trend:[8,5,7,7,5,6,6,2,3,2,4,3,3,2,3,2,3,3,2,2,2,2,2,2,5,3,2,2,2,18,16,9,5,12,15,10,3,3,2,1,1,2,2,2,4,5,4,6,3],cat:"VPN"},
+  {kw:"Ransomware Removal",url:"https://www.fortinet.com/resources/cyberglossary/ransomware-removalRansomware Removal",sv:880,kd:60,wk45:1,wk46:1,wk47:1,wk48:2,wk49:2,aio:true,trend:[2,3,3,3,6,2,2,3,3,3,2,2,2,1,2,4,5,4,2,7,6,12,6,12,4,6,5,3,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,2],cat:"Cyber Threats"},
+  {kw:"Endpoint Security For Mobile Devices",url:"https://www.fortinet.com/resources/cyberglossary/endpoint-security-for-mobile-devicesEndpoint Security For Mobile Devices",sv:20,kd:14,wk45:1,wk46:1,wk47:17,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,17,17,1,1,1,1,1,2,1,1,17,2,1],cat:"Endpoint Security"},
+  {kw:"Shift Left Security",url:"https://www.fortinet.com/resources/cyberglossary/shift-left-securityShift Left Security",sv:880,kd:39,wk45:3,wk46:3,wk47:2,wk48:2,wk49:2,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,2,3,3,2,2,2],cat:"SecOps"},
+  {kw:"What Is An Ip Address",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ip-addressWhat Is An Ip Address",sv:135000,kd:57,wk45:1,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[4,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,1,1,1,2,2,1],cat:"Cyber Security"},
+  {kw:"SPAM Filtering",url:"https://www.fortinet.com/resources/cyberglossary/spam-filtersSpam Filtering",sv:590,kd:45,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Email Security"},
+  {kw:"IOT Device Vulnerabilities",url:"https://www.fortinet.com/resources/cyberglossary/iot-device-vulnerabilitiesIOT Device Vulnerabilities",sv:70,kd:31,wk45:1,wk46:1,wk47:7,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,1,1],cat:"OT Security"},
+  {kw:"DDOS Mitigation",url:"https://www.fortinet.com/resources/cyberglossary/implement-ddos-mitigation-strategyDdos Mitigation Strategy",sv:90,kd:33,wk45:5,wk46:8,wk47:9,wk48:9,wk49:11,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,11,11,11,9,8,9,9,13,11,10,6,4,11,9,5,9,9,8,8,11,5,8,9,9,11],cat:"Cloud Security"},
+  {kw:"What Is Time To Live",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ttlTtl",sv:8100,kd:63,wk45:13,wk46:7,wk47:7,wk48:6,wk49:64,aio:false,trend:[10,9,10,10,10,9,7,9,7,9,7,6,8,7,5,6,6,7,6,8,6,5,6,4,1,11,5,11,11,11,14,13,12,11,12,12,4,3,7,7,7,7,7,6,13,7,7,6,64],cat:"Cyber Security"},
+  {kw:"Malware Vs Virus Vs Worm",url:"https://www.fortinet.com/resources/cyberglossary/malware-vs-virus-vs-wormMalware Vs Virus Vs Worm",sv:20,kd:30,wk45:1,wk46:1,wk47:2,wk48:1,wk49:2,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,2,1,2],cat:"Cyber Threats"},
+  {kw:"Login Credentials",url:"https://www.fortinet.com/resources/cyberglossary/login-credentialsLogin Credentials",sv:1300,kd:35,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Ransomware Jargon",url:"https://www.fortinet.com/resources/cyberglossary/definitions-of-jargon-ransomwareRansomware Jargon",sv:10,kd:39,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1],cat:"Cyber Threats"},
+  {kw:"Pretexting",url:"https://www.fortinet.com/resources/cyberglossary/pretextingPretexting",sv:4400,kd:43,wk45:5,wk46:4,wk47:5,wk48:5,wk49:1,aio:true,trend:[1,1,1,5,4,4,6,6,6,7,6,4,6,4,4,4,6,6,5,10,4,6,8,9,10,5,9,6,5,2,2,2,1,2,2,2,5,3,5,5,5,4,4,3,5,4,5,5,1],cat:"Cyber Threats"},
+  {kw:"ICS Security",url:"https://www.fortinet.com/resources/cyberglossary/ics-securityIcs Security",sv:1600,kd:63,wk45:10,wk46:10,wk47:8,wk48:12,wk49:14,aio:false,trend:[14,17,15,16,14,11,9,8,8,9,8,8,6,7,3,6,6,9,6,8,6,6,5,5,5,8,9,9,9,10,8,5,5,6,6,4,8,7,8,10,9,7,6,10,10,10,8,12,14],cat:"OT Security"},
+  {kw:"Fortinet DOJ",url:"https://www.fortinet.com/resources/cyberglossary/definitions-of-jargonFortinet Doj",sv:20,kd:22,wk45:101,wk46:1,wk47:1,wk48:2,wk49:1,aio:false,trend:[2,3,3,3,3,2,2,2,2,3,2,3,2,2,2,2,2,2,1,1,1,2,1,1,1,2,2,3,2,5,5,5,5,7,7,7,2,2,2,2,2,1,3,1,101,1,1,2,1],cat:"Cyber Security"},
+  {kw:"Wireless Network",url:"https://www.fortinet.com/resources/cyberglossary/wireless-networkWireless Network",sv:2400,kd:43,wk45:1,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[5,4,2,6,6,6,5,5,3,3,5,4,4,5,3,3,4,3,2,3,3,3,3,3,2,2,3,3,2,2,3,3,3,2,2,2,2,2,3,3,3,2,1,1,1,2,2,2,1],cat:"Network Security"},
+  {kw:"What Is DNS",url:"https://www.fortinet.com/resources/cyberglossary/what-is-dnsWhat Is DNS",sv:18100,kd:59,wk45:8,wk46:7,wk47:6,wk48:9,wk49:6,aio:false,trend:[7,7,8,9,9,8,7,8,8,6,5,5,5,4,4,6,4,3,4,6,4,4,5,7,3,7,5,6,4,6,3,6,6,1,1,1,6,6,5,4,5,7,6,7,8,7,6,9,6],cat:"Cyber Security"},
+  {kw:"What Is Https",url:"https://www.fortinet.com/resources/cyberglossary/what-is-httpsWhat Is Https",sv:2900,kd:54,wk45:9,wk46:8,wk47:6,wk48:7,wk49:1,aio:false,trend:[7,7,7,8,8,9,8,7,7,6,5,5,4,6,3,8,8,9,9,9,9,10,9,8,9,8,7,9,9,15,13,15,14,27,26,23,7,7,8,8,8,7,8,8,9,8,6,7,1],cat:"Cyber Security"},
+  {kw:"Ransomware As A Service",url:"https://www.fortinet.com/resources/cyberglossary/ransomware-as-a-service-raasRansomware As A Service",sv:720,kd:47,wk45:5,wk46:5,wk47:5,wk48:5,wk49:1,aio:false,trend:[5,5,4,4,4,4,4,4,4,3,4,4,5,5,5,4,5,5,5,4,5,5,4,4,5,4,4,4,4,4,4,4,4,1,2,4,5,5,5,5,5,5,5,5,5,5,5,5,1],cat:"Cyber Threats"},
+  {kw:"TCP/IP",url:"https://www.fortinet.com/resources/cyberglossary/tcp-ipTcp/Ip",sv:8100,kd:66,wk45:2,wk46:2,wk47:3,wk48:2,wk49:2,aio:false,trend:[4,2,3,5,7,5,5,3,3,4,4,3,4,4,5,2,3,4,3,2,2,2,3,3,2,2,2,2,2,3,4,3,2,3,3,3,3,2,2,2,2,3,1,3,2,2,3,2,2],cat:"Cyber Security"},
+  {kw:"What Is An Insider Threat",url:"https://www.fortinet.com/resources/cyberglossary/insider-threatsWhat Is An Insider Threat",sv:4400,kd:48,wk45:8,wk46:7,wk47:8,wk48:6,wk49:1,aio:false,trend:[3,3,5,4,3,4,3,4,5,2,3,3,4,3,3,2,3,4,3,4,3,3,3,3,2,2,5,4,4,9,6,6,7,5,5,5,5,5,6,6,7,6,6,6,8,7,8,6,1],cat:"Cyber Threats"},
+  {kw:"Static Vs Dynamic Ip Address",url:"https://www.fortinet.com/resources/cyberglossary/static-vs-dynamic-ipStatic Vs Dynamic Ip Address",sv:1300,kd:36,wk45:1,wk46:2,wk47:2,wk48:1,wk49:2,aio:true,trend:[3,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2,2,1,2],cat:"Network Security"},
+  {kw:"Smurf Attack",url:"https://www.fortinet.com/resources/cyberglossary/smurf-attackSmurf Attack",sv:1600,kd:41,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,3,3,4,4,2,3,3,2,4,4,3,3,4,3,2,2,2,5,5,3,5,5,4,5,5,5,21,8,7,21,22,11,9,5,5,2,4,4,5,3,3,1,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"Cybersecurity TIPS For Small Businesses",url:"https://www.fortinet.com/resources/cyberglossary/10-cybersecurity-tips-small-businessCybersecurity TIPS For Small Businesses",sv:390,kd:58,wk45:4,wk46:3,wk47:3,wk48:4,wk49:4,aio:false,trend:[5,5,4,3,4,3,3,2,2,2,5,6,5,5,2,3,3,3,3,3,2,2,2,2,4,2,4,4,4,8,9,6,3,4,7,9,3,3,3,3,3,3,4,4,4,3,3,4,4],cat:"Cyber Security"},
+  {kw:"Data Loss Prevention",url:"https://www.fortinet.com/resources/cyberglossary/dlpWhat Is DLP",sv:1900,kd:48,wk45:17,wk46:23,wk47:19,wk48:18,wk49:15,aio:false,trend:[2,2,1,2,2,2,2,2,3,4,4,3,3,3,2,2,2,2,3,2,2,2,2,2,11,12,2,13,12,14,15,17,15,15,12,14,10,7,8,9,9,14,17,20,17,23,19,18,15],cat:"Cyber Security"},
+  {kw:"Network Access Control",url:"https://www.fortinet.com/resources/cyberglossary/what-is-network-access-controlWhat Is Network Access Control",sv:390,kd:39,wk45:2,wk46:3,wk47:3,wk48:3,wk49:1,aio:true,trend:[3,2,3,3,3,1,2,7,3,2,2,2,4,1,1,1,1,1,1,1,1,1,1,1,2,5,2,7,6,5,4,5,4,5,4,4,7,4,4,5,5,4,5,6,2,3,3,3,1],cat:"Access Control"},
+  {kw:"Dark Web Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/dark-web-monitoringWhat Is Dark Web Monitoring",sv:590,kd:41,wk45:7,wk46:7,wk47:5,wk48:6,wk49:1,aio:true,trend:[2,6,6,3,5,2,3,3,5,5,2,3,3,3,3,4,2,5,4,3,6,5,5,4,8,7,4,7,7,3,2,3,2,2,2,2,6,6,6,7,7,6,5,5,7,7,5,6,1],cat:"Cyber Threats"},
+  {kw:"Caching",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cachingCaching",sv:8100,kd:74,wk45:12,wk46:11,wk47:10,wk48:13,wk49:1,aio:false,trend:[9,7,8,10,11,3,7,4,7,3,9,8,6,7,2,10,12,12,12,12,13,11,11,13,11,10,9,9,9,20,21,23,19,28,22,25,11,9,9,11,11,13,10,17,12,11,10,13,1],cat:"Cyber Security"},
+  {kw:"What Is Spyware",url:"https://www.fortinet.com/resources/cyberglossary/spywareWhat Is Spyware",sv:2900,kd:63,wk45:2,wk46:3,wk47:3,wk48:3,wk49:1,aio:true,trend:[9,4,7,5,6,7,4,2,3,2,2,4,4,3,8,2,2,4,3,3,4,5,4,4,5,3,2,2,2,35,44,44,41,38,39,37,2,1,2,1,1,1,1,2,2,3,3,3,1],cat:"Cyber Threats"},
+  {kw:"Code Scanning",url:"https://www.fortinet.com/resources/cyberglossary/code-scanningCode Scanning",sv:720,kd:52,wk45:2,wk46:2,wk47:2,wk48:4,wk49:1,aio:true,trend:[4,4,3,4,3,2,3,3,4,3,2,3,4,3,2,3,3,2,3,3,3,3,3,3,3,4,3,3,3,13,38,38,25,38,30,30,4,4,4,4,4,3,3,2,2,2,2,4,1],cat:"Cyber Security"},
+  {kw:"Cybersecurity Statistics",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-statisticsCybersecurity Statistics",sv:590,kd:61,wk45:5,wk46:4,wk47:5,wk48:4,wk49:23,aio:false,trend:[1,1,1,2,2,3,3,3,2,2,3,3,3,4,3,4,4,4,5,7,3,4,5,3,5,3,5,3,3,11,10,12,12,13,12,11,2,5,2,1,1,3,3,3,5,4,5,4,23],cat:"Cyber Security"},
+  {kw:"Pharming",url:"https://www.fortinet.com/resources/cyberglossary/pharmingPharming",sv:3600,kd:56,wk45:4,wk46:4,wk47:4,wk48:5,wk49:4,aio:false,trend:[4,3,5,4,4,5,4,4,3,5,3,2,2,3,4,2,2,3,3,3,3,4,3,5,4,3,3,3,3,9,10,9,8,8,7,9,4,5,3,4,4,4,4,4,4,4,4,5,4],cat:"Cyber Security"},
+  {kw:"What Is An Exploit",url:"https://www.fortinet.com/resources/cyberglossary/exploitWhat Is An Exploit",sv:480,kd:38,wk45:14,wk46:14,wk47:10,wk48:14,wk49:22,aio:false,trend:[6,8,9,6,7,6,7,9,8,8,8,8,5,5,2,7,2,4,3,3,4,8,6,7,10,7,8,8,8,26,20,10,16,4,3,9,8,8,8,8,8,17,18,14,14,14,10,14,22],cat:"Cyber Threats"},
+  {kw:"Vulnerability Assessment",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-assessmentVulnerability Assessment",sv:9900,kd:47,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,2,2,2,3,3,2,3,4,5,6,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,3,3,4,2,2,2,2,2,1],cat:"Cyber Security"},
+  {kw:"What Is A Bot",url:"https://www.fortinet.com/resources/cyberglossary/botWhat Is A Bot",sv:8100,kd:47,wk45:8,wk46:8,wk47:8,wk48:7,wk49:8,aio:false,trend:[3,3,3,3,3,5,4,3,3,3,4,3,2,3,4,4,6,6,7,7,7,8,8,8,8,7,8,8,8,5,3,4,3,4,3,3,10,8,8,6,6,7,8,8,8,8,8,7,8],cat:"Cyber Threats"},
+  {kw:"DDOS Protection",url:"https://www.fortinet.com/resources/cyberglossary/ddos-protectionDdos Protection",sv:2900,kd:72,wk45:4,wk46:5,wk47:4,wk48:3,wk49:2,aio:true,trend:[2,2,1,2,2,6,6,4,4,4,3,5,7,5,4,4,4,4,5,4,4,4,4,5,5,5,5,5,5,3,3,3,2,3,4,2,3,2,3,3,4,3,3,4,4,5,4,3,2],cat:"Cyber Threats"},
+  {kw:"What Is Openstack",url:"https://www.fortinet.com/resources/cyberglossary/openstackWhat Is Openstack",sv:480,kd:54,wk45:9,wk46:9,wk47:9,wk48:9,wk49:9,aio:false,trend:[9,11,11,11,10,11,10,10,10,8,9,11,10,10,9,9,9,11,9,9,10,23,12,4,7,10,10,10,10,22,20,23,24,21,18,20,10,6,13,11,11,11,11,9,9,9,9,9,9],cat:"Cloud Security"},
+  {kw:"Hybrid It",url:"https://www.fortinet.com/resources/cyberglossary/hybrid-itHybrid It",sv:720,kd:31,wk45:4,wk46:5,wk47:6,wk48:6,wk49:4,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,5,3,3,3,2,2,4,3,6,9,6,5,7,5,3,4,5,5,5,8,10,5,4,4,4,6,5,4,5,6,6,4],cat:"Cloud Security"},
+  {kw:"Krack Attack",url:"https://www.fortinet.com/resources/cyberglossary/krack-attackKrack Attack",sv:170,kd:28,wk45:4,wk46:4,wk47:5,wk48:4,wk49:4,aio:false,trend:[5,5,5,5,5,5,5,4,5,4,4,4,4,6,5,6,6,4,4,2,2,1,1,3,5,4,4,4,4,2,3,3,3,3,3,2,5,5,5,4,4,5,5,5,4,4,5,4,4],cat:"Cyber Threats"},
+  {kw:"Thin Client",url:"https://www.fortinet.com/resources/cyberglossary/thin-clientThin Client",sv:4400,kd:49,wk45:3,wk46:4,wk47:5,wk48:3,wk49:1,aio:true,trend:[2,3,3,6,2,1,1,2,5,3,3,2,4,3,9,2,4,4,3,2,3,3,4,3,3,3,3,3,3,10,11,10,11,10,8,9,4,4,6,4,4,5,6,4,3,4,5,3,1],cat:"Cyber Security"},
+  {kw:"CIAM",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ciamCiam",sv:3600,kd:55,wk45:11,wk46:13,wk47:12,wk48:16,wk49:14,aio:false,trend:[8,8,3,9,9,9,4,6,9,9,7,8,8,9,6,12,16,15,16,19,19,16,17,19,17,13,14,13,13,9,10,3,9,4,28,30,18,13,9,9,9,10,9,12,11,13,12,16,14],cat:"Access Control"},
+  {kw:"Spear Phishing",url:"https://www.fortinet.com/resources/cyberglossary/spear-phishingSpear Phishing",sv:12100,kd:51,wk45:17,wk46:18,wk47:16,wk48:17,wk49:12,aio:false,trend:[9,12,7,10,8,10,9,9,10,9,7,6,6,5,10,4,4,7,6,4,6,10,6,5,7,7,11,7,4,8,2,2,3,2,5,2,7,5,9,7,7,5,6,10,17,18,16,17,12],cat:"Cyber Threats"},
+  {kw:"Advanced Threat Protection",url:"https://www.fortinet.com/resources/cyberglossary/advanced-threat-protection-atpAdvanced Threat Protection",sv:1600,kd:33,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,3,2,2,2,2,1,1,1,1],cat:"Cyber Security"},
+  {kw:"Network As A Service",url:"https://www.fortinet.com/resources/cyberglossary/network-as-a-serviceNetwork As A Service",sv:1600,kd:10,wk45:13,wk46:10,wk47:7,wk48:11,wk49:1,aio:true,trend:[4,9,2,5,9,12,11,8,6,3,6,7,9,8,10,6,2,4,7,5,6,5,3,5,2,4,6,6,4,5,5,5,5,5,5,7,5,5,7,7,7,7,5,3,13,10,7,11,1],cat:"SASE"},
+  {kw:"Managed Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/managed-detection-and-responseManaged Detection And Response",sv:3600,kd:49,wk45:17,wk46:18,wk47:16,wk48:19,wk49:22,aio:false,trend:[11,13,15,15,16,15,12,12,9,5,6,11,14,12,12,15,19,24,24,20,11,16,27,30,31,28,26,25,25,11,10,10,9,9,8,8,27,28,24,26,27,32,31,24,17,18,16,19,22],cat:"Endpoint Security"},
+  {kw:"What Is SSO?",url:"https://www.fortinet.com/resources/cyberglossary/single-sign-onWhat Is Sso?",sv:5400,kd:61,wk45:2,wk46:3,wk47:3,wk48:1,wk49:1,aio:false,trend:[3,5,5,3,4,5,5,2,3,1,1,2,4,2,3,2,2,4,3,3,3,2,2,2,2,2,3,2,2,9,7,8,8,8,9,10,3,3,4,4,4,2,3,2,2,3,3,1,1],cat:"Access Control"},
+  {kw:"What Is Internet Security",url:"https://www.fortinet.com/resources/cyberglossary/internet-securityExamples Of Internet Security",sv:2900,kd:43,wk45:1,wk46:2,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,2,4,5,2,1,1,1,1,1,1,1,1,2,1,1,1],cat:"Network Security"},
+  {kw:"Wireless Security TIPS",url:"https://www.fortinet.com/resources/cyberglossary/wireless-security-tipsWireless Security TIPS",sv:20,kd:46,wk45:1,wk46:1,wk47:1,wk48:2,wk49:2,aio:false,trend:[4,2,2,2,2,3,3,3,3,4,2,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,3,1,1,2,1,1,1,1,1,2,2,2,1,1,2,2,1,1,1,1,1,2,2],cat:"Network Security"},
+  {kw:"What Is PCI Compliance",url:"https://www.fortinet.com/resources/cyberglossary/what-is-pci-complianceWhat Is Pci Compliance",sv:4400,kd:44,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[10,12,9,4,3,8,6,5,5,4,5,4,4,3,4,3,3,3,2,2,3,3,3,2,2,2,2,2,2,10,8,8,7,9,9,6,2,1,1,2,2,1,1,1,2,2,2,2,1],cat:"Cyber Compliance"},
+  {kw:"SQL Injection",url:"https://www.fortinet.com/resources/cyberglossary/sql-injectionSql Injection",sv:9900,kd:74,wk45:8,wk46:9,wk47:9,wk48:9,wk49:12,aio:false,trend:[8,12,14,13,16,16,14,13,15,12,11,11,12,10,9,15,12,13,17,25,15,10,13,20,29,14,15,13,12,9,10,10,9,6,4,5,13,10,14,15,15,11,11,8,8,9,9,9,12],cat:"Cyber Threats"},
+  {kw:"Sextortion",url:"https://www.fortinet.com/resources/cyberglossary/sextortionSextortion",sv:12100,kd:76,wk45:16,wk46:18,wk47:18,wk48:16,wk49:20,aio:false,trend:[2,6,6,5,8,13,8,8,13,14,19,18,16,5,4,2,3,12,10,10,14,11,11,16,15,15,15,15,15,8,9,7,9,8,8,8,8,4,15,17,17,16,14,17,16,18,18,16,20],cat:"Cyber Threats"},
+  {kw:"Web ScrAPIng",url:"https://www.fortinet.com/resources/cyberglossary/web-scrapingWeb Scraping",sv:1830000,kd:64,wk45:8,wk46:5,wk47:3,wk48:5,wk49:1,aio:false,trend:[12,4,2,6,5,5,4,4,6,6,4,6,6,7,10,9,9,8,10,8,8,8,6,10,10,10,8,9,4,5,6,2,2,2,2,2,6,4,7,6,6,8,5,8,8,5,3,5,1],cat:"Cyber Security"},
+  {kw:"Network Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/network-monitoringNetwork Monitoring",sv:3600,kd:52,wk45:14,wk46:13,wk47:9,wk48:9,wk49:3,aio:false,trend:[21,23,19,17,17,19,15,5,10,9,6,7,8,7,8,8,8,10,10,13,12,13,11,13,16,18,11,14,11,10,10,8,8,10,8,10,6,5,4,5,5,17,17,17,14,13,9,9,3],cat:"Network Security"},
+  {kw:"PKI",url:"https://www.fortinet.com/resources/cyberglossary/public-key-infrastructurePki",sv:22200,kd:78,wk45:101,wk46:7,wk47:101,wk48:101,wk49:6,aio:false,trend:[4,8,8,3,11,8,8,7,7,8,7,7,6,6,8,8,9,10,9,8,11,12,11,11,10,10,9,10,9,2,3,4,3,4,3,3,3,2,3,2,2,2,101,2,101,7,101,101,6],cat:"Access Control"},
+  {kw:"PAAS",url:"https://www.fortinet.com/resources/cyberglossary/platform-as-a-servicePaas",sv:14800,kd:71,wk45:9,wk46:8,wk47:8,wk48:8,wk49:8,aio:false,trend:[7,9,9,9,10,11,9,10,9,7,6,6,7,6,10,6,10,9,11,11,11,13,11,11,11,9,9,9,9,2,2,3,2,3,2,2,11,11,10,10,10,8,7,7,9,8,8,8,8],cat:"Cloud Security"},
+  {kw:"Mobile Device Management",url:"https://www.fortinet.com/resources/cyberglossary/mobile-device-managementMobile Device Management",sv:6600,kd:64,wk45:10,wk46:12,wk47:5,wk48:4,wk49:25,aio:true,trend:[5,4,4,3,6,8,5,5,7,7,3,4,4,5,8,5,8,7,5,9,6,7,5,7,4,4,7,3,3,2,3,2,4,7,4,8,5,5,4,2,2,2,4,10,10,12,5,4,25],cat:"Cyber Security"},
+  {kw:"How To Prevent Ransomware",url:"https://www.fortinet.com/resources/cyberglossary/how-to-prevent-ransomwareHow To Prevent Ransomware",sv:1300,kd:54,wk45:3,wk46:8,wk47:5,wk48:5,wk49:7,aio:true,trend:[2,2,12,11,13,13,9,10,6,5,3,5,4,5,10,3,6,7,5,5,2,2,2,3,2,2,3,2,2,2,1,1,2,4,4,3,2,2,1,2,2,2,3,2,3,8,5,5,7],cat:"Cyber Threats"},
+  {kw:"Remote Desktop Protocol",url:"https://www.fortinet.com/resources/cyberglossary/remote-desktop-protocolRemote Desktop Protocol",sv:2900,kd:49,wk45:4,wk46:3,wk47:3,wk48:6,wk49:1,aio:false,trend:[7,5,3,5,6,6,3,5,6,6,7,5,2,2,3,5,5,5,5,7,6,6,6,6,7,6,9,8,8,10,18,14,13,17,20,19,5,4,6,5,5,7,4,3,4,3,3,6,1],cat:"Network Security"},
+  {kw:"Cyber Glossary",url:"https://www.fortinet.com/resources/cyberglossaryCyber Glossary",sv:20,kd:42,wk45:13,wk46:14,wk47:10,wk48:12,wk49:15,aio:false,trend:[9,10,3,8,8,8,8,9,11,7,8,9,4,6,8,5,4,20,20,20,20,20,15,11,11,2,8,2,2,12,17,6,9,9,6,3,7,3,4,8,8,8,11,13,13,14,10,12,15],cat:"Cyber Compliance"},
+  {kw:"Solarwinds Cyber Attack",url:"https://www.fortinet.com/resources/cyberglossary/solarwinds-cyber-attackSolarwinds Cyber Attack",sv:390,kd:61,wk45:1,wk46:1,wk47:1,wk48:2,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1],cat:"Cyber Threats"},
+  {kw:"Identity Theft",url:"https://www.fortinet.com/resources/cyberglossary/identity-theftIdentity Theft",sv:22200,kd:89,wk45:101,wk46:101,wk47:101,wk48:9,wk49:9,aio:false,trend:[42,55,54,40,49,58,56,9,9,5,10,14,8,5,3,9,19,11,10,16,32,20,11,21,15,15,15,17,13,1,11,7,5,3,7,7,14,28,8,8,101,101,101,101,101,101,101,9,9],cat:"Cyber Threats"},
+  {kw:"Sarbanes-Oxley Act",url:"https://www.fortinet.com/resources/cyberglossary/sox-sarbanes-oxley-actSarbanes-Oxley Act",sv:6600,kd:65,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[6,7,6,2,7,11,8,6,6,5,8,8,2,2,2,2,1,4,3,56,3,2,1,5,4,4,5,5,3,9,19,17,18,17,17,20,101,101,101,101,101,101,101,101,101,101,101,101,101],cat:"Cyber Compliance"},
+  {kw:"SSL Certificate",url:"https://www.fortinet.com/resources/cyberglossary/ssl-certificateSSL Certificate",sv:14800,kd:95,wk45:7,wk46:6,wk47:5,wk48:4,wk49:1,aio:false,trend:[14,5,7,11,9,7,9,9,11,10,7,8,9,9,8,8,11,11,10,12,12,9,11,11,11,10,9,9,9,33,29,31,28,32,31,25,9,9,8,8,7,10,10,9,7,6,5,4,1],cat:"Cyber Security"},
+  {kw:"Data Classification",url:"https://www.fortinet.com/resources/cyberglossary/data-classificationData Classification",sv:2400,kd:42,wk45:17,wk46:16,wk47:9,wk48:20,wk49:20,aio:false,trend:[11,11,14,8,10,7,8,9,9,7,4,8,15,17,14,13,15,17,17,14,14,15,14,15,15,15,14,13,13,20,20,20,19,12,14,18,18,16,16,23,23,26,35,26,17,16,9,20,20],cat:"Data Security"},
+  {kw:"What Is SOAR",url:"https://www.fortinet.com/resources/cyberglossary/what-is-soarSoar Meaning",sv:9900,kd:45,wk45:5,wk46:5,wk47:5,wk48:5,wk49:2,aio:false,trend:[7,7,7,8,7,8,7,7,7,7,4,6,7,7,6,7,5,7,7,9,9,7,6,4,5,5,5,4,4,2,2,2,2,4,2,2,4,3,4,7,7,6,4,7,5,5,5,5,2],cat:"SecOps"},
+  {kw:"What Is Mobile Security",url:"https://www.fortinet.com/resources/cyberglossary/mobile-securityMobile Security",sv:2900,kd:61,wk45:2,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[6,10,12,12,12,13,12,11,8,8,7,8,11,7,13,12,12,13,9,8,12,14,12,15,1,2,10,4,4,5,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,1],cat:"Access Control"},
+  {kw:"Devsecops",url:"https://www.fortinet.com/resources/cyberglossary/devsecopsDevsecops",sv:9900,kd:59,wk45:24,wk46:25,wk47:18,wk48:15,wk49:9,aio:false,trend:[28,30,32,29,30,34,28,26,23,23,15,13,8,12,14,18,22,25,27,21,20,29,32,26,35,29,31,45,37,9,9,7,9,8,8,11,37,37,39,33,33,32,29,26,24,25,18,15,9],cat:"Cyber Security"},
+  {kw:"Dynamic DNS",url:"https://www.fortinet.com/resources/cyberglossary/dynamic-dnsDynamic DNS",sv:3600,kd:57,wk45:9,wk46:8,wk47:9,wk48:8,wk49:7,aio:false,trend:[10,8,6,7,4,7,6,7,9,2,6,8,9,8,8,9,9,10,9,10,10,11,9,10,9,9,9,10,9,2,2,9,8,7,7,9,9,7,7,8,8,9,10,9,9,8,9,8,7],cat:"Cyber Security"},
+  {kw:"Infrastructure As Code",url:"https://www.fortinet.com/resources/cyberglossary/infrastructure-as-codeWhat Is Infrastructure As Code",sv:880,kd:52,wk45:28,wk46:25,wk47:15,wk48:24,wk49:18,aio:false,trend:[38,41,39,41,29,37,34,12,4,7,5,8,14,5,3,14,7,15,21,19,18,21,25,14,19,16,25,23,23,6,4,4,8,9,7,6,26,22,22,12,20,24,20,29,28,25,15,24,18],cat:"Cloud Security"},
+  {kw:"What Is A Cyber Attack?",url:"https://www.fortinet.com/resources/cyberglossary/what-is-cyber-attackWhat Is A Cyber Attack?",sv:2900,kd:61,wk45:3,wk46:3,wk47:3,wk48:3,wk49:3,aio:false,trend:[7,6,1,10,6,4,5,4,4,2,2,1,1,1,1,1,1,1,2,1,1,1,1,1,2,5,3,3,2,6,6,6,6,6,6,6,3,3,3,4,4,4,4,2,3,3,3,3,3],cat:"Cyber Threats"},
+  {kw:"Multi-Factor Authentication",url:"https://www.fortinet.com/resources/cyberglossary/multi-factor-authenticationMulti-Factor Authentication",sv:6600,kd:75,wk45:18,wk46:16,wk47:13,wk48:12,wk49:20,aio:false,trend:[25,23,24,24,26,29,24,19,7,21,17,16,14,16,17,20,23,24,24,20,7,11,22,24,22,24,24,26,24,5,5,4,5,4,5,5,23,20,24,25,24,19,21,13,18,16,13,12,20],cat:"Access Control"},
+  {kw:"Account Takeover",url:"https://www.fortinet.com/resources/cyberglossary/account-takeoverAccount Takeover",sv:1900,kd:38,wk45:8,wk46:8,wk47:7,wk48:8,wk49:1,aio:true,trend:[4,3,4,6,7,7,6,3,4,3,4,4,3,3,3,4,4,4,3,2,5,8,6,5,5,6,5,4,3,19,23,22,22,19,13,15,6,5,8,9,9,9,7,8,8,8,7,8,1],cat:"Cyber Security"},
+  {kw:"Colocation Data Center",url:"https://www.fortinet.com/resources/cyberglossary/colocation-data-centerColocation Data Center",sv:3600,kd:44,wk45:2,wk46:1,wk47:2,wk48:1,wk49:11,aio:true,trend:[2,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,3,3,2,2,1,2,1,11],cat:"Cyber Security"},
+  {kw:"Cyber Espionage",url:"https://www.fortinet.com/resources/cyberglossary/cyber-espionageCyber Espionage",sv:880,kd:40,wk45:8,wk46:9,wk47:8,wk48:8,wk49:8,aio:false,trend:[6,6,6,7,3,8,8,5,3,5,6,2,5,6,5,6,7,8,8,8,8,9,9,9,9,9,9,10,10,10,11,12,10,7,13,16,9,9,9,9,9,9,10,9,8,9,8,8,8],cat:"Cyber Threats"},
+  {kw:"Deception Technology",url:"https://www.fortinet.com/resources/cyberglossary/what-is-deception-technologyDeception Technology",sv:390,kd:25,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:true,trend:[2,3,3,3,3,4,3,4,4,4,3,4,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1],cat:"SecOps"},
+  {kw:"Deep Packet Inspection",url:"https://www.fortinet.com/resources/cyberglossary/dpi-deep-packet-inspectionDeep Packet Inspection",sv:1600,kd:50,wk45:1,wk46:1,wk47:2,wk48:3,wk49:1,aio:true,trend:[6,5,5,4,4,6,3,3,3,2,3,4,3,2,2,2,2,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,1,1,2,3,1],cat:"Network Security"},
+  {kw:"Network Automation",url:"https://www.fortinet.com/resources/cyberglossary/network-automationNetwork Automation",sv:1900,kd:41,wk45:6,wk46:11,wk47:11,wk48:10,wk49:1,aio:false,trend:[6,9,8,7,5,5,5,5,2,5,6,5,4,4,5,5,5,5,5,5,7,12,12,11,9,10,10,11,9,2,2,3,3,3,2,2,8,7,10,13,12,7,6,6,6,11,11,10,1],cat:"Network Security"},
+  {kw:"DNS Leak",url:"https://www.fortinet.com/resources/cyberglossary/dns-leakDNS Leak",sv:8100,kd:69,wk45:6,wk46:5,wk47:4,wk48:5,wk49:4,aio:true,trend:[5,5,5,6,6,6,6,5,5,5,4,6,7,6,7,6,6,6,7,6,6,6,6,6,7,6,7,7,6,2,2,3,5,6,5,6,8,6,7,7,7,7,8,6,6,5,4,5,4],cat:"Cyber Threats"},
+  {kw:"Swatting",url:"https://www.fortinet.com/resources/cyberglossary/swattingSwatting",sv:18100,kd:62,wk45:10,wk46:8,wk47:8,wk48:9,wk49:8,aio:false,trend:[9,9,8,9,6,8,8,8,8,9,3,4,6,8,4,6,11,9,9,9,10,10,10,10,11,10,11,9,9,8,9,8,10,11,7,8,10,9,9,9,9,6,8,11,10,8,8,9,8],cat:"Cyber Threats"},
+  {kw:"What Is A Honeypot",url:"https://www.fortinet.com/resources/cyberglossary/what-is-honeypotWhat Is A Honeypot",sv:3600,kd:57,wk45:4,wk46:4,wk47:3,wk48:7,wk49:6,aio:false,trend:[5,5,6,7,9,7,7,8,8,9,6,3,3,2,2,7,10,8,8,9,11,10,10,11,9,8,10,10,10,9,11,11,11,12,11,9,7,7,6,5,5,5,5,4,4,4,3,7,6],cat:"Cyber Security"},
+  {kw:"What Is A Data Breach",url:"https://www.fortinet.com/resources/cyberglossary/data-breachWhat Is A Data Breach",sv:6600,kd:52,wk45:3,wk46:5,wk47:5,wk48:4,wk49:4,aio:false,trend:[7,4,4,5,6,5,4,4,3,4,3,3,6,3,5,4,3,5,4,3,3,3,3,3,3,3,5,4,3,3,4,4,4,4,3,4,6,5,3,4,4,3,2,2,3,5,5,4,4],cat:"Data Security"},
+  {kw:"What Is Remote Access",url:"https://www.fortinet.com/resources/cyberglossary/remote-accessWhat Is Remote Access",sv:210,kd:35,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Access Control"},
+  {kw:"Incident Response",url:"https://www.fortinet.com/resources/cyberglossary/incident-responseWhat Is Incident Response",sv:590,kd:45,wk45:4,wk46:3,wk47:6,wk48:5,wk49:10,aio:true,trend:[2,2,1,2,2,3,12,4,6,10,8,7,15,12,5,4,2,5,4,5,5,9,9,10,8,10,9,8,8,10,10,11,10,11,9,10,7,7,7,7,7,7,6,6,4,3,6,5,10],cat:"SecOps"},
+  {kw:"Cyber Warfare",url:"https://www.fortinet.com/resources/cyberglossary/most-notorious-attacks-in-the-history-of-cyber-warfareHistory Of Cyber Warfare",sv:2400,kd:54,wk45:36,wk46:5,wk47:3,wk48:18,wk49:9,aio:false,trend:[2,2,1,1,1,1,1,1,1,1,1,1,4,2,3,4,2,4,5,5,5,4,3,1,101,31,34,40,20,9,9,10,9,10,9,8,74,101,101,101,101,101,53,6,36,5,3,18,9],cat:"Cyber Threats"},
+  {kw:"Remote Work Cyber Security Risks",url:"https://www.fortinet.com/resources/cyberglossary/work-from-home-cybersecurity-risksWork From Home Cybersecurity",sv:40,kd:40,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:false,trend:[5,7,2,7,8,8,8,8,3,3,3,5,5,4,5,4,4,4,4,4,101,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1],cat:"Cyber Threats"},
+  {kw:"What Is Deepfake",url:"https://www.fortinet.com/resources/cyberglossary/deepfakeWhat Is Deepfake",sv:2400,kd:72,wk45:7,wk46:10,wk47:8,wk48:9,wk49:12,aio:false,trend:[3,3,1,2,3,4,3,3,2,6,3,5,4,3,5,4,6,4,5,5,6,7,6,4,4,5,6,9,8,29,33,44,43,46,29,21,10,8,9,8,8,6,8,8,7,10,8,9,12],cat:"Cyber Threats"},
+  {kw:"Critical Infrastructure Protection",url:"https://www.fortinet.com/resources/cyberglossary/critical-infrastructure-protectionCritical Infrastructure Protection",sv:4400,kd:46,wk45:3,wk46:3,wk47:2,wk48:3,wk49:1,aio:true,trend:[1,1,1,6,6,6,6,6,5,6,2,2,2,3,5,3,2,3,2,2,2,3,2,3,3,3,3,4,4,6,10,9,6,9,8,9,3,3,2,3,3,3,2,4,3,3,2,3,1],cat:"OT Security"},
+  {kw:"Watering Hole Attack",url:"https://www.fortinet.com/resources/cyberglossary/watering-hole-attackWatering Hole Attack",sv:1900,kd:49,wk45:2,wk46:2,wk47:2,wk48:3,wk49:1,aio:false,trend:[3,2,2,2,2,2,3,3,3,3,3,3,2,2,3,2,3,3,3,2,2,2,2,2,2,2,2,2,2,8,2,2,10,3,3,2,2,2,2,1,2,2,2,2,2,2,2,3,1],cat:"Cyber Threats"},
+  {kw:"Rootkit",url:"https://www.fortinet.com/resources/cyberglossary/rootkitRootkit",sv:5400,kd:51,wk45:2,wk46:2,wk47:3,wk48:1,wk49:1,aio:true,trend:[2,2,4,4,3,3,2,3,3,2,3,2,2,2,2,2,3,3,3,2,3,3,2,2,2,2,3,2,2,12,13,14,13,12,14,11,3,3,2,2,2,2,2,2,2,2,3,1,1],cat:"Cyber Threats"},
+  {kw:"OIDC",url:"https://www.fortinet.com/resources/cyberglossary/oidcOidc",sv:9900,kd:55,wk45:18,wk46:14,wk47:9,wk48:8,wk49:12,aio:false,trend:[7,3,4,5,3,4,3,4,5,6,7,5,6,8,4,7,10,10,3,7,9,15,12,8,6,14,11,16,16,9,6,9,9,68,68,68,18,19,17,14,13,17,13,11,18,14,9,8,12],cat:"Access Control"},
+  {kw:"Intrusion Detection System",url:"https://www.fortinet.com/resources/cyberglossary/intrusion-detection-systemIntrusion Detection System",sv:5400,kd:57,wk45:13,wk46:13,wk47:12,wk48:13,wk49:6,aio:false,trend:[4,11,12,13,14,14,11,10,8,6,8,7,10,6,3,6,5,8,11,16,8,9,10,12,11,11,13,15,13,8,8,8,9,9,8,9,11,11,8,18,19,18,16,11,13,13,12,13,6],cat:"Network Security"},
+  {kw:"Heuristic Analysis",url:"https://www.fortinet.com/resources/cyberglossary/heuristic-analysisHeuristic Analysis",sv:720,kd:44,wk45:7,wk46:6,wk47:6,wk48:4,wk49:3,aio:false,trend:[8,3,8,2,6,3,1,3,9,6,6,3,6,2,8,6,3,6,6,4,7,6,5,6,6,6,8,7,5,2,6,7,5,3,7,7,7,6,2,4,4,3,3,1,7,6,6,4,3],cat:"Cyber Security"},
+  {kw:"Serverless Computing",url:"https://www.fortinet.com/resources/cyberglossary/serverless-computingServerless Computing",sv:4400,kd:71,wk45:24,wk46:25,wk47:30,wk48:32,wk49:30,aio:false,trend:[10,11,12,13,13,12,11,11,10,13,9,12,12,9,3,12,13,13,13,12,3,14,13,16,14,15,19,27,23,8,9,8,9,9,10,7,30,27,28,25,26,31,30,21,24,25,30,32,30],cat:"Cloud Security"},
+  {kw:"Hacktivism",url:"https://www.fortinet.com/resources/cyberglossary/what-is-hacktivismHacktivism",sv:1900,kd:49,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,3,2,3,4,4,3,2,3,3,3,3,3,2,6,2,2,3,2,3,2,5,3,5,5,4,4,5,3,5,12,14,15,11,11,15,2,2,4,3,3,3,2,3,2,2,2,2,1],cat:"Cyber Threats"},
+  {kw:"Types Of Phishing Attacks",url:"https://www.fortinet.com/resources/cyberglossary/types-of-phishing-attacksTypes Of Phishing Attacks",sv:1000,kd:44,wk45:1,wk46:1,wk47:1,wk48:2,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,null,3,4,3,3,2,2,1,1,1,1,2,1,1,1,1,1,2,1],cat:"Cyber Threats"},
+  {kw:"Election Security",url:"https://www.fortinet.com/resources/cyberglossary/election-securityElection Security",sv:880,kd:57,wk45:9,wk46:9,wk47:8,wk48:9,wk49:6,aio:false,trend:[7,6,7,7,9,8,9,9,9,8,7,9,7,9,9,8,3,6,6,6,8,7,8,7,8,8,9,9,9,10,9,9,11,12,8,10,9,9,10,10,10,10,10,10,9,9,8,9,6],cat:"Cyber Threats"},
+  {kw:"ARP",url:"https://www.fortinet.com/resources/cyberglossary/what-is-arpArp",sv:90500,kd:63,wk45:5,wk46:5,wk47:6,wk48:6,wk49:3,aio:true,trend:[6,6,6,6,5,4,5,5,5,5,4,4,6,5,4,6,6,6,5,5,6,5,6,6,7,6,6,6,6,3,3,2,4,4,4,4,6,6,6,6,6,7,6,6,5,5,6,6,3],cat:"Cyber Threats"},
+  {kw:"Supply Chain Attacks",url:"https://www.fortinet.com/resources/cyberglossary/supply-chain-attacksSupply ChAIn Attacks",sv:720,kd:52,wk45:8,wk46:9,wk47:7,wk48:7,wk49:1,aio:false,trend:[9,10,11,11,11,11,11,8,6,9,8,8,9,11,10,11,13,13,13,20,15,19,18,23,19,19,20,21,21,4,5,5,5,6,4,4,16,15,16,8,9,20,20,17,8,9,7,7,1],cat:"Cyber Threats"},
+  {kw:"Emailsecurity Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/email-security-best-practicesEmAIl Security Best Practices",sv:590,kd:15,wk45:1,wk46:1,wk47:1,wk48:5,wk49:1,aio:false,trend:[10,9,6,9,10,10,2,3,3,2,2,2,3,2,4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1],cat:"Email Security"},
+  {kw:"White Hat Hacking",url:"https://www.fortinet.com/resources/cyberglossary/whitehat-securityWhite Hat Hacker",sv:4400,kd:48,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,4,5,6,2,2,2,2,4,5,5,4,2,4,2,2,2,5,5,4,5,4,4,3,3,5,3,4,3,5,3,10,10,10,10,10,3,3,4,3,3,2,4,2,2,2,2,2,1],cat:"Cyber Security"},
+  {kw:"What Is DDOS Attack",url:"https://www.fortinet.com/resources/cyberglossary/ddos-attackWhat Is Ddos Attack",sv:2900,kd:73,wk45:7,wk46:7,wk47:8,wk48:8,wk49:7,aio:false,trend:[8,8,6,9,9,8,5,8,2,2,6,3,2,3,2,4,4,6,11,8,6,5,7,7,5,6,12,26,11,12,9,23,22,14,12,17,6,7,6,4,4,6,5,6,7,7,8,8,7],cat:"Cyber Threats"},
+  {kw:"Recent Cyber Attacks",url:"https://www.fortinet.com/resources/cyberglossary/recent-cyber-attacksRecent Cyber Attacks",sv:3600,kd:61,wk45:2,wk46:2,wk47:5,wk48:4,wk49:4,aio:false,trend:[8,8,4,6,3,4,3,2,3,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,29,28,31,27,2,2,2,2,2,2,3,2,2,2,5,4,4],cat:"Cyber Security"},
+  {kw:"Remote Access VPN",url:"https://www.fortinet.com/resources/cyberglossary/remote-access-vpnRemote Access VPN",sv:5400,kd:60,wk45:4,wk46:5,wk47:6,wk48:3,wk49:2,aio:true,trend:[4,2,6,7,9,6,2,3,3,2,2,4,16,3,2,2,2,2,3,3,2,2,3,3,2,2,2,3,3,7,12,4,12,11,9,7,7,3,4,8,7,5,2,8,4,5,6,3,2],cat:"VPN"},
+  {kw:"Fisma",url:"https://www.fortinet.com/resources/cyberglossary/fisma-and-fisma-complianceFisma",sv:6600,kd:57,wk45:7,wk46:8,wk47:8,wk48:7,wk49:6,aio:false,trend:[3,5,2,2,2,5,3,4,6,7,6,6,3,9,8,6,8,7,7,8,8,8,8,8,8,8,8,6,3,8,9,8,8,1,1,1,8,5,8,7,7,8,8,8,7,8,8,7,6],cat:"Cyber Compliance"},
+  {kw:"How To Detect Keylogger",url:"https://www.fortinet.com/resources/cyberglossary/how-to-detect-keylogger-on-phoneHow To Detect Keylogger",sv:320,kd:39,wk45:8,wk46:8,wk47:7,wk48:6,wk49:1,aio:false,trend:[11,10,9,7,11,9,9,9,9,5,4,9,10,6,3,7,12,10,11,11,7,7,2,9,11,7,7,11,10,19,22,23,28,23,25,29,12,8,11,11,11,11,13,11,8,8,7,6,1],cat:"Cyber Threats"},
+  {kw:"Network Segmentation",url:"https://www.fortinet.com/resources/cyberglossary/network-segmentationNetwork Segmentation",sv:2900,kd:45,wk45:4,wk46:5,wk47:4,wk48:5,wk49:3,aio:true,trend:[10,11,9,10,14,13,8,7,8,3,4,6,8,7,2,5,6,3,3,3,5,6,7,8,7,3,6,5,5,2,2,2,2,3,3,2,6,6,7,6,6,6,4,5,4,5,4,5,3],cat:"Network Security"},
+  {kw:"Intrusion Prevention System",url:"https://www.fortinet.com/resources/cyberglossary/what-is-an-ipsIntrusion Prevention System",sv:9900,kd:65,wk45:7,wk46:6,wk47:6,wk48:7,wk49:2,aio:true,trend:[15,15,14,17,18,11,8,6,7,6,6,6,8,9,7,7,7,7,8,6,6,8,7,10,11,11,12,11,9,3,4,6,2,3,4,2,10,9,7,7,8,6,6,5,7,6,6,7,2],cat:"Network Security"},
+  {kw:"SIEM",url:"https://www.fortinet.com/resources/cyberglossary/what-is-siemWhat Is Siem",sv:2900,kd:58,wk45:21,wk46:22,wk47:25,wk48:29,wk49:26,aio:false,trend:[16,13,15,15,14,19,13,5,9,5,6,9,8,10,8,8,10,10,10,11,11,11,11,16,30,37,16,40,36,10,10,6,7,10,9,9,19,27,36,30,30,30,24,20,21,22,25,29,26],cat:"SecOps"},
+  {kw:"XDR",url:"https://www.fortinet.com/resources/cyberglossary/what-is-XDRXDR",sv:6600,kd:58,wk45:8,wk46:8,wk47:8,wk48:8,wk49:1,aio:false,trend:[9,9,5,9,11,15,13,15,9,6,7,6,12,5,5,7,7,5,6,7,8,8,7,5,6,11,11,13,12,11,11,11,9,9,11,5,7,7,7,7,7,9,9,8,8,8,8,8,1],cat:"Endpoint Security"},
+  {kw:"VPN Routers",url:"https://www.fortinet.com/resources/cyberglossary/vpn-routersVPN Routers",sv:480,kd:36,wk45:9,wk46:2,wk47:3,wk48:5,wk49:4,aio:true,trend:[7,8,2,5,5,4,2,4,3,3,7,7,8,8,7,5,5,5,5,7,3,4,3,7,5,6,7,7,7,7,8,8,10,9,8,9,4,2,4,1,2,6,10,5,9,2,3,5,4],cat:"VPN"},
+  {kw:"Clickjacking",url:"https://www.fortinet.com/resources/cyberglossary/clickjackingClickjacking",sv:1600,kd:48,wk45:11,wk46:11,wk47:10,wk48:10,wk49:7,aio:false,trend:[9,11,11,10,10,11,9,9,10,8,8,10,6,9,5,8,10,10,11,12,11,11,12,11,11,11,12,13,12,11,12,13,11,15,13,12,12,12,15,12,12,10,10,11,11,11,10,10,7],cat:"Cyber Threats"},
+  {kw:"Bring Your Own Device",url:"https://www.fortinet.com/resources/cyberglossary/byodBring Your Own Device",sv:2400,kd:59,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[5,10,7,7,8,11,9,6,7,8,7,8,8,7,9,8,9,11,10,13,24,23,30,17,48,10,5,21,13,28,27,28,28,26,25,26,68,6,6,7,101,101,101,101,101,101,101,101,101],cat:"Cyber Security"},
+  {kw:"Cross Site Scripting",url:"https://www.fortinet.com/resources/cyberglossary/cross-site-scriptingCross Site Scripting",sv:5400,kd:71,wk45:8,wk46:8,wk47:7,wk48:9,wk49:7,aio:false,trend:[6,6,5,6,6,7,6,4,3,6,3,7,7,5,9,7,6,6,6,6,5,6,6,6,7,6,6,6,6,10,20,14,9,27,17,21,9,9,8,7,7,7,7,9,8,8,7,9,7],cat:"Cyber Threats"},
+  {kw:"Fast Flux Networks",url:"https://www.fortinet.com/resources/cyberglossary/fast-flux-networksFast Flux Networks",sv:20,kd:50,wk45:3,wk46:2,wk47:1,wk48:1,wk49:5,aio:false,trend:[2,2,1,2,2,2,2,2,3,2,1,2,2,2,5,2,2,2,2,2,2,2,2,2,2,3,3,3,2,12,12,12,12,12,12,12,3,2,2,3,3,3,3,3,3,2,1,1,5],cat:"Cyber Threats"},
+  {kw:"Phishing",url:"https://www.fortinet.com/resources/cyberglossary/phishingPhishing",sv:49500,kd:98,wk45:13,wk46:22,wk47:22,wk48:24,wk49:31,aio:false,trend:[7,8,15,9,12,17,9,14,10,11,10,7,7,11,8,8,10,10,9,5,11,9,9,9,7,9,8,9,8,22,19,15,32,35,29,30,8,7,8,7,8,16,16,18,13,22,22,24,31],cat:"Cyber Threats"},
+  {kw:"Malware",url:"https://www.fortinet.com/resources/cyberglossary/malwareMalware",sv:40500,kd:84,wk45:11,wk46:12,wk47:10,wk48:9,wk49:7,aio:false,trend:[8,8,8,9,10,9,9,6,6,8,6,8,9,9,17,7,5,9,11,9,4,7,12,9,10,12,9,9,6,7,9,8,9,10,10,11,19,13,10,12,12,14,10,13,11,12,10,9,7],cat:"Cyber Threats"},
+  {kw:"Unified Endpoint Management",url:"https://www.fortinet.com/resources/cyberglossary/unified-endpoint-management-uemUnified Endpoint Management",sv:1300,kd:43,wk45:7,wk46:8,wk47:8,wk48:4,wk49:3,aio:false,trend:[9,13,12,11,14,13,9,5,5,5,6,6,5,4,5,4,3,4,4,4,3,6,4,4,3,2,3,3,3,5,8,4,5,3,4,2,2,3,5,6,5,8,10,8,7,8,8,4,3],cat:"Endpoint Security"},
+  {kw:"Man In The Middle Attack",url:"https://www.fortinet.com/resources/cyberglossary/man-in-the-middle-attackMan In The Middle Attack",sv:5400,kd:71,wk45:6,wk46:6,wk47:5,wk48:4,wk49:3,aio:true,trend:[11,10,11,12,12,13,9,6,6,6,6,5,4,6,8,8,6,6,8,8,7,9,9,12,11,11,11,11,9,24,23,26,27,25,26,29,8,7,7,7,7,8,9,6,6,6,5,4,3],cat:"Cyber Threats"},
+  {kw:"Cyber Insurance",url:"https://www.fortinet.com/resources/cyberglossary/cyber-insuranceCyber Insurance",sv:9900,kd:61,wk45:2,wk46:2,wk47:2,wk48:2,wk49:2,aio:true,trend:[4,4,3,2,3,3,3,3,3,4,3,3,2,2,6,2,2,3,2,2,3,2,2,3,2,2,2,3,3,4,7,2,2,2,2,2,4,3,3,3,3,2,3,2,2,2,2,2,2],cat:"Cyber Security"},
+  {kw:"Bloatware",url:"https://www.fortinet.com/resources/cyberglossary/bloatwareBloatware",sv:4400,kd:51,wk45:3,wk46:3,wk47:3,wk48:3,wk49:3,aio:true,trend:[2,2,1,2,2,1,1,2,3,3,2,2,2,2,3,3,2,4,3,3,3,5,4,3,4,4,3,3,3,29,30,32,29,30,30,29,5,3,2,3,3,3,3,3,3,3,3,3,3],cat:"Cyber Threats"},
+  {kw:"What Is Two Factor Authentication",url:"https://www.fortinet.com/resources/cyberglossary/two-factor-authenticationWhat Is Two Factor Authentication",sv:6600,kd:72,wk45:6,wk46:6,wk47:8,wk48:9,wk49:7,aio:false,trend:[10,9,9,12,11,9,10,10,9,10,10,10,8,9,9,11,10,10,11,10,9,10,11,10,10,10,10,11,8,4,4,3,4,4,5,7,11,10,9,12,12,12,10,9,6,6,8,9,7],cat:"Access Control"},
+  {kw:"Black Hat Security",url:"https://www.fortinet.com/resources/cyberglossary/black-hat-securityBlack Hat Security",sv:110,kd:52,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[7,6,8,8,8,8,4,5,5,5,5,5,4,7,5,7,7,6,6,11,15,15,15,15,5,11,11,11,11,11,6,9,9,9,9,10,12,4,8,10,11,8,1,1,1,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"DHCP",url:"https://www.fortinet.com/resources/cyberglossary/dynamic-host-configuration-protocol-dhcpWhat Is Dhcp",sv:8100,kd:47,wk45:9,wk46:8,wk47:7,wk48:6,wk49:8,aio:true,trend:[6,7,8,8,8,9,8,5,6,3,4,4,5,5,2,6,4,5,5,6,4,5,5,4,8,9,5,11,9,12,11,8,11,9,9,16,7,8,8,7,7,9,7,8,9,8,7,6,8],cat:"Network Security"},
+  {kw:"Machine Learning",url:"https://www.fortinet.com/resources/cyberglossary/what-is-machine-learningMachine Learning",sv:60500,kd:93,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[6,2,1,1,1,1,1,1,5,10,1,1,2,7,3,1,1,1,1,1,1,1,1,101,101,101,101,101,101,101,101,101,1,1,1,1,1,1,101,101,101,9,101,101,101,101,101,101,101],cat:"Cyber Security"},
+  {kw:"Cyber Threat Intelligence",url:"https://www.fortinet.com/resources/cyberglossary/cyber-threat-intelligenceCyber Threat Intelligence",sv:3600,kd:52,wk45:15,wk46:15,wk47:18,wk48:15,wk49:16,aio:false,trend:[15,18,15,19,19,20,19,13,13,10,7,8,11,12,7,19,16,20,19,14,8,13,18,19,23,26,28,25,24,3,3,4,3,3,2,3,26,20,8,7,7,25,13,11,15,15,18,15,16],cat:"Cyber Threats"},
+  {kw:"What Is A Qr Code",url:"https://www.fortinet.com/resources/cyberglossary/what-is-a-qr-codeWhat Is A Qr Code",sv:5400,kd:48,wk45:3,wk46:2,wk47:2,wk48:2,wk49:1,aio:true,trend:[2,2,2,2,2,2,2,2,2,3,4,3,3,3,2,4,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,2,3,2,2,3,3,3,3,3,3,3,3,3,2,2,2,1],cat:"Cyber Security"},
+  {kw:"Simple Network Management Protocol",url:"https://www.fortinet.com/resources/cyberglossary/simple-network-management-protocolSimple Network Management Protocol",sv:4400,kd:38,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[5,6,6,6,4,5,6,4,4,3,4,3,3,3,2,2,2,3,4,3,4,4,4,4,4,4,4,4,3,3,4,6,2,3,4,2,3,3,2,2,2,2,1,1,1,1,1,1,1],cat:"Network Security"},
+  {kw:"Federated Identity",url:"https://www.fortinet.com/resources/cyberglossary/federated-identityFederated Identity",sv:880,kd:49,wk45:10,wk46:11,wk47:5,wk48:9,wk49:9,aio:false,trend:[13,10,6,8,9,7,8,9,7,8,6,4,5,7,5,9,8,9,7,5,8,7,3,7,10,9,10,10,10,13,14,19,15,14,15,12,8,7,7,3,4,8,8,6,10,11,5,9,9],cat:"Access Control"},
+  {kw:"Ransomware",url:"https://www.fortinet.com/resources/cyberglossary/ransomwareRansomware",sv:33100,kd:84,wk45:9,wk46:9,wk47:8,wk48:8,wk49:30,aio:false,trend:[6,6,7,5,4,6,6,6,7,6,5,5,5,6,5,4,2,3,6,6,7,8,6,8,8,7,8,8,8,9,7,11,11,10,16,13,8,9,7,7,7,8,7,9,9,9,8,8,30],cat:"Cyber Threats"},
+  {kw:"SOC",url:"https://www.fortinet.com/resources/cyberglossary/what-is-socSOC",sv:40500,kd:73,wk45:29,wk46:21,wk47:17,wk48:22,wk49:21,aio:false,trend:[8,11,7,5,6,11,8,6,10,10,7,7,7,4,6,4,7,17,10,16,16,17,6,8,14,8,6,16,13,3,2,5,4,4,2,3,18,18,23,13,11,27,25,9,29,21,17,22,21],cat:"SecOps"},
+  {kw:"Wannacry",url:"https://www.fortinet.com/resources/cyberglossary/wannacry-ransomware-attackWannacry",sv:4400,kd:68,wk45:9,wk46:8,wk47:8,wk48:9,wk49:1,aio:false,trend:[7,7,7,8,9,8,8,8,9,9,6,7,8,7,12,12,11,12,11,8,12,11,12,15,14,11,12,12,11,6,5,6,5,6,6,5,13,12,13,8,8,11,11,10,9,8,8,9,1],cat:"Cyber Threats"},
+  {kw:"CI/CD Pipelines",url:"https://www.fortinet.com/resources/cyberglossary/ci-cd-pipelineCi/Cd Pipelines",sv:3600,kd:57,wk45:25,wk46:25,wk47:30,wk48:42,wk49:23,aio:false,trend:[19,19,19,20,17,16,15,9,6,4,3,5,3,3,3,3,3,23,11,14,2,10,5,2,2,2,2,14,13,12,12,11,11,12,12,12,23,67,99,2,25,101,22,23,25,25,30,42,23],cat:"Cyber Security"},
+  {kw:"How To Pick A Wifi Router",url:"https://www.fortinet.com/resources/cyberglossary/how-to-pick-a-work-from-home-wi-fi-routerHow To Pick A Wifi Router",sv:90,kd:38,wk45:101,wk46:101,wk47:101,wk48:6,wk49:101,aio:false,trend:[9,11,1,10,5,5,5,5,5,9,11,6,6,8,9,7,10,11,8,7,10,8,8,8,8,8,8,8,8,10,14,7,7,15,10,7,7,5,9,9,7,7,7,2,101,101,101,6,101],cat:"Network Security"},
+  {kw:"Mitre ATT&CK",url:"https://www.fortinet.com/resources/cyberglossary/mitre-attckMitre Att&Ck",sv:5400,kd:56,wk45:26,wk46:23,wk47:22,wk48:26,wk49:26,aio:false,trend:[10,9,10,10,9,14,11,12,10,13,15,8,7,7,6,11,13,16,15,16,15,22,24,21,27,26,21,21,21,20,20,25,26,25,26,29,31,27,26,25,25,24,28,22,26,23,22,26,26],cat:"Network Security"},
+  {kw:"What Is 5G?",url:"https://www.fortinet.com/resources/cyberglossary/what-is-5gWhat Is 5G?",sv:135000,kd:68,wk45:2,wk46:3,wk47:13,wk48:15,wk49:2,aio:false,trend:[9,9,9,11,10,7,4,3,2,2,5,7,7,6,7,3,1,1,2,4,2,5,8,6,6,8,8,7,6,16,17,17,15,15,15,18,10,7,8,7,6,1,1,1,2,3,13,15,2],cat:"Network Security"},
+  {kw:"Virtual Desktop Infrastructure",url:"https://www.fortinet.com/resources/cyberglossary/virtual-desktop-infrastructure-vdiVirtual Desktop Infrastructure",sv:1900,kd:40,wk45:28,wk46:28,wk47:28,wk48:28,wk49:26,aio:false,trend:[6,7,17,20,10,19,15,15,23,19,16,19,15,9,9,19,21,27,28,22,22,25,24,20,27,31,29,31,24,7,7,6,5,2,18,15,29,28,28,27,31,29,24,30,28,28,28,28,26],cat:"Cyber Security"},
+  {kw:"What Is A VPN",url:"https://www.fortinet.com/resources/cyberglossary/what-is-a-vpnWhat Is A VPN",sv:165000,kd:81,wk45:9,wk46:9,wk47:8,wk48:8,wk49:5,aio:false,trend:[12,11,11,9,10,8,8,7,9,9,6,8,7,7,7,6,6,6,6,4,3,3,4,3,2,2,4,4,4,20,23,24,26,26,27,29,7,6,5,6,6,6,7,6,9,9,8,8,5],cat:"VPN"},
+  {kw:"Fabric Of Security",url:"https://www.fortinet.com/resources/cyberglossary/fabric-of-securityFabric Of Security",sv:40,kd:31,wk45:5,wk46:5,wk47:2,wk48:5,wk49:4,aio:false,trend:[1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,14,1,7,7,6,5,5,5,2,5,4],cat:"Cyber Security"},
+  {kw:"Network Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/what-is-ndrWhat Is Ndr",sv:1300,kd:33,wk45:12,wk46:7,wk47:7,wk48:5,wk49:1,aio:false,trend:[14,14,17,15,13,9,9,4,4,3,2,4,2,4,4,2,2,3,3,3,2,2,3,2,10,9,2,15,11,5,7,6,6,5,4,5,13,12,7,6,7,9,8,7,12,7,7,5,1],cat:"SecOps"},
+  {kw:"Cyber Physical Systems",url:"https://www.fortinet.com/resources/cyberglossary/cyber-physical-systemsCyber Physical Systems",sv:1300,kd:50,wk45:3,wk46:5,wk47:5,wk48:8,wk49:3,aio:true,trend:[3,3,4,5,2,4,4,4,5,2,4,4,3,3,4,4,5,3,6,5,4,4,7,7,4,6,6,5,3,3,2,5,6,5,4,3,3,3,4,3,4,7,3,2,3,5,5,8,3],cat:"OT Security"},
+  {kw:"Purdue Model",url:"https://www.fortinet.com/resources/cyberglossary/purdue-modelPurdue Model For Ics Security",sv:70,kd:34,wk45:3,wk46:2,wk47:3,wk48:3,wk49:4,aio:true,trend:[5,2,3,3,3,3,3,3,2,2,2,2,3,2,2,2,2,3,2,2,3,3,2,2,2,3,2,3,2,21,25,33,33,30,31,30,2,3,2,3,3,4,4,3,3,2,3,3,4],cat:"OT Security"},
+  {kw:"What Is Air Gap",url:"https://www.fortinet.com/resources/cyberglossary/what-is-air-gapWhat Is AIr Gap",sv:210,kd:50,wk45:8,wk46:8,wk47:8,wk48:8,wk49:8,aio:false,trend:[11,11,3,8,8,8,8,8,7,7,7,7,7,11,9,11,7,8,9,9,9,9,6,4,14,13,13,13,13,13,15,16,13,16,11,4,11,9,11,6,22,7,23,1,8,8,8,8,8],cat:"AI Security"},
+  {kw:"Malware Protection",url:"https://www.fortinet.com/resources/cyberglossary/malware-protectionMalware Protection",sv:1830000,kd:62,wk45:13,wk46:13,wk47:11,wk48:11,wk49:6,aio:false,trend:[18,16,21,29,21,16,15,11,11,9,7,5,9,11,9,10,10,10,9,9,9,10,11,10,10,11,17,14,12,10,8,13,12,13,12,11,12,13,12,17,17,13,13,17,13,13,11,11,6],cat:"Cyber Threats"},
+  {kw:"Browser Security",url:"https://www.fortinet.com/resources/cyberglossary/browser-securityBrowser Security",sv:1000,kd:50,wk45:10,wk46:12,wk47:13,wk48:14,wk49:7,aio:false,trend:[11,11,14,16,8,10,7,8,8,9,5,4,6,4,6,3,5,6,5,8,7,6,3,6,6,6,12,9,7,9,7,11,11,8,16,14,14,14,11,10,11,10,9,11,10,12,13,14,7],cat:"Endpoint Security"},
+  {kw:"Types Of Malware",url:"https://www.fortinet.com/resources/cyberglossary/types-of-malwareTypes Of Malware",sv:2900,kd:43,wk45:3,wk46:3,wk47:5,wk48:4,wk49:1,aio:false,trend:[3,6,7,8,9,2,4,2,2,3,4,2,2,2,2,3,2,2,2,4,4,2,3,3,2,2,4,4,3,11,11,13,8,16,28,28,3,3,1,1,1,2,2,3,3,3,5,4,1],cat:"Cyber Threats"},
+  {kw:"Identity As A Service",url:"https://www.fortinet.com/resources/cyberglossary/identity-as-a-serviceIdentity As A Service",sv:880,kd:26,wk45:19,wk46:20,wk47:22,wk48:16,wk49:11,aio:false,trend:[15,9,15,13,13,13,13,11,9,10,4,8,11,12,10,8,13,13,14,14,16,17,15,14,13,15,13,12,12,2,2,1,11,8,5,4,13,12,9,12,12,12,8,23,19,20,22,16,11],cat:"Endpoint Security"},
+  {kw:"DFIR",url:"https://www.fortinet.com/resources/cyberglossary/dfirDFIR",sv:2900,kd:41,wk45:8,wk46:7,wk47:4,wk48:5,wk49:5,aio:false,trend:[9,11,14,16,25,17,18,2,2,3,3,3,2,4,14,5,4,5,9,13,10,13,5,5,7,6,6,14,11,11,13,10,14,12,11,12,6,5,8,8,7,5,6,8,8,7,4,5,5],cat:"Network Security"},
+  {kw:"Application Performance Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/application-performance-monitoringApplication Performance Monitoring",sv:6600,kd:54,wk45:13,wk46:17,wk47:24,wk48:23,wk49:39,aio:false,trend:[19,24,19,11,21,16,16,13,11,10,6,9,10,8,3,14,12,13,13,13,15,9,11,14,12,15,17,17,17,6,6,7,7,8,5,5,24,18,18,26,26,27,26,15,13,17,24,23,39],cat:"Network Security"},
+  {kw:"Soc 1 Compliance",url:"https://www.fortinet.com/resources/cyberglossary/soc1-complianceSOC 1 Compliance",sv:590,kd:21,wk45:1,wk46:3,wk47:2,wk48:1,wk49:1,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,3,2,1,1],cat:"Cyber Security"},
+  {kw:"Security Audit",url:"https://www.fortinet.com/resources/cyberglossary/security-auditSecurity Audit",sv:1300,kd:36,wk45:4,wk46:5,wk47:5,wk48:6,wk49:1,aio:true,trend:[2,2,12,12,12,11,9,5,3,3,5,3,8,6,5,4,3,4,3,5,4,6,5,6,5,6,9,7,7,40,46,53,60,60,60,63,4,4,3,3,3,3,3,4,4,5,5,6,1],cat:"Cyber Compliance"},
+  {kw:"Web Application Security",url:"https://www.fortinet.com/resources/cyberglossary/web-application-securityWeb Application Security",sv:1900,kd:35,wk45:18,wk46:20,wk47:18,wk48:20,wk49:17,aio:true,trend:[14,19,35,18,16,16,16,12,9,3,5,8,4,6,2,7,8,10,21,14,20,8,10,5,5,5,26,27,26,6,2,6,5,9,7,11,25,28,31,18,18,26,22,13,18,20,18,20,17],cat:"SecOps"},
+  {kw:"Server Virtualization",url:"https://www.fortinet.com/resources/cyberglossary/server-virtualizationServer Virtualization",sv:1600,kd:37,wk45:6,wk46:9,wk47:8,wk48:7,wk49:7,aio:false,trend:[6,4,7,2,4,10,6,4,7,5,5,1,2,2,4,8,8,9,10,9,8,10,5,8,12,17,15,14,6,2,5,3,7,2,8,4,8,8,6,10,10,10,9,7,6,9,8,7,7],cat:"Network Security"},
+  {kw:"Vulnerability Assessment Tools",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-assessment-toolsVulnerability Assessment Tools",sv:1300,kd:42,wk45:5,wk46:3,wk47:3,wk48:3,wk49:1,aio:false,trend:[12,13,12,16,18,14,9,3,9,12,7,8,11,10,9,9,12,13,12,12,12,9,13,8,10,8,10,12,11,4,7,7,7,10,8,3,10,8,7,7,7,6,7,5,5,3,3,3,1],cat:"Cyber Threats"},
+  {kw:"Neural Networks",url:"https://www.fortinet.com/resources/cyberglossary/neural-networkNeural Networks",sv:9900,kd:91,wk45:46,wk46:57,wk47:45,wk48:48,wk49:45,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,2,2,2,3,3,1,3,3,2,3,3,3,1,2,1,1,1,101,101,101,101,101,88,2,2,101,101,101,101,64,101,67,57,46,57,45,48,45],cat:"Data Security"},
+  {kw:"Shor's Algorithm",url:"https://www.fortinet.com/resources/cyberglossary/shors-grovers-algorithmsShor’S And Grover’S Algorithms",sv:3600,kd:67,wk45:10,wk46:10,wk47:7,wk48:10,wk49:10,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,6,6,8,6,10,8,9,6,2,2,3,5,1,2,4,5,2,1,2,10,10,7,10,10],cat:"Cyber Security"},
+  {kw:"Dark Web Vs Deep Web",url:"https://www.fortinet.com/resources/cyberglossary/dark-vs-deep-webDark Web Vs Deep Web",sv:1000,kd:33,wk45:10,wk46:10,wk47:8,wk48:9,wk49:9,aio:false,trend:[2,2,3,2,2,3,2,3,2,4,5,2,7,4,9,6,6,7,9,8,8,11,10,11,10,10,9,11,11,5,5,5,5,5,5,5,18,12,7,8,9,12,11,13,10,10,8,9,9],cat:"Cyber Threats"},
+  {kw:"Signs Of Malware",url:"https://www.fortinet.com/resources/cyberglossary/signs-of-malwareSigns Of Malware",sv:260,kd:41,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[3,2,5,3,3,6,6,2,4,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1,1,6,5,2,1,2,1,1,1,1,1],cat:"Cyber Threats"},
+  {kw:"Vulnerability Management",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-managementVulnerability Management",sv:5400,kd:48,wk45:27,wk46:30,wk47:38,wk48:45,wk49:46,aio:false,trend:[93,93,48,48,48,57,57,57,57,45,44,40,40,45,33,20,19,20,22,22,24,28,24,30,32,37,44,51,47,41,49,53,9,9,9,9,67,63,53,53,54,54,55,30,27,30,38,45,46],cat:"Cyber Security"},
+  {kw:"Vulnerability Disclosure",url:"https://www.fortinet.com/resources/cyberglossary/vulnerability-disclosureVulnerability Disclosure",sv:140,kd:28,wk45:5,wk46:4,wk47:6,wk48:9,wk49:9,aio:false,trend:[1,1,1,4,5,4,5,5,4,6,3,1,1,1,7,2,2,3,2,3,3,5,4,3,7,7,4,3,2,1,4,8,10,8,6,7,5,5,1,2,2,4,4,1,5,4,6,9,9],cat:"Cyber Security"},
+  {kw:"Virtual Patching",url:"https://www.fortinet.com/resources/cyberglossary/virtual-patchingVirtual Patching",sv:260,kd:31,wk45:1,wk46:1,wk47:2,wk48:5,wk49:1,aio:true,trend:[5,7,7,7,8,8,8,2,2,2,5,8,6,1,7,2,2,11,8,9,4,1,4,6,2,4,5,3,3,3,3,3,5,6,5,2,3,3,1,1,1,2,3,2,1,1,2,5,1],cat:"OT Security"},
+  {kw:"NERC CIP",url:"https://www.fortinet.com/resources/cyberglossary/nerc-cipNerc Cip",sv:5400,kd:27,wk45:8,wk46:6,wk47:5,wk48:6,wk49:14,aio:true,trend:[2,3,2,2,4,9,3,6,4,4,6,7,4,7,4,4,9,8,5,8,5,5,6,5,5,3,5,5,3,29,29,7,7,9,8,3,6,6,6,5,5,7,6,6,8,6,5,6,14],cat:"OT Security"},
+  {kw:"Cyber Security Platform",url:"https://www.fortinet.com/resources/cyberglossary/cyber-security-platformCybersecurity Platform",sv:1000,kd:57,wk45:3,wk46:3,wk47:2,wk48:3,wk49:2,aio:true,trend:[6,3,5,4,4,3,3,4,2,2,2,2,2,2,2,2,2,2,1,2,2,1,1,1,1,1,1,1,1,3,3,5,2,3,2,2,2,2,2,1,1,2,2,2,3,3,2,3,2],cat:"Cyber Security"},
+  {kw:"Compensating Controls",url:"https://www.fortinet.com/resources/cyberglossary/compensating-controlsCompensating Controls",sv:720,kd:22,wk45:2,wk46:1,wk47:1,wk48:1,wk49:2,aio:true,trend:[2,3,2,3,4,5,4,3,1,3,2,2,2,3,4,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,2,2,4,5,4,5,2,2,2,1,1,1,2,2,2,1,1,1,2],cat:"OT Security"},
+  {kw:"Darkside Ransomware",url:"https://www.fortinet.com/resources/cyberglossary/darkside-ransomwareDarkside Ransomware",sv:260,kd:35,wk45:6,wk46:6,wk47:5,wk48:4,wk49:6,aio:false,trend:[7,5,5,5,3,4,4,4,5,3,4,3,3,3,2,2,2,4,4,5,4,4,4,4,4,4,5,5,5,16,18,18,17,16,15,14,5,4,5,1,1,1,6,6,6,6,5,4,6],cat:"Cyber Security"},
+  {kw:"Rugged Hardware",url:"https://www.fortinet.com/resources/cyberglossary/rugged-hardwareRugged Hardware",sv:50,kd:24,wk45:8,wk46:2,wk47:3,wk48:2,wk49:2,aio:true,trend:[5,7,9,9,9,9,9,9,4,6,7,7,7,7,4,9,9,9,9,3,4,1,1,4,4,3,3,3,3,13,16,12,17,17,16,6,9,9,6,5,2,6,19,2,8,2,3,2,2],cat:"OT Security"},
+  {kw:"Identity Based Attacks",url:"https://www.fortinet.com/resources/cyberglossary/identity-based-attacksIdentity-Based Attacks",sv:110,kd:25,wk45:7,wk46:6,wk47:4,wk48:5,wk49:5,aio:false,trend:[11,12,11,11,11,7,7,10,10,10,10,12,11,11,5,5,5,5,5,4,4,6,7,7,9,10,9,9,9,5,5,5,5,5,5,3,7,7,6,6,6,7,7,7,7,6,4,5,5],cat:"Cyber Security"},
+  {kw:"Enterprise VPN Solutions",url:"https://www.fortinet.com/resources/cyberglossary/enterprise-vpn-solutionsEnterprise VPN Solutions",sv:390,kd:50,wk45:5,wk46:6,wk47:2,wk48:2,wk49:1,aio:false,trend:[8,5,4,4,3,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,4,3,20,25,29,23,10,6,8,4,3,3,2,2,6,4,6,5,6,2,2,1],cat:"VPN"},
+  {kw:"Waf Owasp Top 10",url:"https://www.fortinet.com/resources/cyberglossary/owasp-web-application-firewallWeb Application Firewall Protection",sv:110,kd:58,wk45:8,wk46:7,wk47:8,wk48:19,wk49:7,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,23,25,29,29,11,11,11,11,12,12,11,7,3,4,4,3,4,5,26,8,7,8,19,7],cat:"NGFW"},
+  {kw:"Virtual Machine",url:"https://www.fortinet.com/resources/cyberglossary/virtual-machinesVirtual Machine",sv:40500,kd:69,wk45:49,wk46:35,wk47:24,wk48:101,wk49:101,aio:false,trend:[101,101,32,37,37,32,36,16,14,7,4,5,6,4,7,19,10,20,20,24,3,9,7,4,14,1,2,5,3,48,47,45,45,47,48,55,30,9,9,9,25,48,46,29,49,35,24,101,101],cat:"Cloud Security"},
+  {kw:"Agent Vs Agentless Security",url:"https://www.fortinet.com/resources/cyberglossary/agent-vs-agentless-securityAgent Vs Agentless Security",sv:90,kd:8,wk45:4,wk46:1,wk47:1,wk48:1,wk49:4,aio:true,trend:[101,null,null,3,3,4,4,6,6,6,6,1,1,1,1,5,1,1,2,4,3,4,4,3,3,3,4,3,3,9,10,11,11,11,12,12,5,3,5,5,5,4,5,4,4,1,1,1,4],cat:"Cloud Security"},
+  {kw:"Behavioral Analytics",url:"https://www.fortinet.com/resources/cyberglossary/behavioral-analyticsBehavioral Analytics",sv:1000,kd:41,wk45:17,wk46:18,wk47:19,wk48:15,wk49:26,aio:false,trend:[101,null,null,7,7,10,8,5,5,5,5,6,7,9,12,15,15,17,12,9,11,15,16,16,13,17,18,19,18,13,12,13,10,11,13,14,14,14,13,13,13,14,14,11,17,18,19,15,26],cat:"Data Security"},
+  {kw:"CI/CD",url:"https://www.fortinet.com/resources/cyberglossary/ci-cdCI CD",sv:9900,kd:63,wk45:5,wk46:7,wk47:4,wk48:5,wk49:1,aio:false,trend:[101,null,null,11,15,24,16,8,5,4,5,4,8,4,4,6,10,17,11,9,8,9,12,13,9,9,18,15,13,13,13,11,14,13,12,7,13,9,6,4,4,8,6,6,5,7,4,5,1],cat:"Cyber Security"},
+  {kw:"CSPM Vs DSPM",url:"https://www.fortinet.com/resources/cyberglossary/cspm-vs-dspmCspm Vs DSPM",sv:320,kd:14,wk45:8,wk46:9,wk47:3,wk48:4,wk49:7,aio:true,trend:[101,null,null,15,14,14,10,13,5,3,8,6,9,5,4,3,13,5,3,4,2,6,4,4,8,1,2,10,10,4,5,5,5,5,4,5,5,5,6,4,4,4,2,6,8,9,3,4,7],cat:"Data Security"},
+  {kw:"CTEM",url:"https://www.fortinet.com/resources/cyberglossary/ctemCtem",sv:1600,kd:29,wk45:5,wk46:5,wk47:4,wk48:3,wk49:1,aio:true,trend:[101,null,null,5,4,9,5,6,6,11,16,6,5,11,9,10,8,13,15,19,16,14,19,17,23,21,22,26,24,35,33,31,20,18,21,18,17,7,7,6,6,6,10,7,5,5,4,3,1],cat:"Data Security"},
+  {kw:"Data Discovery",url:"https://www.fortinet.com/resources/cyberglossary/data-discoveryData Discovery",sv:1900,kd:30,wk45:66,wk46:66,wk47:21,wk48:46,wk49:40,aio:false,trend:[101,null,null,53,54,51,52,54,67,45,59,52,54,53,54,53,87,81,76,78,78,57,58,58,58,58,48,48,48,79,2,2,72,2,78,51,23,30,21,51,51,50,52,57,66,66,21,46,40],cat:"Data Security"},
+  {kw:"Data Matching",url:"https://www.fortinet.com/resources/cyberglossary/data-matchingData Matching",sv:1300,kd:15,wk45:9,wk46:10,wk47:11,wk48:12,wk49:11,aio:false,trend:[101,null,null,11,11,12,9,9,11,10,6,8,9,5,6,11,8,8,7,7,7,7,8,7,9,10,9,8,8,3,4,4,4,2,4,3,10,11,10,9,9,11,10,11,9,10,11,12,11],cat:"Data Security"},
+  {kw:"Data Protection",url:"https://www.fortinet.com/resources/cyberglossary/data-protectionData Protection",sv:6600,kd:50,wk45:12,wk46:11,wk47:9,wk48:9,wk49:1,aio:false,trend:[101,null,null,1,1,1,1,1,1,1,1,2,4,4,4,8,9,20,19,15,9,12,12,12,13,14,11,11,10,10,12,3,3,3,2,2,14,14,14,15,15,13,14,14,12,11,9,9,1],cat:"Data Security"},
+  {kw:"DCAP",url:"https://www.fortinet.com/resources/cyberglossary/dcapDcap",sv:3600,kd:41,wk45:31,wk46:27,wk47:32,wk48:39,wk49:101,aio:false,trend:[101,null,null,101,101,101,101,101,101,101,101,2,2,2,2,2,5,6,6,8,8,4,4,8,7,7,3,101,101,101,101,101,20,20,2,2,22,8,8,7,17,16,20,26,31,27,32,39,101],cat:"Data Security"},
+  {kw:"Device Control",url:"https://www.fortinet.com/resources/cyberglossary/device-controlDevice Control",sv:720,kd:30,wk45:4,wk46:5,wk47:4,wk48:5,wk49:3,aio:true,trend:[101,null,null,2,6,6,4,5,6,3,3,4,2,3,1,1,2,4,4,4,4,4,3,4,5,5,4,5,5,42,38,44,43,44,43,45,5,5,5,4,4,5,5,4,4,5,4,5,3],cat:"Data Security"},
+  {kw:"Digital Operational Resilience Act",url:"https://www.fortinet.com/resources/cyberglossary/digital-operational-resilience-act-doraDigital Operational Resilience Act",sv:140,kd:51,wk45:20,wk46:30,wk47:25,wk48:15,wk49:25,aio:false,trend:[101,null,null,101,101,17,21,8,20,23,19,18,20,19,16,16,16,16,27,15,16,19,18,21,19,36,30,43,31,14,17,16,15,17,21,16,17,19,18,33,18,12,24,29,20,30,25,15,25],cat:"Cyber Compliance"},
+  {kw:"DLP Monitoring",url:"https://www.fortinet.com/resources/cyberglossary/dlp-monitoringDLP Monitoring",sv:110,kd:27,wk45:1,wk46:1,wk47:2,wk48:1,wk49:1,aio:true,trend:[101,null,null,2,2,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1],cat:"Data Security"},
+  {kw:"DLP Policy",url:"https://www.fortinet.com/resources/cyberglossary/dlp-policyDLP Policy",sv:720,kd:21,wk45:2,wk46:2,wk47:3,wk48:3,wk49:3,aio:true,trend:[101,null,null,7,7,7,7,8,8,7,6,8,2,6,8,6,2,6,5,5,6,5,5,3,5,4,3,2,2,16,14,16,12,7,9,9,3,2,2,2,2,2,2,2,2,2,3,3,3],cat:"Data Security"},
+  {kw:"DLP As A Service",url:"https://www.fortinet.com/resources/cyberglossary/dlpaas-and-dlp-as-a-managed-serviceDLPaas And DLP As A Managed Service",sv:50,kd:39,wk45:2,wk46:1,wk47:2,wk48:2,wk49:1,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,2,2,1,2,2,1],cat:"Data Security"},
+  {kw:"File Sharing Security",url:"https://www.fortinet.com/resources/cyberglossary/file-sharing-securityFile Sharing Security",sv:40,kd:25,wk45:1,wk46:2,wk47:2,wk48:2,wk49:2,aio:false,trend:[101,null,null,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,2,2],cat:"Data Security"},
+  {kw:"GDPR",url:"https://www.fortinet.com/resources/cyberglossary/gdprGdpr",sv:49500,kd:100,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[101,null,null,1,1,13,13,13,13,48,39,39,39,39,39,57,79,79,79,78,1,1,42,42,40,41,40,42,41,71,68,44,2,2,48,1,44,44,42,43,44,101,101,101,101,101,101,101,101],cat:"Cyber Compliance"},
+  {kw:"Hipaa Compliance",url:"https://www.fortinet.com/resources/cyberglossary/hipaa-complianceHipaa Compliance",sv:22200,kd:76,wk45:16,wk46:17,wk47:18,wk48:15,wk49:21,aio:false,trend:[101,null,null,14,16,18,17,17,5,2,13,14,9,10,10,16,12,15,21,19,18,17,18,18,22,20,19,19,17,16,15,14,14,15,16,13,17,17,16,11,11,14,16,16,16,17,18,15,21],cat:"Cyber Compliance"},
+  {kw:"Identity Risk",url:"https://www.fortinet.com/resources/cyberglossary/identity-risk-prioritizationIdentity Risk",sv:170,kd:16,wk45:9,wk46:5,wk47:7,wk48:8,wk49:11,aio:false,trend:[101,null,null,5,3,6,4,5,5,4,3,3,3,1,1,1,1,1,1,2,7,5,5,9,9,8,11,14,10,12,13,19,9,10,16,16,22,15,13,13,14,13,12,12,9,5,7,8,11],cat:"Access Control"},
+  {kw:"Living Off The Land Attack",url:"https://www.fortinet.com/resources/cyberglossary/living-off-the-land-lotlLiving Off The Land Lotl",sv:320,kd:37,wk45:3,wk46:3,wk47:2,wk48:2,wk49:1,aio:false,trend:[101,null,null,4,8,8,8,8,2,4,4,4,2,3,7,3,3,2,2,2,2,2,2,2,3,4,2,4,3,25,29,28,27,24,28,27,4,4,4,4,4,4,3,1,3,3,2,2,1],cat:"Cyber Threats"},
+  {kw:"National Vulnerability Database",url:"https://www.fortinet.com/resources/cyberglossary/national-vulnerability-database-nvdNational Vulnerability Database Nvd",sv:590,kd:25,wk45:5,wk46:5,wk47:5,wk48:5,wk49:5,aio:false,trend:[101,null,null,3,4,4,4,4,7,3,4,4,4,4,6,8,8,4,5,5,5,5,5,3,4,5,3,6,5,5,5,5,5,5,5,5,5,5,5,6,6,6,5,5,5,5,5,5,5],cat:"Cyber Security"},
+  {kw:"Network DLP",url:"https://www.fortinet.com/resources/cyberglossary/network-dlpNetwork DLP",sv:320,kd:23,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[101,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"Private 5G Warehousing",url:"https://www.fortinet.com/resources/cyberglossary/private-5g-warehousingPrivate 5G Warehousing",sv:0,kd:6,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[101,null,null,3,3,3,2,2,1,3,2,1,1,2,3,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"OT Security"},
+  {kw:"SAAS Security",url:"https://www.fortinet.com/resources/cyberglossary/saas-securitySAAS Security",sv:1600,kd:40,wk45:10,wk46:13,wk47:10,wk48:10,wk49:1,aio:false,trend:[101,null,null,22,18,30,17,14,13,10,9,11,10,10,9,10,11,14,11,10,10,10,10,10,11,11,10,10,9,10,11,10,3,4,3,3,11,9,9,8,9,11,11,12,10,13,10,10,1],cat:"Cloud Security"},
+  {kw:"Secret Management",url:"https://www.fortinet.com/resources/cyberglossary/secret-managementSecret Management",sv:590,kd:39,wk45:11,wk46:11,wk47:12,wk48:14,wk49:13,aio:false,trend:[101,null,null,42,42,42,8,16,16,16,16,28,28,23,20,25,23,17,17,17,17,17,21,21,24,27,24,14,11,18,27,27,25,27,25,23,24,24,27,9,9,22,18,10,11,11,12,14,13],cat:"Data Security"},
+  {kw:"Security Misconfiguration",url:"https://www.fortinet.com/resources/cyberglossary/security-misconfigurationSecurity Misconfiguration",sv:720,kd:30,wk45:2,wk46:2,wk47:2,wk48:2,wk49:5,aio:true,trend:[101,null,null,5,4,2,2,3,6,3,2,2,3,6,8,5,4,4,5,5,6,5,8,9,10,9,10,9,8,4,8,10,9,8,7,7,6,6,6,6,6,6,6,7,2,2,2,2,5],cat:"Cyber Threats"},
+  {kw:"Software Defined Perimeter",url:"https://www.fortinet.com/resources/cyberglossary/what-is-a-software-defined-perimeterSoftware Defined Perimeter",sv:590,kd:27,wk45:1,wk46:7,wk47:5,wk48:5,wk49:6,aio:true,trend:[101,null,null,7,7,6,6,2,3,4,2,5,4,3,3,3,3,3,4,6,5,5,4,4,3,2,6,6,5,5,5,5,6,6,5,7,7,5,8,3,2,7,7,7,1,7,5,5,6],cat:"Access Control"},
+  {kw:"Threat Detection And Response",url:"https://www.fortinet.com/resources/cyberglossary/threat-detection-and-responseThreat Detection And Response",sv:1300,kd:31,wk45:16,wk46:15,wk47:11,wk48:11,wk49:11,aio:false,trend:[101,null,null,3,7,6,6,3,7,6,5,3,6,7,7,8,9,8,9,9,6,8,9,9,9,10,10,10,10,9,10,10,12,13,12,12,12,12,14,17,17,15,14,17,16,15,11,11,11],cat:"SecOps"},
+  {kw:"Remote Code Execution",url:"https://www.fortinet.com/resources/cyberglossary/remote-code-executionRCE",sv:4400,kd:84,wk45:6,wk46:6,wk47:7,wk48:6,wk49:1,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,6,6,6,6,6,11,8,7,7,7,7,8,8,22,8,7,11,11,7,7,3,3,2,5,4,6,3,6,6,6,5,8,7,6,6,7,6,1],cat:"Cyber Threats"},
+  {kw:"Data Poisoning",url:"https://www.fortinet.com/resources/cyberglossary/data-poisoningData Poisoning",sv:590,kd:39,wk45:26,wk46:26,wk47:26,wk48:25,wk49:33,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,5,5,4,6,5,5,5,10,19,18,14,18,30,31,29,23,28,28,24,27,27,27,30,24,26,26,26,26,27,27,27,27,28,26,26,26,25,33],cat:"Cyber Threats"},
+  {kw:"Data Privacy",url:"https://www.fortinet.com/resources/cyberglossary/data-privacyData Privacy",sv:6600,kd:88,wk45:51,wk46:50,wk47:51,wk48:51,wk49:41,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,51,50,51,51,41],cat:"Data Security"},
+  {kw:"Cloud Migration",url:"https://www.fortinet.com/resources/cyberglossary/cloud-migrationCloud Migration",sv:480,kd:40,wk45:101,wk46:101,wk47:48,wk48:48,wk49:46,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,69,68,81,101,74,84,84,69,101,79,101,101,101,48,48,46],cat:"Cloud Security"},
+  {kw:"Cloud Workload Security",url:"https://www.fortinet.com/resources/cyberglossary/cloud-workload-securitycloud workload security",sv:480,kd:23,wk45:11,wk46:14,wk47:12,wk48:8,wk49:7,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,7,7,8,6,10,14,12,18,10,5,7,8,8,8,8,9,9,10,10,9,10,10,8,10,10,9,10,10,11,14,12,8,7],cat:"Cloud Security"},
+  {kw:"Rise Of Cybersecurity Mesh",url:"https://www.fortinet.com/resources/cyberglossary/rise-of-cybersecurity-meshcybersecurity mesh architecture",sv:170,kd:27,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,27,29,29,24,20,19,56,56,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"Data Security"},
+  {kw:"SAML",url:"https://www.fortinet.com/resources/cyberglossary/samlSAML",sv:18100,kd:66,wk45:7,wk46:12,wk47:10,wk48:13,wk49:10,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,9,15,14,14,13,16,15,16,16,15,16,21,17,17,17,17,21,21,21,14,16,17,17,14,14,16,16,6,7,12,10,13,10],cat:"Access Control"},
+  {kw:"NGFW Vs UTM",url:"https://www.fortinet.com/resources/cyberglossary/ngfw-vs-utmNGFW vs UTM",sv:170,kd:7,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],cat:"NGFW"},
+  {kw:"Cybersecurity Trends",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-trends-2026Cybersecurity Trends",sv:1300,kd:58,wk45:1,wk46:2,wk47:1,wk48:2,wk49:1,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,2,2,3,5,2,2,2,1,1,1,1,2,2,2,1,2,1,1,2,1,2,1],cat:"Cyber Security"},
+  {kw:"Cybersecurity Best Practices",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-best-practicesCybersecurity Best Practices",sv:40500,kd:67,wk45:12,wk46:13,wk47:11,wk48:11,wk49:10,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,18,7,10,12,4,6,6,6,8,9,9,8,10,13,12,13,11,11,10],cat:"Cyber Security"},
+  {kw:"Mlsecops",url:"https://www.fortinet.com/resources/cyberglossary/what-is-mlsecopsMLOps",sv:100,kd:9,wk45:2,wk46:6,wk47:1,wk48:1,wk49:1,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,15,10,2,6,1,1,1],cat:"SecOps"},
+  {kw:"Quantum Cryptanalysis",url:"https://www.fortinet.com/resources/cyberglossary/quantum-cryptanalysisQuantum Cryptanalysis",sv:20,kd:30,wk45:10,wk46:6,wk47:8,wk48:11,wk49:101,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,3,4,4,4,4,4,1,1,4,7,13,4,13,7,10,6,8,11,101],cat:"Quantum Security"},
+  {kw:"Cybersecurity Risks",url:"https://www.fortinet.com/resources/cyberglossary/cybersecurity-riskCybersecurity Risks",sv:590,kd:54,wk45:4,wk46:2,wk47:9,wk48:18,wk49:10,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,18,18,16,19,6,8,5,5,7,7,5,4,2,9,18,10],cat:"Cyber Security"},
+  {kw:"Quantum Cryptography",url:"https://www.fortinet.com/resources/cyberglossary/quantum-cryptographyQuantum Cryptography",sv:18100,kd:70,wk45:13,wk46:22,wk47:12,wk48:10,wk49:12,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,65,42,101,101,13,4,28,9,5,11,13,101,20,20,14,13,22,12,10,12],cat:"Quantum Security"},
+  {kw:"Red Teaming",url:"https://www.fortinet.com/resources/cyberglossary/red-teamingred teaming",sv:6600,kd:60,wk45:10,wk46:12,wk47:5,wk48:7,wk49:8,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,19,17,24,16,16,17,12,10,12,21,5,4,10,12,5,7,8],cat:"SecOps"},
+  {kw:"Prompt Injection Attack",url:"https://www.fortinet.com/resources/cyberglossary/prompt-injectionPrompt Injection Attack",sv:1000,kd:75,wk45:19,wk46:20,wk47:23,wk48:16,wk49:1,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,17,24,15,18,17,17,25,3,3,13,14,8,19,20,23,16,1],cat:"Data Security"},
+  {kw:"AI Risk Management",url:"https://www.fortinet.com/resources/cyberglossary/ai-risk-managementai risk management",sv:2800,kd:59,wk45:101,wk46:101,wk47:101,wk48:101,wk49:35,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,35],cat:"Cyber Threats"},
+  {kw:"SASE Firewall",url:"https://www.fortinet.com/resources/cyberglossary/saseSASE Firewall",sv:40,kd:65,wk45:4,wk46:1,wk47:1,wk48:1,wk49:1,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,15,1,1,2,2,1,1,1,6,1,1,4,1,1,1,1],cat:"SASE"},
+  {kw:"Agentic AI",url:"https://www.fortinet.com/resources/cyberglossary/agentic-ai-securityAgentic AI",sv:94000,kd:68,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,4,101,101,101,101,101,101,101,101,101],cat:"AI Security"},
+  {kw:"Generative AI Security",url:"https://www.fortinet.com/resources/cyberglossary/generative-ai-securityGenerative AI Security",sv:600,kd:16,wk45:13,wk46:13,wk47:11,wk48:14,wk49:17,aio:true,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,36,101,29,31,9,13,13,11,14,17],cat:"AI Security"},
+  {kw:"MCP security",url:"https://www.fortinet.com/resources/cyberglossary/mcp-securityMCP security",sv:900,kd:30,wk45:10,wk46:12,wk47:9,wk48:11,wk49:10,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,18,12,13,10,12,9,11,10],cat:"AI Security"},
+  {kw:"AI agent security",url:"https://www.fortinet.com/resources/cyberglossary/ai-agent-securityAI agent security",sv:1100,kd:21,wk45:17,wk46:20,wk47:19,wk48:14,wk49:18,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,24,16,17,20,19,14,18],cat:"AI Security"},
+  {kw:"industrial cybersecurity",url:"https://www.fortinet.com/resources/cyberglossary/industrial-cybersecurityindustrial cybersecurity",sv:1700,kd:47,wk45:15,wk46:16,wk47:16,wk48:17,wk49:14,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,11,15,16,16,17,14],cat:"OT Security"},
+  {kw:"Cloud security compliance",url:"https://www.fortinet.com/resources/cyberglossary/cloud-security-complianceCloud security compliance",sv:700,kd:15,wk45:7,wk46:7,wk47:8,wk48:9,wk49:12,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,7,7,8,9,12],cat:"Cloud Security"},
+  {kw:"AI Observability",url:"https://www.fortinet.com/resources/cyberglossary/ai-observabilityAI Observability",sv:1800,kd:38,wk45:34,wk46:24,wk47:36,wk48:35,wk49:26,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,34,24,36,35,26],cat:"AI Security"},
+  {kw:"Nist ai risk management framework",url:"https://www.fortinet.com/resources/cyberglossary/nist-ai-risk-management-frameworkNist ai risk management framework",sv:4100,kd:62,wk45:101,wk46:24,wk47:17,wk48:56,wk49:60,aio:false,trend:[101,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,101,24,17,56,60],cat:"AI Security"},
+  {kw:"AI SPM",url:"https://www.fortinet.com/resources/cyberglossary/ai-security-posture-managementAI SPM",sv:350,kd:0,wk45:62,wk46:18,wk47:20,wk48:27,wk49:40,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,63,62,18,20,27,40],cat:"AI Security"},
+  {kw:"harvest now decrypt later",url:"https://www.fortinet.com/resources/cyberglossary/harvest-now-decrypt-later-hndlharvest now decrypt later",sv:320,kd:87,wk45:null,wk46:18,wk47:101,wk48:101,wk49:16,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,18,101,101,16],cat:"Quantum Security"},
+  {kw:"LLM Security",url:"https://www.fortinet.com/resources/cyberglossary/llm-securityLLM Security",sv:1600,kd:61,wk45:null,wk46:null,wk47:101,wk48:101,wk49:29,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,29],cat:"AI Security"},
 ]
 const ART_KW_DATA:OKKw[]=[
-  {kw:"Kinsing And Dark Iot Botnet",url:"https://www.fortinet.com/resources/articles/kinsing-dark-iot-botnetKinsing And Dark Iot Botnet",sv:0,kd:18,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Sysrv - Hello",url:"https://www.fortinet.com/resources/articles/sysrv-helloSysrv - Hello",sv:0,kd:6,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Carbine Cryptojacking CampAIgn",url:"https://www.fortinet.com/resources/articles/carbine-loader-cryptojackingCarbine Cryptojacking CampAIgn",sv:10,kd:16,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,10,7,8,1,2,2,1,1,1,1,1,1,1,1,1]},
-  {kw:"Androxgh0St – The Python Malware Exploiting Your Aws Keys",url:"https://www.fortinet.com/resources/articles/androxgh0st-the-python-malware-exploiting-your-aws-keysAndroxgh0St \u2013 The Python Malware Exploiting Your Aws Keys",sv:0,kd:4,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Cybersecurity Incident Management",url:"https://www.fortinet.com/resources/articles/cybersecurity-incident-managementCybersecurity Incident Management",sv:20,kd:44,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Dlp Security Checklist",url:"https://www.fortinet.com/resources/articles/dlp-security-checklistDlp Security Checklist",sv:0,kd:16,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1]},
-  {kw:"New Data Breach Rules For Nonbanking Financial Institutions",url:"https://www.fortinet.com/resources/articles/new-data-breach-rules-for-nonbanking-financial-institutionsNew Data Breach Rules For Nonbanking Financial Institutions",sv:0,kd:7,wk44:1,wk45:1,wk46:1,wk47:2,wk48:1,aio:false,trend:[null,null,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,2,2,2,2,2,2,2,1,2,2,2,2,2,1,1,1,1,2,1]},
-  {kw:"Penalties For Hipaa Violations And Noncompliance",url:"https://www.fortinet.com/resources/articles/penalties-for-hipaa-violations-and-noncompliancePenalties For Hipaa Violations And Noncompliance",sv:0,kd:56,wk44:3,wk45:3,wk46:3,wk47:3,wk48:3,aio:false,trend:[null,null,4,5,5,4,4,4,4,5,4,5,5,5,4,5,4,4,4,4,4,4,4,4,4,4,3,1,3,3,3,3,3,3,4,3,4,4,20,4,4,3,3,3,3,3,3,3]},
-  {kw:"Changes To Iso 27001 2022",url:"https://www.fortinet.com/resources/articles/changes-to-iso-27001-2022Changes To Iso 27001 2022",sv:0,kd:34,wk44:6,wk45:5,wk46:5,wk47:6,wk48:10,aio:false,trend:[null,null,1,1,6,1,1,6,1,1,1,6,1,9,1,5,9,7,1,6,1,1,8,7,5,5,5,1,1,6,6,6,8,7,7,3,3,5,4,40,6,5,4,6,5,5,6,10]},
-  {kw:"How To Conduct A Hipaa Compliance Audit",url:"https://www.fortinet.com/resources/articles/how-to-conduct-a-hipaa-compliance-auditHow To Conduct A Hipaa Compliance Audit",sv:0,kd:25,wk44:2,wk45:2,wk46:1,wk47:2,wk48:2,aio:false,trend:[null,null,3,3,3,3,3,3,2,2,2,3,3,2,2,3,3,2,2,2,1,1,3,1,2,2,2,1,2,2,2,2,2,3,3,3,2,2,6,2,2,2,2,2,2,1,2,2]},
-  {kw:"How To Implement A Dlp Strategy",url:"https://www.fortinet.com/resources/articles/how-to-implement-a-dlp-strategyHow To Implement A Dlp Strategy",sv:0,kd:26,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[null,null,2,2,2,2,1,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]},
-  {kw:"Addressing Bias Insider Risk Monitoring",url:"https://www.fortinet.com/resources/articles/addressing-bias-insider-risk-monitoringAddressing Bias Insider Risk Monitoring",sv:0,kd:16,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Hipaa Compliant Telehealth Platforms",url:"https://www.fortinet.com/resources/articles/hipaa-compliant-telehealth-platformsHipaa Compliant Telehealth Platforms",sv:720,kd:36,wk44:2,wk45:3,wk46:3,wk47:2,wk48:3,aio:false,trend:[null,null,1,1,1,1,1,2,1,2,2,2,3,2,2,2,1,2,2,1,2,2,2,1,2,2,1,2,1,1,2,1,2,2,2,2,2,1,2,2,2,2,1,2,3,3,2,3]},
-  {kw:"Hipaa Compliant Video Conferencing",url:"https://www.fortinet.com/resources/articles/hipaa-compliant-video-conferencing-platformsHipaa Compliant Video Conferencing",sv:590,kd:36,wk44:1,wk45:2,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,2,3,3,2,2,2,1,1,2,1,1,2,2,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,2,2,1,1,1,2,1,1,1]},
-  {kw:"Aws Hipaa Compliance",url:"https://www.fortinet.com/resources/articles/is-aws-hipaa-compliantAws Hipaa Compliance",sv:480,kd:40,wk44:8,wk45:9,wk46:12,wk47:8,wk48:15,aio:true,trend:[null,null,15,14,9,10,10,9,8,7,9,8,9,6,6,6,7,7,5,7,9,10,10,9,9,9,8,6,8,9,10,9,2,2,2,1,10,9,10,9,9,8,8,8,9,12,8,15]},
-  {kw:"Is Dropbox Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-dropbox-hipaa-compliantIs Dropbox Hipaa Compliant",sv:590,kd:20,wk44:5,wk45:6,wk46:7,wk47:7,wk48:6,aio:true,trend:[null,null,9,6,8,9,8,6,1,4,4,6,6,9,9,8,7,7,7,7,8,8,8,8,9,8,8,8,7,8,7,7,9,9,8,10,8,7,8,6,6,6,6,5,6,7,7,6]},
-  {kw:"Is Whatsapp Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-whatsapp-hipaa-compliantIs Whatsapp Hipaa Compliant",sv:480,kd:11,wk44:6,wk45:4,wk46:5,wk47:3,wk48:5,aio:true,trend:[null,null,1,1,4,6,3,4,5,5,3,1,5,4,4,2,2,5,4,5,5,4,3,3,4,4,4,2,4,3,5,4,2,2,4,3,3,5,4,6,6,5,5,6,4,5,3,5]},
-  {kw:"Key Benefits Of Effective Endpoint Dlp",url:"https://www.fortinet.com/resources/articles/key-benefits-of-effective-endpoint-dlpKey Benefits Of Effective Endpoint Dlp",sv:0,kd:22,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,3,4,3,1,1,2,1,1,1,1,1,1,1,1,1]},
-  {kw:"Strategies To Defend AgAInst Insider Threats",url:"https://www.fortinet.com/resources/articles/strategies-to-defend-against-insider-threatsStrategies To Defend AgAInst Insider Threats",sv:0,kd:23,wk44:2,wk45:2,wk46:2,wk47:2,wk48:2,aio:false,trend:[null,null,2,2,2,2,2,2,2,1,1,2,1,2,1,1,2,2,2,1,1,1,2,2,1,2,2,5,2,2,2,2,4,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2]},
-  {kw:"How Do I Achieve Cyber Security Compliance",url:"https://www.fortinet.com/resources/articles/how-do-i-achieve-cyber-security-complianceHow Do I Achieve Cyber Security Compliance",sv:0,kd:27,wk44:2,wk45:1,wk46:7,wk47:1,wk48:1,aio:true,trend:[null,null,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,2,2,2,2,2,1,2,1,7,1,1]},
-  {kw:"Is Microsoft Teams Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-microsoft-teams-hipaa-compliantIs Microsoft Teams Hipaa Compliant",sv:480,kd:15,wk44:6,wk45:4,wk46:5,wk47:7,wk48:5,aio:true,trend:[null,null,7,8,5,7,7,1,1,1,1,1,1,5,4,1,2,1,1,2,3,9,7,8,8,8,8,1,7,9,9,7,5,5,6,5,7,7,3,7,7,4,4,6,4,5,7,5]},
-  {kw:"Common Hipaa Violations",url:"https://www.fortinet.com/resources/articles/common-hipaa-violationsCommon Hipaa Violations",sv:170,kd:22,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,10,9,5,8,7,1,1,3,1,6,1,2,1,2,3,1,1,1,1,1,1,2,4,1,2,2,2,3,2,2,3,3,3,3,1,1,1,1,1,1,2,1,1,1,1,1]},
-  {kw:"Cloud Identity Attacks Are GAIning Traction",url:"https://www.fortinet.com/resources/articles/cloud-identity-attacks-are-gaining-tractionCloud Identity Attacks Are GAIning Traction",sv:0,kd:22,wk44:1,wk45:1,wk46:1,wk47:1,wk48:4,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4]},
-  {kw:"Is GmAIl Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-gmail-hipaa-compliantIs GmAIl Hipaa Compliant",sv:720,kd:19,wk44:4,wk45:3,wk46:4,wk47:1,wk48:3,aio:false,trend:[null,null,6,5,3,5,1,6,5,5,4,6,1,2,4,2,2,2,2,3,4,5,2,3,5,4,4,2,3,4,6,5,4,3,4,4,4,5,6,4,4,3,3,4,3,4,1,3]},
-  {kw:"Is Google Voice Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-voice-hipaa-compliantIs Google Voice Hipaa Compliant",sv:590,kd:14,wk44:6,wk45:6,wk46:6,wk47:6,wk48:6,aio:false,trend:[null,null,1,6,7,5,5,8,1,6,4,3,2,4,6,4,4,5,5,5,8,6,6,5,7,6,7,4,7,7,7,7,7,8,7,6,6,7,8,7,7,7,6,6,6,6,6,6]},
-  {kw:"Is Slack Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-slack-hipaa-compliantIs Slack Hipaa Compliant",sv:320,kd:23,wk44:1,wk45:2,wk46:3,wk47:1,wk48:1,aio:false,trend:[null,null,10,8,13,7,11,11,12,2,2,5,4,3,5,5,5,6,5,5,2,5,4,5,4,3,2,5,4,3,6,3,6,6,8,6,7,3,2,2,2,2,2,1,2,3,1,1]},
-  {kw:"Groundhog Botnet",url:"https://www.fortinet.com/resources/articles/groundhog-botnetGroundhog Botnet",sv:0,kd:14,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Detecting AI Resource Hijacking With Composite Alerts",url:"https://www.fortinet.com/resources/articles/detecting-ai-resource-hijacking-with-composite-alertsDetecting AI Resource Hijacking With Composite Alerts",sv:0,kd:7,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,101,101,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Is Docusign Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-docusign-hipaa-compliantIs Docusign Hipaa Compliant",sv:480,kd:35,wk44:1,wk45:4,wk46:1,wk47:1,wk48:5,aio:false,trend:[null,null,4,3,1,4,3,1,1,1,1,1,1,3,1,1,1,1,1,2,4,4,3,5,5,5,6,1,5,4,1,1,5,3,6,4,1,2,3,1,1,3,3,1,4,1,1,5]},
-  {kw:"Is Efax Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-efax-hipaa-compliantIs Efax Hipaa Compliant",sv:140,kd:25,wk44:1,wk45:1,wk46:1,wk47:4,wk48:1,aio:false,trend:[null,null,4,7,4,5,4,3,3,3,1,1,1,1,1,3,2,2,2,5,4,3,3,5,6,5,5,3,1,1,5,3,7,9,7,7,4,4,6,6,6,6,1,1,1,1,4,1]},
-  {kw:"Is Facetime Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-facetime-hipaa-compliantIs Facetime Hipaa Compliant",sv:320,kd:11,wk44:1,wk45:2,wk46:3,wk47:4,wk48:3,aio:true,trend:[null,null,1,3,1,1,2,2,1,1,1,1,1,2,2,1,1,1,1,1,4,3,1,3,2,2,3,1,3,1,1,1,7,7,8,7,1,1,1,1,1,4,2,1,2,3,4,3]},
-  {kw:"Implementing cnapp",url:"https://www.fortinet.com/resources/articles/how-to-implement-cnappImplementing cnapp",sv:0,kd:9,wk44:5,wk45:1,wk46:1,wk47:2,wk48:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,2,2,2,1,2,2,2,3,1,2,1,2,1,1,1,1,1,1,1,1,1,1,1,14,12,12,3,1,14,5,5,1,1,2,1]},
-  {kw:"defense against zero day attackshow to prevent bot attacks",url:"https://www.fortinet.com/resources/articles/defending-against-zero-day-and-bot-attacksdefense against zero day attackshow to prevent bot attacks",sv:0,kd:16,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"How FortiWeb WAF Transformed E-Commerce Security and Performance",url:"https://www.fortinet.com/resources/articles/fortiweb-waf-transformed-ecommerce-securityHow FortiWeb WAF Transformed E-Commerce Security and Performance",sv:0,kd:0,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"SecOps use cases to reduce MTTR",url:"https://www.fortinet.com/resources/articles/reduce-mttr-secops-use-casesSecOps use cases to reduce MTTR",sv:0,kd:10,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Crypto-Agility For Quantum Readiness",url:"https://www.fortinet.com/resources/articles/crypto-agility-quantum-readinessCrypto-Agility For Quantum Readiness",sv:0,kd:16,wk44:4,wk45:4,wk46:4,wk47:4,wk48:2,aio:true,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,6,5,6,1,5,1,4,4,4,4,2]},
-  {kw:"Automated ransomware response playbook",url:"https://www.fortinet.com/resources/articles/automated-ransomware-responseAutomated ransomware response playbook",sv:0,kd:11,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,1,1]},
-  {kw:"Redis Rush",url:"https://www.fortinet.com/resources/articles/redis-rushRedis Rush",sv:0,kd:0,wk44:2,wk45:2,wk46:2,wk47:1,wk48:4,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,5,5,5,2,2,1,2,2,2,2,2,2,2,1,4]},
-  {kw:"Keksec &Tsunami-Ryuk",url:"https://www.fortinet.com/resources/articles/keksec-tsunami-ryukKeksec &Tsunami-Ryuk",sv:0,kd:3,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1]},
-  {kw:"Watchdog Smuggles Malware",url:"https://www.fortinet.com/resources/articles/watchdog-smuggles-malwareWatchdog Smuggles Malware",sv:0,kd:3,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
-  {kw:"Is Google Meet Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-meet-hipaa-compliantIs Google Meet Hipaa Compliant",sv:880,kd:1,wk44:2,wk45:2,wk46:2,wk47:3,wk48:2,aio:false,trend:[null,null,1,1,2,4,2,2,1,1,1,2,2,2,3,1,1,2,2,1,1,1,3,2,2,2,3,1,3,4,3,4,2,2,2,2,3,2,2,3,3,3,3,2,2,2,3,2]},
-  {kw:"Hipaa Compliant Cloud Storage Providers",url:"https://www.fortinet.com/resources/articles/hipaa-compliant-cloud-storage-providersHipaa Compliant Cloud Storage Providers",sv:10,kd:44,wk44:7,wk45:8,wk46:1,wk47:2,wk48:4,aio:false,trend:[null,null,2,2,2,1,5,1,1,1,1,6,4,5,3,3,3,3,4,4,4,4,6,101,101,8,8,3,8,6,6,5,6,4,5,5,7,9,8,8,8,3,2,7,8,1,2,4]},
-  {kw:"Is Zoom Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-zoom-hipaa-compliantIs Zoom Hipaa Compliant",sv:1300,kd:21,wk44:5,wk45:5,wk46:5,wk47:6,wk48:5,aio:false,trend:[null,null,1,3,4,1,3,7,1,3,3,6,5,7,4,2,4,3,2,3,6,4,3,3,3,4,3,2,6,5,5,6,5,5,6,5,6,6,6,6,6,5,5,5,5,5,6,5]},
-  {kw:"Is Google Docs Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-docs-hipaa-compliantIs Google Docs Hipaa Compliant",sv:210,kd:4,wk44:5,wk45:7,wk46:7,wk47:10,wk48:8,aio:false,trend:[null,null,6,6,4,6,1,1,1,1,1,1,1,1,1,1,1,7,5,6,7,4,4,101,4,4,4,1,4,6,6,8,5,5,6,7,6,6,6,1,1,7,7,5,7,7,10,8]},
-  {kw:"what is q-day",url:"https://www.fortinet.com/resources/articles/what-is-q-daywhat is q-day",sv:40,kd:27,wk44:3,wk45:4,wk46:1,wk47:1,wk48:7,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,7,1,2,3,4,7,6,2,4,3,2,3,3,3,3,3,1,3,3,1,3,3,3,8,3,5,1,2,7,1,8,2,3,4,1,1,7]},
-  {kw:"Securing containers and kubernetes",url:"https://www.fortinet.com/resources/articles/secure-containers-kubernetes-multi-cloudSecuring containers and kubernetes",sv:0,kd:27,wk44:20,wk45:6,wk46:24,wk47:101,wk48:6,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,81,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,28,26,39,44,27,24,21,20,6,24,101,6]},
-  {kw:"quantum risk assessment",url:"https://www.fortinet.com/resources/articles/quantum-risk-assessmentquantum risk assessment",sv:20,kd:22,wk44:3,wk45:3,wk46:3,wk47:2,wk48:6,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,1,1,1,4,13,1,1,1,1,1,4,4,101,2,1,1,1,1,1,4,4,3,3,3,1,2,2,1,20,2,2,3,3,3,3,2,6]},
-  {kw:"S3 Targeting",url:"https://www.fortinet.com/resources/articles/trends-in-s3-targetingS3 Targeting",sv:0,kd:13,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,2,1,1,2,2,1,1,1,1,1,1,1,2,2,1,1,2,2,2,2,1,2,1,2,2,1,2,2,1,1,1,20,1,1,1,1,1,1,1,1]},
-  {kw:"leading ai security companies",url:"https://www.fortinet.com/resources/articles/leading-ai-security-companiesleading ai security companies",sv:0,kd:22,wk44:10,wk45:6,wk46:7,wk47:6,wk48:101,aio:true,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,4,7,8,101,101,101,101,5,5,4,3,5,6,8,7,7,8,7,7,7,7,1,8,10,3,6,10,6,7,6,101]},
-  {kw:"Cloud Security Solutions",url:"https://www.fortinet.com/resources/articles/top-cloud-security-solutionsCloud Security Solutions",sv:5400,kd:53,wk44:13,wk45:15,wk46:19,wk47:10,wk48:9,aio:true,trend:[22,83,55,23,32,38,38,27,23,41,17,16,13,1,10,13,8,18,15,12,12,7,10,6,4,4,5,13,10,8,9,8,7,10,17,12,13,13,13,25,25,19,101,13,15,19,10,9]},
-  {kw:"Dlp Software Solution Considerations",url:"https://www.fortinet.com/resources/articles/dlp-software-solution-considerationsDlp Software Solution Considerations",sv:0,kd:22,wk44:1,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,3,1,1,1,1,1]},
-  {kw:"Hipaa Compliance Checklist",url:"https://www.fortinet.com/resources/articles/hipaa-compliance-checklistHipaa Compliance Checklist",sv:1300,kd:28,wk44:2,wk45:2,wk46:3,wk47:2,wk48:3,aio:false,trend:[null,null,6,5,4,1,1,1,1,2,1,2,3,2,2,1,1,2,2,2,2,2,2,2,2,2,4,1,2,2,2,2,3,3,3,3,2,2,2,2,2,2,3,2,2,3,2,3]},
-  {kw:"Is Google Drive Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-drive-hipaa-compliantIs Google Drive Hipaa Compliant",sv:590,kd:30,wk44:1,wk45:1,wk46:1,wk47:2,wk48:2,aio:false,trend:[null,null,8,8,2,1,1,6,7,1,1,9,3,2,6,1,2,1,3,3,5,4,2,6,7,7,7,1,5,8,6,2,8,8,8,8,2,1,2,2,2,1,2,1,1,1,2,2]},
-  {kw:"Credential Compromise Attacks",url:"https://www.fortinet.com/resources/articles/credential-compromise-attacksCredential Compromise Attacks",sv:0,kd:37,wk44:3,wk45:2,wk46:3,wk47:2,wk48:3,aio:false,trend:[null,null,1,1,1,2,2,1,3,2,2,3,2,1,2,2,1,2,2,2,2,2,2,2,4,2,2,3,2,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,3,2,3]},
-  {kw:"XZ Utils Vulnerability",url:"https://www.fortinet.com/resources/articles/xz-utils-vulnerabilityXZ Utils Vulnerability",sv:50,kd:47,wk44:12,wk45:16,wk46:7,wk47:14,wk48:17,aio:false,trend:[null,null,20,15,14,14,14,14,101,7,11,11,11,11,9,14,10,11,16,12,12,12,13,13,13,13,13,14,10,11,14,11,3,3,1,1,12,12,16,14,14,14,15,12,16,7,14,17]},
-  {kw:"How To Become Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/how-to-become-hipaa-compliantHow To Become Hipaa Compliant",sv:320,kd:43,wk44:3,wk45:1,wk46:1,wk47:1,wk48:1,aio:false,trend:[null,null,1,3,3,4,1,1,1,1,1,1,4,6,5,4,5,5,4,3,4,1,1,1,2,1,1,4,1,1,1,1,3,3,2,2,1,1,1,1,1,1,2,3,1,1,1,1]},
-  {kw:"post-quantum cryptography plan",url:"https://www.fortinet.com/resources/articles/post-quantum-cryptography-preparationpost-quantum cryptography plan",sv:0,kd:48,wk44:7,wk45:8,wk46:8,wk47:7,wk48:11,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,1,2,2,3,3,2,1,1,2,3,2,3,3,2,2,3,1,3,1,3,3,1,1,2,1,12,8,6,7,44,7,42,7,8,8,7,11]},
-  {kw:"Cloud Security Providers",url:"https://www.fortinet.com/resources/articles/best-cloud-security-providersCloud Security Providers",sv:590,kd:30,wk44:4,wk45:7,wk46:9,wk47:5,wk48:6,aio:false,trend:[4,6,7,8,9,8,9,6,7,2,2,8,10,9,8,8,9,8,10,7,8,4,4,2,3,3,3,8,8,8,4,8,11,11,12,11,10,7,6,1,1,7,3,4,7,9,5,6]},
-  {kw:"Steps To Building Effective Insider Risk Management Program",url:"https://www.fortinet.com/resources/articles/steps-to-building-effective-insider-risk-management-programSteps To Building Effective Insider Risk Management Program",sv:0,kd:20,wk44:23,wk45:25,wk46:9,wk47:16,wk48:7,aio:false,trend:[null,null,1,1,1,2,1,1,3,1,1,2,4,1,2,17,5,4,23,23,23,21,19,101,101,17,20,5,19,21,25,30,28,5,18,15,30,38,62,30,28,29,30,23,25,9,16,7]},
-  {kw:"It Security And Segregation Of Duties",url:"https://www.fortinet.com/resources/cyberglossary/aaa-securityIt Security And Segregation Of Duties",sv:0,kd:24,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
-  {kw:"Hipaa Compliance And Privacy For Employers",url:"https://www.fortinet.com/resources/articles/hipaa-compliance-and-privacy-for-employersHipaa Compliance And Privacy For Employers",sv:0,kd:9,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[null,null,101,101,4,4,3,4,4,4,3,5,4,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
-  {kw:"Taking Teamtnt Docker Images Offline",url:"https://www.fortinet.com/resources/articles/navigating-the-paradox-of-insidersTaking Teamtnt Docker Images Offline",sv:0,kd:20,wk44:1,wk45:101,wk46:1,wk47:1,wk48:101,aio:true,trend:[null,null,101,101,101,101,101,101,101,101,101,1,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,101,1,1,101]},
-  {kw:"sase implementation",url:"https://www.fortinet.com/resources/articles/sase-for-hybrid-workforcessase implementation",sv:320,kd:49,wk44:1,wk45:1,wk46:1,wk47:1,wk48:44,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,37,19,8,8,11,26,1,1,1,1,44]},
-  {kw:"SASE Vendors",url:"https://www.fortinet.com/resources/articles/steps-to-evaluate-sase-vendorsSASE Vendors",sv:880,kd:23,wk44:101,wk45:101,wk46:7,wk47:4,wk48:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,61,89,101,101,101,7,4,1]},
-  {kw:"SASE Solutions",url:"https://www.fortinet.com/resources/articles/how-sase-secures-remote-branch-usersSASE Solutions",sv:1900,kd:66,wk44:1,wk45:101,wk46:1,wk47:1,wk48:7,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,65,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,101,1,1,7]},
-  {kw:"SASE vpn",url:"https://www.fortinet.com/resources/articles/sase-replaces-vpnsSASE vpn",sv:390,kd:55,wk44:4,wk45:1,wk46:1,wk47:1,wk48:8,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,8,9,6,18,18,3,3,3,23,1,8,4,7,4,4,8,4,4,4,4,7,3,7,5,8,2,2,2,1,1,6,7,4,1,1,1,8]},
-  {kw:"securing aws workloads /aws protection",url:"https://www.fortinet.com/resources/articles/protect-aws-workloadssecuring aws workloads /aws protection",sv:10,kd:16,wk44:5,wk45:6,wk46:15,wk47:6,wk48:11,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,3,3,4,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,5,6,15,6,11]},
-  {kw:"secops automation",url:"https://www.fortinet.com/resources/articles/deploying-secops-automationsecops automation",sv:110,kd:10,wk44:27,wk45:27,wk46:27,wk47:27,wk48:11,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,9,22,25,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,30,16,16,38,28,30,30,27,27,27,27,11]},
-  {kw:"Automating security operations",url:"https://www.fortinet.com/resources/articles/automate-security-operations-with-soarAutomating security operations",sv:0,kd:11,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
-  {kw:"Docker Images",url:"https://www.fortinet.com/resources/articles/teamtnt-docker-imagesDocker Images",sv:4400,kd:66,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
-  {kw:"Grafana",url:"https://www.fortinet.com/resources/articles/aws-credential-compromises-tied-to-grafana-ssrf-attacksGrafana",sv:33100,kd:97,wk44:101,wk45:101,wk46:101,wk47:101,wk48:101,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
-  {kw:"Find Big Cyber Threats With Small Signals",url:"https://www.fortinet.com/resources/articles/big-threats-small-signalsFind Big Cyber Threats With Small Signals",sv:0,kd:54,wk44:1,wk45:1,wk46:2,wk47:1,wk48:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,101,1,1,1,1,1,1,1,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,1,2,1,1]},
-  {kw:"siem tools",url:"https://www.fortinet.com/resources/articles/siem-toolssiem tools",sv:5400,kd:48,wk44:101,wk45:10,wk46:19,wk47:10,wk48:22,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,10,19,10,22]},
-  {kw:"SASE Vendors",url:"https://www.fortinet.com/resources/articles/top-sase-vendorsSASE Vendors",sv:0,kd:0,wk44:5,wk45:4,wk46:7,wk47:4,wk48:7,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,5,4,7,4,7]},
-  {kw:"ot security vendors",url:"https://www.fortinet.com/resources/articles/ot-security-vendorsot security vendors",sv:250,kd:9,wk44:4,wk45:4,wk46:2,wk47:6,wk48:6,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,4,4,2,6,6]},
+  {kw:"Kinsing And Dark Iot Botnet",url:"https://www.fortinet.com/resources/articles/kinsing-dark-iot-botnetKinsing And Dark Iot Botnet",sv:0,kd:18,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Sysrv - Hello",url:"https://www.fortinet.com/resources/articles/sysrv-helloSysrv - Hello",sv:0,kd:6,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Carbine Cryptojacking CampAIgn",url:"https://www.fortinet.com/resources/articles/carbine-loader-cryptojackingCarbine Cryptojacking CampAIgn",sv:10,kd:16,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,7,10,7,8,1,2,2,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Androxgh0St – The Python Malware Exploiting Your Aws Keys",url:"https://www.fortinet.com/resources/articles/androxgh0st-the-python-malware-exploiting-your-aws-keysAndroxgh0St – The Python Malware Exploiting Your Aws Keys",sv:0,kd:4,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Cybersecurity Incident Management",url:"https://www.fortinet.com/resources/articles/cybersecurity-incident-managementCybersecurity Incident Management",sv:20,kd:44,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Dlp Security Checklist",url:"https://www.fortinet.com/resources/articles/dlp-security-checklistDlp Security Checklist",sv:0,kd:16,wk45:1,wk46:1,wk47:1,wk48:1,wk49:2,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,2]},
+  {kw:"New Data Breach Rules For Nonbanking Financial Institutions",url:"https://www.fortinet.com/resources/articles/new-data-breach-rules-for-nonbanking-financial-institutionsNew Data Breach Rules For Nonbanking Financial Institutions",sv:0,kd:7,wk45:1,wk46:1,wk47:2,wk48:1,wk49:2,aio:false,trend:[null,null,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,2,2,2,2,2,2,2,1,2,2,2,2,2,1,1,1,1,2,1,2]},
+  {kw:"Penalties For Hipaa Violations And Noncompliance",url:"https://www.fortinet.com/resources/articles/penalties-for-hipaa-violations-and-noncompliancePenalties For Hipaa Violations And Noncompliance",sv:0,kd:56,wk45:3,wk46:3,wk47:3,wk48:3,wk49:3,aio:false,trend:[null,null,4,5,5,4,4,4,4,5,4,5,5,5,4,5,4,4,4,4,4,4,4,4,4,4,3,1,3,3,3,3,3,3,4,3,4,4,20,4,4,3,3,3,3,3,3,3,3]},
+  {kw:"Changes To Iso 27001 2022",url:"https://www.fortinet.com/resources/articles/changes-to-iso-27001-2022Changes To Iso 27001 2022",sv:0,kd:34,wk45:5,wk46:5,wk47:6,wk48:10,wk49:101,aio:false,trend:[null,null,1,1,6,1,1,6,1,1,1,6,1,9,1,5,9,7,1,6,1,1,8,7,5,5,5,1,1,6,6,6,8,7,7,3,3,5,4,40,6,5,4,6,5,5,6,10,101]},
+  {kw:"How To Conduct A Hipaa Compliance Audit",url:"https://www.fortinet.com/resources/articles/how-to-conduct-a-hipaa-compliance-auditHow To Conduct A Hipaa Compliance Audit",sv:0,kd:25,wk45:2,wk46:1,wk47:2,wk48:2,wk49:2,aio:false,trend:[null,null,3,3,3,3,3,3,2,2,2,3,3,2,2,3,3,2,2,2,1,1,3,1,2,2,2,1,2,2,2,2,2,3,3,3,2,2,6,2,2,2,2,2,2,1,2,2,2]},
+  {kw:"How To Implement A Dlp Strategy",url:"https://www.fortinet.com/resources/articles/how-to-implement-a-dlp-strategyHow To Implement A Dlp Strategy",sv:0,kd:26,wk45:2,wk46:2,wk47:2,wk48:2,wk49:1,aio:false,trend:[null,null,2,2,2,2,1,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1]},
+  {kw:"Addressing Bias Insider Risk Monitoring",url:"https://www.fortinet.com/resources/articles/addressing-bias-insider-risk-monitoringAddressing Bias Insider Risk Monitoring",sv:0,kd:16,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Hipaa Compliant Telehealth Platforms",url:"https://www.fortinet.com/resources/articles/hipaa-compliant-telehealth-platformsHipaa Compliant Telehealth Platforms",sv:720,kd:36,wk45:3,wk46:3,wk47:2,wk48:3,wk49:4,aio:false,trend:[null,null,1,1,1,1,1,2,1,2,2,2,3,2,2,2,1,2,2,1,2,2,2,1,2,2,1,2,1,1,2,1,2,2,2,2,2,1,2,2,2,2,1,2,3,3,2,3,4]},
+  {kw:"Hipaa Compliant Video Conferencing",url:"https://www.fortinet.com/resources/articles/hipaa-compliant-video-conferencing-platformsHipaa Compliant Video Conferencing",sv:590,kd:36,wk45:2,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,2,3,3,2,2,2,1,1,2,1,1,2,2,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,2,2,1,1,1,2,1,1,1,1]},
+  {kw:"Aws Hipaa Compliance",url:"https://www.fortinet.com/resources/articles/is-aws-hipaa-compliantAws Hipaa Compliance",sv:480,kd:40,wk45:9,wk46:12,wk47:8,wk48:15,wk49:11,aio:true,trend:[null,null,15,14,9,10,10,9,8,7,9,8,9,6,6,6,7,7,5,7,9,10,10,9,9,9,8,6,8,9,10,9,2,2,2,1,10,9,10,9,9,8,8,8,9,12,8,15,11]},
+  {kw:"Is Dropbox Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-dropbox-hipaa-compliantIs Dropbox Hipaa Compliant",sv:590,kd:20,wk45:6,wk46:7,wk47:7,wk48:6,wk49:1,aio:true,trend:[null,null,9,6,8,9,8,6,1,4,4,6,6,9,9,8,7,7,7,7,8,8,8,8,9,8,8,8,7,8,7,7,9,9,8,10,8,7,8,6,6,6,6,5,6,7,7,6,1]},
+  {kw:"Is Whatsapp Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-whatsapp-hipaa-compliantIs Whatsapp Hipaa Compliant",sv:480,kd:11,wk45:4,wk46:5,wk47:3,wk48:5,wk49:1,aio:true,trend:[null,null,1,1,4,6,3,4,5,5,3,1,5,4,4,2,2,5,4,5,5,4,3,3,4,4,4,2,4,3,5,4,2,2,4,3,3,5,4,6,6,5,5,6,4,5,3,5,1]},
+  {kw:"Key Benefits Of Effective Endpoint Dlp",url:"https://www.fortinet.com/resources/articles/key-benefits-of-effective-endpoint-dlpKey Benefits Of Effective Endpoint Dlp",sv:0,kd:22,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,3,4,3,1,1,2,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Strategies To Defend AgAInst Insider Threats",url:"https://www.fortinet.com/resources/articles/strategies-to-defend-against-insider-threatsStrategies To Defend AgAInst Insider Threats",sv:0,kd:23,wk45:2,wk46:2,wk47:2,wk48:2,wk49:101,aio:false,trend:[null,null,2,2,2,2,2,2,2,1,1,2,1,2,1,1,2,2,2,1,1,1,2,2,1,2,2,5,2,2,2,2,4,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,101]},
+  {kw:"How Do I Achieve Cyber Security Compliance",url:"https://www.fortinet.com/resources/articles/how-do-i-achieve-cyber-security-complianceHow Do I Achieve Cyber Security Compliance",sv:0,kd:27,wk45:1,wk46:7,wk47:1,wk48:1,wk49:101,aio:true,trend:[null,null,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,2,2,2,2,2,1,2,1,7,1,1,101]},
+  {kw:"Is Microsoft Teams Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-microsoft-teams-hipaa-compliantIs Microsoft Teams Hipaa Compliant",sv:480,kd:15,wk45:4,wk46:5,wk47:7,wk48:5,wk49:4,aio:true,trend:[null,null,7,8,5,7,7,1,1,1,1,1,1,5,4,1,2,1,1,2,3,9,7,8,8,8,8,1,7,9,9,7,5,5,6,5,7,7,3,7,7,4,4,6,4,5,7,5,4]},
+  {kw:"Common Hipaa Violations",url:"https://www.fortinet.com/resources/articles/common-hipaa-violationsCommon Hipaa Violations",sv:170,kd:22,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,10,9,5,8,7,1,1,3,1,6,1,2,1,2,3,1,1,1,1,1,1,2,4,1,2,2,2,3,2,2,3,3,3,3,1,1,1,1,1,1,2,1,1,1,1,1,1]},
+  {kw:"Cloud Identity Attacks Are GAIning Traction",url:"https://www.fortinet.com/resources/articles/cloud-identity-attacks-are-gaining-tractionCloud Identity Attacks Are GAIning Traction",sv:0,kd:22,wk45:1,wk46:1,wk47:1,wk48:4,wk49:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1]},
+  {kw:"Is GmAIl Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-gmail-hipaa-compliantIs GmAIl Hipaa Compliant",sv:720,kd:19,wk45:3,wk46:4,wk47:1,wk48:3,wk49:6,aio:false,trend:[null,null,6,5,3,5,1,6,5,5,4,6,1,2,4,2,2,2,2,3,4,5,2,3,5,4,4,2,3,4,6,5,4,3,4,4,4,5,6,4,4,3,3,4,3,4,1,3,6]},
+  {kw:"Is Google Voice Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-voice-hipaa-compliantIs Google Voice Hipaa Compliant",sv:590,kd:14,wk45:6,wk46:6,wk47:6,wk48:6,wk49:6,aio:false,trend:[null,null,1,6,7,5,5,8,1,6,4,3,2,4,6,4,4,5,5,5,8,6,6,5,7,6,7,4,7,7,7,7,7,8,7,6,6,7,8,7,7,7,6,6,6,6,6,6,6]},
+  {kw:"Is Slack Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-slack-hipaa-compliantIs Slack Hipaa Compliant",sv:320,kd:23,wk45:2,wk46:3,wk47:1,wk48:1,wk49:3,aio:false,trend:[null,null,10,8,13,7,11,11,12,2,2,5,4,3,5,5,5,6,5,5,2,5,4,5,4,3,2,5,4,3,6,3,6,6,8,6,7,3,2,2,2,2,2,1,2,3,1,1,3]},
+  {kw:"Groundhog Botnet",url:"https://www.fortinet.com/resources/articles/groundhog-botnetGroundhog Botnet",sv:0,kd:14,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Detecting AI Resource Hijacking With Composite Alerts",url:"https://www.fortinet.com/resources/articles/detecting-ai-resource-hijacking-with-composite-alertsDetecting AI Resource Hijacking With Composite Alerts",sv:0,kd:7,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,1,1,101,101,101,101,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Is Docusign Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-docusign-hipaa-compliantIs Docusign Hipaa Compliant",sv:480,kd:35,wk45:4,wk46:1,wk47:1,wk48:5,wk49:3,aio:false,trend:[null,null,4,3,1,4,3,1,1,1,1,1,1,3,1,1,1,1,1,2,4,4,3,5,5,5,6,1,5,4,1,1,5,3,6,4,1,2,3,1,1,3,3,1,4,1,1,5,3]},
+  {kw:"Is Efax Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-efax-hipaa-compliantIs Efax Hipaa Compliant",sv:140,kd:25,wk45:1,wk46:1,wk47:4,wk48:1,wk49:1,aio:false,trend:[null,null,4,7,4,5,4,3,3,3,1,1,1,1,1,3,2,2,2,5,4,3,3,5,6,5,5,3,1,1,5,3,7,9,7,7,4,4,6,6,6,6,1,1,1,1,4,1,1]},
+  {kw:"Is Facetime Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-facetime-hipaa-compliantIs Facetime Hipaa Compliant",sv:320,kd:11,wk45:2,wk46:3,wk47:4,wk48:3,wk49:3,aio:true,trend:[null,null,1,3,1,1,2,2,1,1,1,1,1,2,2,1,1,1,1,1,4,3,1,3,2,2,3,1,3,1,1,1,7,7,8,7,1,1,1,1,1,4,2,1,2,3,4,3,3]},
+  {kw:"Implementing cnapp",url:"https://www.fortinet.com/resources/articles/how-to-implement-cnappImplementing cnapp",sv:0,kd:9,wk45:1,wk46:1,wk47:2,wk48:1,wk49:2,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,2,2,2,1,2,2,2,3,1,2,1,2,1,1,1,1,1,1,1,1,1,1,1,14,12,12,3,1,14,5,5,1,1,2,1,2]},
+  {kw:"defense against zero day attackshow to prevent bot attacks",url:"https://www.fortinet.com/resources/articles/defending-against-zero-day-and-bot-attacksdefense against zero day attackshow to prevent bot attacks",sv:0,kd:16,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"How FortiWeb WAF Transformed E-Commerce Security and Performance",url:"https://www.fortinet.com/resources/articles/fortiweb-waf-transformed-ecommerce-securityHow FortiWeb WAF Transformed E-Commerce Security and Performance",sv:0,kd:0,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"SecOps use cases to reduce MTTR",url:"https://www.fortinet.com/resources/articles/reduce-mttr-secops-use-casesSecOps use cases to reduce MTTR",sv:0,kd:10,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Crypto-Agility For Quantum Readiness",url:"https://www.fortinet.com/resources/articles/crypto-agility-quantum-readinessCrypto-Agility For Quantum Readiness",sv:0,kd:16,wk45:4,wk46:4,wk47:4,wk48:2,wk49:4,aio:true,trend:[null,null,null,null,null,null,null,null,null,null,101,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,6,5,6,1,5,1,4,4,4,4,2,4]},
+  {kw:"Automated ransomware response playbook",url:"https://www.fortinet.com/resources/articles/automated-ransomware-responseAutomated ransomware response playbook",sv:0,kd:11,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,5,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Redis Rush",url:"https://www.fortinet.com/resources/articles/redis-rushRedis Rush",sv:0,kd:0,wk45:2,wk46:2,wk47:1,wk48:4,wk49:5,aio:true,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,5,5,5,2,2,1,2,2,2,2,2,2,2,1,4,5]},
+  {kw:"Keksec &Tsunami-Ryuk",url:"https://www.fortinet.com/resources/articles/keksec-tsunami-ryukKeksec &Tsunami-Ryuk",sv:0,kd:3,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Watchdog Smuggles Malware",url:"https://www.fortinet.com/resources/articles/watchdog-smuggles-malwareWatchdog Smuggles Malware",sv:0,kd:3,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},
+  {kw:"Is Google Meet Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-meet-hipaa-compliantIs Google Meet Hipaa Compliant",sv:880,kd:1,wk45:2,wk46:2,wk47:3,wk48:2,wk49:1,aio:false,trend:[null,null,1,1,2,4,2,2,1,1,1,2,2,2,3,1,1,2,2,1,1,1,3,2,2,2,3,1,3,4,3,4,2,2,2,2,3,2,2,3,3,3,3,2,2,2,3,2,1]},
+  {kw:"Hipaa Compliant Cloud Storage Providers",url:"https://www.fortinet.com/resources/articles/hipaa-compliant-cloud-storage-providersHipaa Compliant Cloud Storage Providers",sv:10,kd:44,wk45:8,wk46:1,wk47:2,wk48:4,wk49:34,aio:false,trend:[null,null,2,2,2,1,5,1,1,1,1,6,4,5,3,3,3,3,4,4,4,4,6,101,101,8,8,3,8,6,6,5,6,4,5,5,7,9,8,8,8,3,2,7,8,1,2,4,34]},
+  {kw:"Is Zoom Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-zoom-hipaa-compliantIs Zoom Hipaa Compliant",sv:1300,kd:21,wk45:5,wk46:5,wk47:6,wk48:5,wk49:1,aio:false,trend:[null,null,1,3,4,1,3,7,1,3,3,6,5,7,4,2,4,3,2,3,6,4,3,3,3,4,3,2,6,5,5,6,5,5,6,5,6,6,6,6,6,5,5,5,5,5,6,5,1]},
+  {kw:"Is Google Docs Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-docs-hipaa-compliantIs Google Docs Hipaa Compliant",sv:210,kd:4,wk45:7,wk46:7,wk47:10,wk48:8,wk49:6,aio:false,trend:[null,null,6,6,4,6,1,1,1,1,1,1,1,1,1,1,1,7,5,6,7,4,4,101,4,4,4,1,4,6,6,8,5,5,6,7,6,6,6,1,1,7,7,5,7,7,10,8,6]},
+  {kw:"what is q-day",url:"https://www.fortinet.com/resources/articles/what-is-q-daywhat is q-day",sv:40,kd:27,wk45:4,wk46:1,wk47:1,wk48:7,wk49:3,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,7,1,2,3,4,7,6,2,4,3,2,3,3,3,3,3,1,3,3,1,3,3,3,8,3,5,1,2,7,1,8,2,3,4,1,1,7,3]},
+  {kw:"Securing containers and kubernetes",url:"https://www.fortinet.com/resources/articles/secure-containers-kubernetes-multi-cloudSecuring containers and kubernetes",sv:0,kd:27,wk45:6,wk46:24,wk47:101,wk48:6,wk49:10,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,81,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,28,26,39,44,27,24,21,20,6,24,101,6,10]},
+  {kw:"quantum risk assessment",url:"https://www.fortinet.com/resources/articles/quantum-risk-assessmentquantum risk assessment",sv:20,kd:22,wk45:3,wk46:3,wk47:2,wk48:6,wk49:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,1,1,1,4,13,1,1,1,1,1,4,4,101,2,1,1,1,1,1,4,4,3,3,3,1,2,2,1,20,2,2,3,3,3,3,2,6,1]},
+  {kw:"S3 Targeting",url:"https://www.fortinet.com/resources/articles/trends-in-s3-targetingS3 Targeting",sv:0,kd:13,wk45:1,wk46:1,wk47:1,wk48:1,wk49:31,aio:false,trend:[1,1,1,1,1,1,1,1,2,1,1,2,2,1,1,1,1,1,1,1,2,2,1,1,2,2,2,2,1,2,1,2,2,1,2,2,1,1,1,20,1,1,1,1,1,1,1,1,31]},
+  {kw:"leading ai security companies",url:"https://www.fortinet.com/resources/articles/leading-ai-security-companiesleading ai security companies",sv:0,kd:22,wk45:6,wk46:7,wk47:6,wk48:101,wk49:101,aio:true,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,4,7,8,101,101,101,101,5,5,4,3,5,6,8,7,7,8,7,7,7,7,1,8,10,3,6,10,6,7,6,101,101]},
+  {kw:"Cloud Security Solutions",url:"https://www.fortinet.com/resources/articles/top-cloud-security-solutionsCloud Security Solutions",sv:5400,kd:53,wk45:15,wk46:19,wk47:10,wk48:9,wk49:11,aio:true,trend:[22,83,55,23,32,38,38,27,23,41,17,16,13,1,10,13,8,18,15,12,12,7,10,6,4,4,5,13,10,8,9,8,7,10,17,12,13,13,13,25,25,19,101,13,15,19,10,9,11]},
+  {kw:"Dlp Software Solution Considerations",url:"https://www.fortinet.com/resources/articles/dlp-software-solution-considerationsDlp Software Solution Considerations",sv:0,kd:22,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,3,1,1,1,1,1,1]},
+  {kw:"Hipaa Compliance Checklist",url:"https://www.fortinet.com/resources/articles/hipaa-compliance-checklistHipaa Compliance Checklist",sv:1300,kd:28,wk45:2,wk46:3,wk47:2,wk48:3,wk49:1,aio:false,trend:[null,null,6,5,4,1,1,1,1,2,1,2,3,2,2,1,1,2,2,2,2,2,2,2,2,2,4,1,2,2,2,2,3,3,3,3,2,2,2,2,2,2,3,2,2,3,2,3,1]},
+  {kw:"Is Google Drive Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/is-google-drive-hipaa-compliantIs Google Drive Hipaa Compliant",sv:590,kd:30,wk45:1,wk46:1,wk47:2,wk48:2,wk49:1,aio:false,trend:[null,null,8,8,2,1,1,6,7,1,1,9,3,2,6,1,2,1,3,3,5,4,2,6,7,7,7,1,5,8,6,2,8,8,8,8,2,1,2,2,2,1,2,1,1,1,2,2,1]},
+  {kw:"Credential Compromise Attacks",url:"https://www.fortinet.com/resources/articles/credential-compromise-attacksCredential Compromise Attacks",sv:0,kd:37,wk45:2,wk46:3,wk47:2,wk48:3,wk49:5,aio:false,trend:[null,null,1,1,1,2,2,1,3,2,2,3,2,1,2,2,1,2,2,2,2,2,2,2,4,2,2,3,2,3,2,2,2,2,2,2,2,2,2,2,2,2,3,3,2,3,2,3,5]},
+  {kw:"XZ Utils Vulnerability",url:"https://www.fortinet.com/resources/articles/xz-utils-vulnerabilityXZ Utils Vulnerability",sv:50,kd:47,wk45:16,wk46:7,wk47:14,wk48:17,wk49:101,aio:false,trend:[null,null,20,15,14,14,14,14,101,7,11,11,11,11,9,14,10,11,16,12,12,12,13,13,13,13,13,14,10,11,14,11,3,3,1,1,12,12,16,14,14,14,15,12,16,7,14,17,101]},
+  {kw:"How To Become Hipaa Compliant",url:"https://www.fortinet.com/resources/articles/how-to-become-hipaa-compliantHow To Become Hipaa Compliant",sv:320,kd:43,wk45:1,wk46:1,wk47:1,wk48:1,wk49:1,aio:false,trend:[null,null,1,3,3,4,1,1,1,1,1,1,4,6,5,4,5,5,4,3,4,1,1,1,2,1,1,4,1,1,1,1,3,3,2,2,1,1,1,1,1,1,2,3,1,1,1,1,1]},
+  {kw:"post-quantum cryptography plan",url:"https://www.fortinet.com/resources/articles/post-quantum-cryptography-preparationpost-quantum cryptography plan",sv:0,kd:48,wk45:8,wk46:8,wk47:7,wk48:11,wk49:101,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,1,2,2,3,3,2,1,1,2,3,2,3,3,2,2,3,1,3,1,3,3,1,1,2,1,12,8,6,7,44,7,42,7,8,8,7,11,101]},
+  {kw:"Cloud Security Providers",url:"https://www.fortinet.com/resources/articles/best-cloud-security-providersCloud Security Providers",sv:590,kd:30,wk45:7,wk46:9,wk47:5,wk48:6,wk49:10,aio:false,trend:[4,6,7,8,9,8,9,6,7,2,2,8,10,9,8,8,9,8,10,7,8,4,4,2,3,3,3,8,8,8,4,8,11,11,12,11,10,7,6,1,1,7,3,4,7,9,5,6,10]},
+  {kw:"Steps To Building Effective Insider Risk Management Program",url:"https://www.fortinet.com/resources/articles/steps-to-building-effective-insider-risk-management-programSteps To Building Effective Insider Risk Management Program",sv:0,kd:20,wk45:25,wk46:9,wk47:16,wk48:7,wk49:101,aio:false,trend:[null,null,1,1,1,2,1,1,3,1,1,2,4,1,2,17,5,4,23,23,23,21,19,101,101,17,20,5,19,21,25,30,28,5,18,15,30,38,62,30,28,29,30,23,25,9,16,7,101]},
+  {kw:"It Security And Segregation Of Duties",url:"https://www.fortinet.com/resources/cyberglossary/aaa-securityIt Security And Segregation Of Duties",sv:0,kd:24,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
+  {kw:"Hipaa Compliance And Privacy For Employers",url:"https://www.fortinet.com/resources/articles/hipaa-compliance-and-privacy-for-employersHipaa Compliance And Privacy For Employers",sv:0,kd:9,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[null,null,101,101,4,4,3,4,4,4,3,5,4,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
+  {kw:"Taking Teamtnt Docker Images Offline",url:"https://www.fortinet.com/resources/articles/navigating-the-paradox-of-insidersTaking Teamtnt Docker Images Offline",sv:0,kd:20,wk45:101,wk46:1,wk47:1,wk48:101,wk49:1,aio:true,trend:[null,null,101,101,101,101,101,101,101,101,101,1,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,101,1,1,101,1]},
+  {kw:"sase implementation",url:"https://www.fortinet.com/resources/articles/sase-for-hybrid-workforcessase implementation",sv:320,kd:49,wk45:1,wk46:1,wk47:1,wk48:44,wk49:15,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,37,19,8,8,11,26,1,1,1,1,44,15]},
+  {kw:"SASE Vendors",url:"https://www.fortinet.com/resources/articles/steps-to-evaluate-sase-vendorsSASE Vendors",sv:880,kd:23,wk45:101,wk46:7,wk47:4,wk48:1,wk49:8,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,61,89,101,101,101,7,4,1,8]},
+  {kw:"SASE Solutions",url:"https://www.fortinet.com/resources/articles/how-sase-secures-remote-branch-usersSASE Solutions",sv:1900,kd:66,wk45:101,wk46:1,wk47:1,wk48:7,wk49:24,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,65,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,101,1,1,7,24]},
+  {kw:"SASE vpn",url:"https://www.fortinet.com/resources/articles/sase-replaces-vpnsSASE vpn",sv:390,kd:55,wk45:1,wk46:1,wk47:1,wk48:8,wk49:6,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,8,9,6,18,18,3,3,3,23,1,8,4,7,4,4,8,4,4,4,4,7,3,7,5,8,2,2,2,1,1,6,7,4,1,1,1,8,6]},
+  {kw:"securing aws workloads /aws protection",url:"https://www.fortinet.com/resources/articles/protect-aws-workloadssecuring aws workloads /aws protection",sv:10,kd:16,wk45:6,wk46:15,wk47:6,wk48:11,wk49:22,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,3,3,4,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,5,6,15,6,11,22]},
+  {kw:"secops automation",url:"https://www.fortinet.com/resources/articles/deploying-secops-automationsecops automation",sv:110,kd:10,wk45:27,wk46:27,wk47:27,wk48:11,wk49:11,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,101,9,22,25,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,30,16,16,38,28,30,30,27,27,27,27,11,11]},
+  {kw:"Automating security operations",url:"https://www.fortinet.com/resources/articles/automate-security-operations-with-soarAutomating security operations",sv:0,kd:11,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
+  {kw:"Docker Images",url:"https://www.fortinet.com/resources/articles/teamtnt-docker-imagesDocker Images",sv:4400,kd:66,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
+  {kw:"Grafana",url:"https://www.fortinet.com/resources/articles/aws-credential-compromises-tied-to-grafana-ssrf-attacksGrafana",sv:33100,kd:97,wk45:101,wk46:101,wk47:101,wk48:101,wk49:101,aio:false,trend:[101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101]},
+  {kw:"Find Big Cyber Threats With Small Signals",url:"https://www.fortinet.com/resources/articles/big-threats-small-signalsFind Big Cyber Threats With Small Signals",sv:0,kd:54,wk45:1,wk46:2,wk47:1,wk48:1,wk49:101,aio:false,trend:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,101,1,1,1,1,1,1,1,101,101,101,101,101,101,101,101,101,101,101,101,101,101,101,1,1,2,1,1,101]},
+  {kw:"siem tools",url:"https://www.fortinet.com/resources/articles/siem-toolssiem tools",sv:5400,kd:48,wk45:10,wk46:19,wk47:10,wk48:22,wk49:15,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,101,10,19,10,22,15]},
+  {kw:"SASE Vendors",url:"https://www.fortinet.com/resources/articles/top-sase-vendorsSASE Vendors",sv:0,kd:0,wk45:4,wk46:7,wk47:4,wk48:7,wk49:8,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,5,4,7,4,7,8]},
+  {kw:"ot security vendors",url:"https://www.fortinet.com/resources/articles/ot-security-vendorsot security vendors",sv:250,kd:9,wk45:4,wk46:2,wk47:6,wk48:6,wk49:1,aio:false,trend:[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,101,4,4,2,6,6,1]},
 ]
 
 type DrawerCfgEntry = { title: string; color: string; keywords: readonly CgKw[]; source?: string }
 const CG_DRAWER_CFG: Record<string, DrawerCfgEntry> = {
-  'Position 1':                 { title: 'Position 1 Keywords',          color: '#16a34a', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk48 === 1)) },
-  'Position 2-3':               { title: 'Position 2–3 Keywords',        color: '#1d4ed8', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 2 && k.wk48 <= 3)) },
-  'Position 4-10':              { title: 'Position 4–10 Keywords',       color: '#ea580c', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 4 && k.wk48 <= 10)) },
-  'Total Keywords on Page 1':   { title: 'Total Keywords on Page 1',     color: '#0891b2', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 1 && k.wk48 <= 10)) },
-  'Total Kws on Page 2-10':     { title: 'Total Kws on Page 2–10 (Positions 11–100)', color: '#9333ea', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 11 && k.wk48 <= 100)) },
+  'Position 1':                 { title: 'Position 1 Keywords',          color: '#16a34a', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk49 === 1)) },
+  'Position 2-3':               { title: 'Position 2–3 Keywords',        color: '#1d4ed8', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 2 && k.wk49 <= 3)) },
+  'Position 4-10':              { title: 'Position 4–10 Keywords',       color: '#ea580c', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 4 && k.wk49 <= 10)) },
+  'Total Keywords on Page 1':   { title: 'Total Keywords on Page 1',     color: '#0891b2', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 1 && k.wk49 <= 10)) },
+  'Total Kws on Page 2-10':     { title: 'Total Kws on Page 2–10 (Positions 11–100)', color: '#9333ea', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 11 && k.wk49 <= 100)) },
   'Overall Number of Keywords': { title: 'All Keywords',                 color: '#6b7280', keywords: toCgKw(CG_KW_DATA) },
   'Keywords in AI Overview':    { title: 'Keywords in AI Overview',      color: '#7c3aed', keywords: toCgKw(CG_KW_DATA.filter(k => k.aio)), source: 'Semrush' },
-  'Keywords without Ranking':   { title: 'Keywords without Ranking',     color: '#dc2626', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk48 === 101)) },
+  'Keywords without Ranking':   { title: 'Keywords without Ranking',     color: '#dc2626', keywords: toCgKw(CG_KW_DATA.filter(k => k.wk49 === 101)) },
 }
 const ART_DRAWER_CFG: Record<string, DrawerCfgEntry> = {
-  'Position 1':                 { title: 'Position 1 Keywords',          color: '#16a34a', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk48 === 1)) },
-  'Position 2-3':               { title: 'Position 2–3 Keywords',        color: '#1d4ed8', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 2 && k.wk48 <= 3)) },
-  'Position 4-10':              { title: 'Position 4–10 Keywords',       color: '#ea580c', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 4 && k.wk48 <= 10)) },
-  'Total Keywords on Page 1':   { title: 'Total Keywords on Page 1',     color: '#0891b2', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk48 !== null && k.wk48 >= 1 && k.wk48 <= 10)) },
+  'Position 1':                 { title: 'Position 1 Keywords',          color: '#16a34a', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk49 === 1)) },
+  'Position 2-3':               { title: 'Position 2–3 Keywords',        color: '#1d4ed8', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 2 && k.wk49 <= 3)) },
+  'Position 4-10':              { title: 'Position 4–10 Keywords',       color: '#ea580c', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 4 && k.wk49 <= 10)) },
+  'Total Keywords on Page 1':   { title: 'Total Keywords on Page 1',     color: '#0891b2', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk49 !== null && k.wk49 >= 1 && k.wk49 <= 10)) },
   'Overall Number of Keywords': { title: 'All Keywords',                 color: '#6b7280', keywords: toCgKw(ART_KW_DATA) },
   'Keywords in AI Overview':    { title: 'Keywords in AI Overview',      color: '#7c3aed', keywords: toCgKw(ART_KW_DATA.filter(k => k.aio)), source: 'Semrush' },
-  'Keywords without Ranking':   { title: 'Keywords without Ranking',     color: '#dc2626', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk48 === 101)) },
+  'Keywords without Ranking':   { title: 'Keywords without Ranking',     color: '#dc2626', keywords: toCgKw(ART_KW_DATA.filter(k => k.wk49 === 101)) },
 }
 
 // CG_FILTER_TRENDS, ART_FILTER_TRENDS imported from ./dashboardData
@@ -3190,13 +3393,13 @@ function OKSlide() {
   const [cat, setCat] = useState<OKCat>('cg')
   const [filter, setFilter] = useState<OKFilter>('overall')
   const [cgCat, setCgCat] = useState<string>('all')
-  const [sortSv, setSortSv] = useState(true)
+  const [sortBy, setSortBy] = useState<'sv'|'rankBest'|'rankWorst'|'wowUp'|'wowDown'>('sv')
   const [expandedKw, setExpandedKw] = useState<string|null>(null)
 
   const showCgCat = cat === 'cg' || cat === 'bl' || cat === 'nobl'
-  const curWk = 48
-  const curOf = (k: OKKw) => k.wk48
-  const prevOf = (k: OKKw) => k.wk47
+  const curWk = 49
+  const curOf = (k: OKKw) => k.wk49
+  const prevOf = (k: OKKw) => k.wk48
 
   const kws: OKKw[] = cat==='cg'  ? CG_KW_DATA as unknown as OKKw[]
     : cat==='art' ? ART_KW_DATA as unknown as OKKw[]
@@ -3214,7 +3417,16 @@ function OKSlide() {
     else if (filter==='page210') r = r.filter(k=>(curOf(k) ?? 0)>=11&&(curOf(k) ?? 0)<=100)
     else if (filter==='aio')    r = r.filter(k=>k.aio)
     else if (filter==='norank') r = r.filter(k=>curOf(k)===101)
-    return sortSv ? [...r].sort((a,b)=>b.sv-a.sv) : r
+    const rk = (k: OKKw) => curOf(k) ?? 102
+    const wow = (k: OKKw) => (prevOf(k) ?? 101) - (curOf(k) ?? 101)
+    const cmp: Record<string, (a: OKKw, b: OKKw) => number> = {
+      sv: (a,b)=>b.sv-a.sv,
+      rankBest: (a,b)=>rk(a)-rk(b)||b.sv-a.sv,
+      rankWorst: (a,b)=>rk(b)-rk(a)||b.sv-a.sv,
+      wowUp: (a,b)=>wow(b)-wow(a)||b.sv-a.sv,
+      wowDown: (a,b)=>wow(a)-wow(b)||b.sv-a.sv,
+    }
+    return [...r].sort(cmp[sortBy])
   }
 
   const filtered = applyFilter(kws)
@@ -3324,18 +3536,22 @@ function OKSlide() {
           <span style={{fontFamily:C.mono,fontSize:11,color:C.textDim,letterSpacing:'0.02em'}}>
             {(filtered.length).toLocaleString()} kws
           </span>
-          <button onClick={()=>setSortSv(s=>!s)}
-            style={{fontFamily:C.mono,fontSize:11,padding:'4px 10px',borderRadius:6,
+          <select value={sortBy} onChange={e=>setSortBy(e.target.value as typeof sortBy)}
+            style={{fontFamily:C.mono,fontSize:11,padding:'5px 10px',borderRadius:6,
               border:`1px solid ${C.line}`,background:C.surface,color:C.textMid,cursor:'pointer',
               letterSpacing:'0.02em'}}>
-            {sortSv?'SV ↓':'Default'}
-          </button>
+            <option value="sv">Search volume (high → low)</option>
+            <option value="rankBest">Current rank (best → worst)</option>
+            <option value="rankWorst">Current rank (worst → best)</option>
+            <option value="wowUp">WoW change (most improved)</option>
+            <option value="wowDown">WoW change (most declined)</option>
+          </select>
         </div>
       </div>
 
       <PieRow pies={[{
         heading: cat==='bl' ? 'Backlink Keywords: Position Mix' : cat==='nobl' ? 'No Backlink Keywords: Position Mix' : cat==='cg' ? 'Priority Glossary Keywords: Position Mix' : cat==='art' ? 'Priority Articles: Position Mix' : 'Primary Keywords: Position Mix',
-        sub: `${cat==='bl' ? 'Cyberglossary backlink' : cat==='nobl' ? 'Cyberglossary no-backlink' : cat==='cg' ? 'Cyberglossary' : cat==='art' ? 'Articles' : 'Cyberglossary + Articles'} primary keywords · current week (Nov 30)`,
+        sub: `${cat==='bl' ? 'Cyberglossary backlink' : cat==='nobl' ? 'Cyberglossary no-backlink' : cat==='cg' ? 'Cyberglossary' : cat==='art' ? 'Articles' : 'Cyberglossary + Articles'} primary keywords · current week (Dec 07)`,
         centerValue: metrics.overall.toLocaleString(), centerLabel: 'keywords',
         slices: [
           {label:'Position 1', value: metrics.pos1, color:'#16a34a', display: metrics.pos1.toLocaleString()},
@@ -4140,7 +4356,7 @@ export default function App() {
           padding:'5px 12px',borderRadius:20,letterSpacing:'0.03em'}}>
           <span className="status-dot" style={{width:6,height:6,borderRadius:'50%',background:C.teal,
             boxShadow:`0 0 6px ${C.teal}88`,display:'inline-block'}}/>
-          48 WEEKS
+          49 WEEKS
         </div>
       </div>
 
